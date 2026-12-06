@@ -1,7 +1,7 @@
 ---
 title: 'Eigene Claude-Code-Skills bauen: SKILL.md & Bundling'
 metaDescription: 'Eigene Claude-Code-Skills bauen: Am Beispiel eines Writing-Style-Skills zeige ich SKILL.md, Bundling, Plugin-Namespacing und typische Stolpersteine.'
-summary: 'Skills sind keine Tricks, sondern strukturierte Verhaltensregeln für den Agenten. Ich zeige dir am Beispiel eines Writing-Style-Skills, wie du SKILL.md, Bundling und Plugin-Namespacing aufbaust — und wo die Stolpersteine liegen.'
+summary: 'Skills sind Verhaltensregeln, die der Agent bei Bedarf lädt. Am Beispiel eines Writing-Style-Skills zeige ich, wie du SKILL.md, Bundling und Plugin-Namespacing aufbaust und wo die Stolpersteine liegen.'
 publishedAt: 2026-05-25
 tags:
   - Claude Code

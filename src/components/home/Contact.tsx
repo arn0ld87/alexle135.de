@@ -61,8 +61,8 @@ export function Contact() {
               Schreib mir eine <span className="contact-accent">Nachricht</span>
             </h2>
             <p className="contact-lead">
-              Infrastruktur, Automatisierung oder ein KI-Tooling-Projekt? Kurze Nachricht genügt —
-              Antwort folgt in der Regel werktags innerhalb eines Tages.
+              Infrastruktur, Automatisierung oder ein KI-Tooling-Projekt? Eine kurze Nachricht
+              genügt. Ich antworte in der Regel werktags innerhalb eines Tages.
             </p>
           </div>
           <div className="contact-panel">

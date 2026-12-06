@@ -1,7 +1,7 @@
 ---
 title: 'Das Terminal 2026: atuin, zoxide, yazi, lazygit und uv im Alltag'
 metaDescription: 'Sechs CLI-Werkzeuge aus meinem Terminal-Alltag: Was sie leisten, wie ich sie einrichte und welche Shell-Init-Zeilen du für den Einstieg brauchst.'
-summary: 'Die Rust-Generation der CLI-Tools ist über bat und exa hinaus. Sechs Werkzeuge, die ich täglich nutze, mit den Shell-Init-Zeilen, die du wirklich brauchst, und ohne die übliche Listicle-Beliebigkeit.'
+summary: 'Die Rust-Generation der CLI-Tools ist über bat und exa hinaus. Sechs Werkzeuge, die ich täglich nutze, jeweils mit den Shell-Init-Zeilen dazu.'
 tags:
   - Linux
   - CLI

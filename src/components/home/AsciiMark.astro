@@ -29,7 +29,7 @@ const layerFont = `min(${(80 / COL_EM).toFixed(4)}cqw, ${(80 / ROW_EM).toFixed(4
 
 <div class="ascii" data-ascii-mark>
   <div class="ascii__ruler">
-    <span>FIG. 01 / BILDMARKE</span>
+    <span>BILDMARKE</span>
     <span data-ascii-status>STANDBILD</span>
   </div>
 
@@ -55,10 +55,6 @@ const layerFont = `min(${(80 / COL_EM).toFixed(4)}cqw, ${(80 / ROW_EM).toFixed(4
       style={`font-size: ${layerFont}`}>{wedgeText}</pre>
   </div>
 
-  <div class="ascii__caption">
-    <span>AS-BILDMARKE AUS {COLS} × {ROWS} ZEICHEN</span>
-  </div>
-
   <button type="button" class="ascii__pause" data-ascii-pause hidden aria-pressed="true">
     <span class="ascii__marker" aria-hidden="true"></span>
     <span data-ascii-label>Drehung starten</span>
@@ -79,8 +75,7 @@ const layerFont = `min(${(80 / COL_EM).toFixed(4)}cqw, ${(80 / ROW_EM).toFixed(4
     display: none;
   }
 
-  .ascii__ruler,
-  .ascii__caption {
+  .ascii__ruler {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -95,10 +90,6 @@ const layerFont = `min(${(80 / COL_EM).toFixed(4)}cqw, ${(80 / ROW_EM).toFixed(4
 
   .ascii__ruler {
     border-bottom: 1px solid var(--line);
-  }
-
-  .ascii__caption {
-    border-top: 1px solid var(--line);
   }
 
   /* Feste Größe aus Breite und Seitenverhältnis: der Inhalt bestimmt sie nie, damit der
