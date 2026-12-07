@@ -12,6 +12,13 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
 export function Contact() {
   const [status, setStatus] = React.useState<Status>('idle');
   const [error, setError] = React.useState<string | null>(null);
+  const successRef = React.useRef<HTMLDivElement>(null);
+
+  // The submit button unmounts on success; move focus to the confirmation so
+  // keyboard and screen-reader users are not dropped onto <body>.
+  React.useEffect(() => {
+    if (status === 'sent') successRef.current?.focus();
+  }, [status]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,13 +68,13 @@ export function Contact() {
               Schreib mir eine <span className="contact-accent">Nachricht</span>
             </h2>
             <p className="contact-lead">
-              Infrastruktur, Automatisierung oder ein KI-Tooling-Projekt? Kurze Nachricht genügt —
-              Antwort folgt in der Regel werktags innerhalb eines Tages.
+              Infrastruktur, Automatisierung oder ein KI-Tooling-Projekt? Eine kurze Nachricht
+              genügt. Ich antworte in der Regel werktags innerhalb eines Tages.
             </p>
           </div>
           <div className="contact-panel">
             {status === 'sent' ? (
-              <div className="contact-success">
+              <div className="contact-success" ref={successRef} tabIndex={-1} role="status">
                 <span className="contact-check">
                   <svg
                     viewBox="0 0 24 24"
@@ -78,6 +85,8 @@ export function Contact() {
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
                   >
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
@@ -93,11 +102,12 @@ export function Contact() {
                 method="post"
                 onSubmit={handleSubmit}
                 className="contact-form"
+                aria-busy={status === 'sending'}
               >
                 <Input
                   label="Name"
                   name="name"
-                  placeholder="Ihr Name"
+                  placeholder="Dein Name"
                   required
                   minLength={1}
                   maxLength={120}

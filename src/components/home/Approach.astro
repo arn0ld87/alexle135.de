@@ -2,8 +2,8 @@
 /**
  * Abschnitt „Ansatz“ der Startseite (Systemwerk, D-13, D-43).
  *
- * Löst den bisherigen Abschnitt „Schwerpunkte“ ab: Titel, Beschreibungen und Ziele der vier
- * Zeilen stammen unverändert aus dem Bestand. Die drei Prinzipien der Skizze stehen nicht auf der
+ * Löst den bisherigen Abschnitt „Schwerpunkte“ ab: Titel und Ziele der vier Zeilen stammen aus dem
+ * Bestand, die Beschreibungen nennen nur, was Repo, Blog oder Projekte belegen. Die drei Prinzipien der Skizze stehen nicht auf der
  * Seite, weil sie im Repo keinen Beleg haben. Reines Markup ohne Skript: jede Zeile ist ein Link.
  */
 import { ArrowUpRight } from 'lucide-astro';
@@ -12,25 +12,25 @@ const AREAS = [
   {
     number: '01',
     title: 'Linux & Server',
-    text: 'Härtung, Netzwerk und Betrieb auf eigenem VPS — reproduzierbar dokumentiert.',
+    text: 'Härtung, Netzwerk und Betrieb auf dem eigenen VPS, auf dem auch diese Seite läuft.',
     href: '/kompetenzen/',
   },
   {
     number: '02',
     title: 'Container & DevOps',
-    text: 'Docker, Compose und Traefik. CI/CD-Pipelines, die ohne Überraschungen deployen.',
+    text: 'Docker, Compose und Traefik. Diese Seite deployt über GitHub Actions und rollt bei einem Fehler selbst zurück.',
     href: '/leistungen/',
   },
   {
     number: '03',
     title: 'Automatisierung',
-    text: 'Ansible-Rollen und Skripte — wiederkehrende Arbeit einmal sauber lösen.',
+    text: 'Ansible-Rollen und Skripte für alles, was ich sonst zweimal von Hand machen würde.',
     href: '/blog/',
   },
   {
     number: '04',
     title: 'KI & Tooling',
-    text: 'Gemini-gestützte Werkzeuge und Agenten, praxisnah in echte Workflows gebracht.',
+    text: 'Werkzeuge und Agenten mit der Gemini-API, zum Beispiel das Ticket-Routing unter Projekte.',
     href: '/ki-agenten-lab/',
   },
 ] as const;

@@ -49,8 +49,13 @@ const relatedPosts = getRelatedPosts(post, allPosts);
 const blogPostingNode = {
   "@type": "BlogPosting",
   "headline": post.data.title,
-  "description": post.data.summary,
-  "author": { "@id": "https://alex-schneider.dev/#person" },
+  "description": post.data.metaDescription ?? post.data.summary,
+  "author": {
+    "@type": "Person",
+    "@id": "https://alex-schneider.dev/#person",
+    "name": "Alexander Schneider",
+    "url": "https://alex-schneider.dev/ueber-mich/"
+  },
   "publisher": { "@id": "https://alex-schneider.dev/#person" },
   "datePublished": post.data.publishedAt,
   "dateModified": post.data.updatedAt ?? post.data.publishedAt,

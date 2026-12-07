@@ -1,7 +1,7 @@
 ---
 title: 'Claude Code sicher im DevContainer laufen lassen'
 metaDescription: 'Claude Code im DevContainer absichern: Anthropics Referenz-Setup mit Outbound-Firewall nachbauen und den Zugriff eines Coding-Agenten begrenzen.'
-summary: 'Einen Coding-Agenten unbeaufsichtigt durchlaufen zu lassen ist verlockend und riskant zugleich. Anthropics Referenz-DevContainer sperrt den Agenten in einen Container mit Outbound-Firewall. So baust du das Setup nach.'
+summary: 'Ein Coding-Agent, der unbeaufsichtigt durchläuft, braucht Grenzen. Anthropics Referenz-DevContainer sperrt den Agenten in einen Container mit Outbound-Firewall. So baust du das Setup nach.'
 tags:
   - Claude Code
   - DevContainer
