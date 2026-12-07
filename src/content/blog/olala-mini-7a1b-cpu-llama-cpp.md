@@ -8,22 +8,22 @@ tags:
   - Self-Hosting
   - Linux
   - Tutorial
-publishedAt: 2026-11-30
-draft: true
+publishedAt: 2026-12-02
+draft: false
 faq:
   - question: Läuft Olala mini 7A1B mit Ollama oder LM Studio?
     answer: Nein, Stand Anfang Dezember 2026. Das Modell hat eine eigene Architektur, die das normale llama.cpp nicht kennt. Du brauchst den Fork von OVHcloud. Die Ollama-Befehle, die Hugging Face unter „Use this model" anzeigt, funktionieren nicht.
   - question: Welche Datei nehme ich für die CPU?
     answer: Eine quantisierte, zum Beispiel q6_k mit 6,3 GB oder q5_k_m mit 6,0 GB. Die bf16-Datei mit 13,6 GB ist für Grafikkarten und Macs mit Metal gedacht.
   - question: Spricht das Modell Deutsch?
-    answer: OVHcloud nennt 37 Sprachen, überwiegend europäische. Deutsch wird in den Unterlagen, die ich gelesen habe, nicht ausdrücklich aufgeführt. Probier es mit deinen eigenen Texten aus, bevor du dich darauf verlässt.
+    answer: OVHcloud nennt 37 Sprachen, überwiegend europäische. Deutsch wird in den Unterlagen, die ich gelesen habe, nicht ausdrücklich aufgeführt. In meinen Tests kamen die Antworten in sauberem Deutsch, die Überlegung davor läuft auf Englisch.
 ---
 
 Ein europäischer Cloud-Anbieter bringt ein eigenes Sprachmodell heraus, und es soll auf einem gewöhnlichen Prozessor 50 Token pro Sekunde schaffen. Das war die Meldung von OVHcloud am 17. November. Zwei Tage später lagen die Gewichte von Olala mini 7A1B auf Hugging Face, unter Apache 2.0.
 
 Wer danach `ollama run` tippt, bekommt eine Fehlermeldung. Das Modell hat eine Architektur, die bisher nur ein Fork von llama.cpp versteht. Auf Deutsch habe ich dazu nichts gefunden, die brauchbaren Berichte sind englisch und japanisch.
 
-Vorweg: Die Schritte unten stammen aus der Model Card und aus dem Setup-Dokument im Fork (Stand 1. Dezember). Ich habe beides gelesen, den Fork aber noch nicht selbst gebaut.
+Die Schritte unten stammen aus der Model Card und aus dem Setup-Dokument im Fork. Durchgespielt habe ich sie mit dem Stand vom 1. Dezember (Commit `7c8d1e7`) auf einer Linux-VM mit 4 Kernen eines Xeon mit AVX-512 und 15 GB RAM, ohne Grafikkarte.
 
 ## Was an dem Modell anders ist
 
@@ -37,7 +37,7 @@ Der Kontext liegt bei 32.000 Token. 128.000 sind für Version 1.1 angekündigt.
 
 - Linux oder macOS mit Compiler, CMake und Git
 - Rund 8 GB freien Arbeitsspeicher für den normalen Betrieb, dazu Platz für die Datei
-- Die Hugging-Face-CLI (`hf`) für den Download
+- `curl` für den Download, gut 6 GB
 
 ## Schritt 1: Den Fork bauen
 
@@ -64,9 +64,10 @@ Leg den Fork in ein eigenes Verzeichnis. Ein vorhandenes llama.cpp bleibt so unb
 Eine 4-Bit-Variante bietet OVHcloud auf Hugging Face nicht an.
 
 ```bash
-hf download OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF \
-  Olala-v1.0-mini-7A1B-q6_k.gguf --local-dir .
+curl -L -O https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/resolve/main/Olala-v1.0-mini-7A1B-q6_k.gguf
 ```
+
+Die Model Card nennt stattdessen `hf download OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF Olala-v1.0-mini-7A1B-q6_k.gguf --local-dir .` aus der Hugging-Face-CLI. Das Ergebnis ist dieselbe Datei.
 
 Nimm die Dateien des Herstellers und quantisiere nicht selbst mit den üblichen Rezepten. Das Setup-Dokument warnt, dass dabei ohne zwei besondere Ausnahmen Dateien entstehen, die später stillschweigend NaN liefern.
 
@@ -133,11 +134,27 @@ Wie schnell es bei dir ist, misst du so:
 
 **`unknown model architecture: 'olala'`.** Dann läuft eine Binärdatei aus dem normalen llama.cpp und nicht die aus dem Fork.
 
+## Was bei mir herauskam
+
+Der Build lief auf 4 Kernen ohne Fehler durch. `llama-bench` meldete danach:
+
+```text
+| model         |     size | params | backend | threads | test  |           t/s |
+| olala ?B Q6_K | 5.87 GiB | 6.78 B | CPU     |       4 | pp512 | 146.97 ± 3.26 |
+| olala ?B Q6_K | 5.87 GiB | 6.78 B | CPU     |       4 | tg128 |  17.44 ± 0.17 |
+```
+
+Das sind 147 Token pro Sekunde beim Einlesen und 17 beim Schreiben. Der Server-Prozess belegte mit 32.768 Token Kontext 6,9 GiB Arbeitsspeicher und lauschte wie erwartet nur auf `127.0.0.1`.
+
+Die Testfrage nach dem Reverse Proxy beantwortete das Modell in zwei korrekten deutschen Sätzen. Dafür erzeugte es 279 Token, den größeren Teil davon als Überlegung in `reasoning_content`, und das trotz `reasoning_effort: low`. Bei 17 Token pro Sekunde wartest du also auf eine kurze Antwort rund 16 Sekunden.
+
+Als Motor für einen Agenten wird es zäh. Ich habe den Server hinter [CowAgent](/blog/cowagent-selbst-hosten-rechte/) gehängt. Dessen erste Anfrage war 11.272 Token lang, bevor meine eigentliche Frage überhaupt dran war. Eine einfache Aufgabe mit einem Werkzeugaufruf dauerte auf den 4 Kernen knapp sieben Minuten. Der Werkzeugaufruf selbst klappte, die Antwort stimmte.
+
 ## Was die Zahlen wert sind
 
 OVHcloud nennt 160 Token pro Sekunde auf einer RTX A4500 und 50 auf einem „Standardprozessor". Im Fork steht als Referenz ein EPYC 9334 mit 16 Threads und rund 109 Token pro Sekunde. Das ist ein Server-Prozessor und kein Laptop.
 
-Die einzige unabhängige Messung, die ich gefunden habe, stammt von einem japanischen Blogger: Mac mini M4 mit 16 GB, q6_k, 56 Token pro Sekunde. Das passt zur Größenordnung des Herstellers.
+Eine unabhängige Messung stammt von einem japanischen Blogger: Mac mini M4 mit 16 GB, q6_k, 56 Token pro Sekunde. Das passt zur Größenordnung des Herstellers. Meine 17 Token pro Sekunde auf 4 virtuellen Kernen liegen deutlich darunter. Die 50 des Herstellers setzen also mehr voraus als irgendeinen Prozessor.
 
 Zur Qualität gibt es weniger. Zum Start hat OVHcloud keine Benchmark-Ergebnisse veröffentlicht, das französische Fachportal ActuIA hat das angemerkt. In den englischen Berichten auf dev.to gilt es als schnell, aber schwächer beim Abrufen von Faktenwissen. Dazu kommt die Abhängigkeit vom Fork. Solange die Architektur nicht im Hauptzweig von llama.cpp liegt, hängst du an den Updates eines einzelnen Herstellers.
 

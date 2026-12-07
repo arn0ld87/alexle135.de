@@ -109,7 +109,7 @@ Dann eine einzelne Nachricht ohne Oberfläche:
 nanobot agent -m "Sag Hallo."
 ```
 
-Kommt eine Antwort, steht die Verbindung zum Modell. Kommt keine, liegt es fast immer am Modellnamen oder daran, dass Ollama nicht läuft.
+Kommt eine Antwort, steht die Verbindung zum Modell. Bei mir hing ein kleines Modell über `llama-server` an der Adresse, auf 4 CPU-Kernen ohne Grafikkarte. Die Antwort auf eine Ein-Satz-Frage kam nach gut anderthalb Minuten, denn nanobot schickte dafür 6.878 Token an das Modell. Kommt keine, liegt es fast immer am Modellnamen oder daran, dass Ollama nicht läuft.
 
 Ein Detail, das im README fehlt: nanobot schickt bei jeder Anfrage Werkzeug-Definitionen mit. Ein Modell ohne Tool-Calling antwortet zwar auf „Sag Hallo“, scheitert aber, sobald der Agent eine Datei lesen soll. Nimm ein Modell, das Tool-Calling kann.
 
@@ -134,6 +134,10 @@ ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 user@SERVER
 ```
 
 Dann öffnest du den kompletten Link lokal im Browser. Der Port bleibt auf dem Server geschlossen.
+
+![Web-Oberfläche von nanobot mit einer deutschen Antwort des lokalen Modells auf die Frage nach TCP und UDP](../../assets/blog/nanobot-weboberflaeche-lokales-modell.webp)
+
+Unten links im Eingabefeld steht „Full Access“. Das ist die Voreinstellung, und sie erlaubt dem Agenten Dateizugriffe und Befehle außerhalb des Arbeitsordners. Schau dir die Auswahl an, bevor du ihm eine Aufgabe gibst, bei der er selbst Befehle ausführt.
 
 Ob das Gateway lebt, sagt der Health-Endpunkt:
 

@@ -9,7 +9,7 @@ tags:
   - Security
   - Ollama
 publishedAt: 2026-11-28
-draft: true
+draft: false
 faq:
   - question: Ist CowAgent nur für WeChat gedacht?
     answer: Nein. Das Projekt hieß früher chatgpt-on-wechat, unterstützt aber inzwischen neben WeChat, Feishu, DingTalk und QQ auch Telegram, Slack, Discord und eine eigene Web-Konsole. Ohne konfigurierten Kanal läuft nur die Web-Konsole.
@@ -23,7 +23,7 @@ CowAgent kennt in China fast jeder, der sich mit Chatbots beschäftigt hat. Das 
 
 Auf Deutsch habe ich dazu keine Anleitung gefunden. Die englische Dokumentation ist gut und führt auf dem kürzesten Weg zum laufenden Agenten. Mich interessiert hier eher, was der Agent nach dem Start darf.
 
-Vorweg: Die Schritte unten stammen aus dem README, der Dokumentation und der Compose-Datei von Version 2.3.0. Die Dateien habe ich gelesen, den Container aber noch nicht selbst gestartet.
+Durchgespielt habe ich das mit Version 2.3.0 auf einer Linux-VM: den Container mit der geänderten Compose-Datei, dazu eine Installation ohne Docker, an der ein lokales Modell hing.
 
 ## Was du brauchst
 
@@ -106,10 +106,11 @@ ssh -L 9899:127.0.0.1:9899 benutzer@server
 
 ## Schritt 4: Lokales Modell eintragen
 
-Ohne Angabe nimmt CowAgent `deepseek-flash` und erwartet einen DeepSeek-Schlüssel. Ein eigener Endpunkt lässt sich in der Web-Konsole anlegen oder direkt in der `config.json`, die im Volume `./cow-data` liegt:
+Ohne Angabe nimmt CowAgent `deepseek-flash` und erwartet einen DeepSeek-Schlüssel. Ein eigener Endpunkt lässt sich in der Web-Konsole anlegen oder über eine `config.json` im Volume `./cow-data`. Die Datei existiert nach dem ersten Start noch nicht, du legst sie selbst an und startest den Container neu:
 
 ```json
 {
+  "model": "NAME-AUS-OLLAMA-LIST",
   "bot_type": "custom:ollama01",
   "custom_providers": [
     {
@@ -122,11 +123,15 @@ Ohne Angabe nimmt CowAgent `deepseek-flash` und erwartet einen DeepSeek-Schlüss
 }
 ```
 
-`id` ist eine frei wählbare, eindeutige Zeichenfolge, `bot_type` verweist mit `custom:<id>` darauf. Bei `model` trägst du den Namen ein, den `ollama list` bei dir ausgibt. Den API-Schlüssel darfst du weglassen, er ist laut Dokumentation optional.
+`id` ist eine frei wählbare, eindeutige Zeichenfolge, `bot_type` verweist mit `custom:<id>` darauf. Bei `model` trägst du den Namen ein, den `ollama list` bei dir ausgibt, und zwar an beiden Stellen. Bei mir blieb sonst `deepseek-flash` als Standard stehen, obwohl der Anbieter in der Auswahl auftauchte. Den API-Schlüssel darfst du weglassen.
 
 Eine Falle steckt in der Adresse. `localhost` meint im Container den Container selbst. Läuft Ollama auf dem Host, trägst du dessen Adresse ein, unter Docker Desktop zum Beispiel `http://host.docker.internal:11434/v1`.
 
-Rechne außerdem mit dem Verbrauch. Das README warnt, dass der Agenten-Modus deutlich mehr Token braucht als ein normaler Chat. Der Kontext ist auf 200.000 Token und 100 Schritte pro Aufgabe eingestellt. Ein kleines lokales Modell kommt damit schnell an seine Grenze.
+Rechne außerdem mit dem Verbrauch. Das README warnt, dass der Agenten-Modus deutlich mehr Token braucht als ein normaler Chat. Ich habe nachgemessen. Die Frage „Welche Dateien liegen in deinem Arbeitsverzeichnis?“ ging als Anfrage mit 11.272 Token an das Modell, weil Systemprompt und Werkzeug-Definitionen jedes Mal mitreisen. Mit dem Werkzeugaufruf und der Antwort waren es am Ende 12.845 Token Eingabe und zwei Runden.
+
+Als Modell hing bei mir Olala mini 7A1B über `llama-server` daran, auf 4 CPU-Kernen ohne Grafikkarte. Die Antwort war richtig und brauchte knapp sieben Minuten. Für einen Agenten dieser Größe willst du also eine Grafikkarte oder eine API.
+
+![CowAgent-Konsole mit der Antwort des lokalen Modells: Liste der Dateien im Arbeitsverzeichnis nach einem bash-Aufruf](../../assets/blog/cowagent-konsole-olala-antwort.webp)
 
 ## Die Sandbox ohne Container
 
@@ -143,21 +148,31 @@ Wer CowAgent direkt auf dem Rechner installiert, bekommt eine zusätzliche Schut
 }
 ```
 
-`sandbox` sperrt Shell-Befehle in den Modi `read-only` und `workspace-write` in eine Betriebssystem-Sandbox, auf macOS mit Seatbelt, unter Linux mit bubblewrap. Das Paket `bwrap` musst du selbst installieren. Sitzungen im Modus `full-access` laufen nie in der Sandbox.
+Diesen Teil habe ich aus der Dokumentation übernommen und nicht ausprobiert. `sandbox` sperrt Shell-Befehle in den Modi `read-only` und `workspace-write` in eine Betriebssystem-Sandbox, auf macOS mit Seatbelt, unter Linux mit bubblewrap. Das Paket `bwrap` musst du selbst installieren. Sitzungen im Modus `full-access` laufen nie in der Sandbox.
 
 `mark_external_content` kennzeichnet alles, was aus dem Netz oder von MCP-Werkzeugen kommt, als Daten. Das soll verhindern, dass der Agent Anweisungen folgt, die jemand in einer Webseite versteckt hat. Die Dokumentation schreibt dazu ehrlich, dass es das Risiko senkt und nicht beseitigt.
+
+Eine Sache ist mir bei der Installation ohne Docker aufgefallen. Steht `web_host` leer und ist ein Passwort gesetzt, lauscht die Konsole von selbst auf `0.0.0.0`. Ohne Passwort bleibt sie auf `127.0.0.1`. Wer ein Passwort setzt und trotzdem nur über einen Tunnel hineinwill, trägt `"web_host": "127.0.0.1"` ausdrücklich ein. Danach stand bei mir im Log „Listening on 127.0.0.1 only“.
 
 Zwei Grenzen nennt die Dokumentation ebenfalls. Die Sandbox gilt nur für Shell-Befehle, das eingebaute Python-Werkzeug läuft im Prozess des Agenten. Und in einem Container ohne User-Namespaces startet die Sandbox gar nicht. Die Befehle laufen dann wie vorher, der Grund steht im Log.
 
 ## Überprüfung
 
 ```bash
-docker compose ps                      # Status: running
-ss -tlnp | grep 9899                   # erwartet: 127.0.0.1:9899, nicht 0.0.0.0
-curl -sI http://127.0.0.1:9899 | head -1
+docker compose ps
+docker compose logs | grep "override config"
 ```
 
-Öffne danach die Konsole im Browser und prüf zwei Dinge: Ohne Passwort darfst du nicht hineinkommen, und eine neue Sitzung muss mit `workspace-write` starten.
+Erwartet wird in der Spalte für die Ports `127.0.0.1:9899->9899/tcp` und im Log diese zwei Zeilen:
+
+```text
+[INIT] override config by environ args: agent_permission_mode=workspace-write
+[INIT] override config by environ args: web_password=********
+```
+
+Im Browser fragt die Konsole dann zuerst nach dem Passwort. Im Eingabefeld sitzt unten ein Schild-Symbol. Dahinter steht der Modus der Sitzung, und dort sollte „Workspace write“ angehakt sein.
+
+![Auswahl der Rechte pro Sitzung in der CowAgent-Konsole: Full access, Workspace write und Read-only](../../assets/blog/cowagent-rechte-pro-sitzung.webp)
 
 ## Für wen sich das lohnt
 
