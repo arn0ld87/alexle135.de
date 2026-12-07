@@ -470,6 +470,8 @@ const items = rows.map((row) => ({
   }
 
   .logbook__name {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     color: var(--ink);
     transition: color var(--dur-fast) var(--ease-out);
   }
