@@ -8,6 +8,8 @@ tags:
   - Docker
   - Security
   - Ollama
+heroImage: '../../assets/blog/cowagent-konsole-olala-antwort.webp'
+heroImageAlt: 'CowAgent-Konsole mit der Antwort eines lokalen Modells: Liste der Dateien im Arbeitsverzeichnis nach einem bash-Aufruf'
 publishedAt: 2026-11-28
 draft: false
 faq:
@@ -131,8 +133,6 @@ Rechne außerdem mit dem Verbrauch. Das README warnt, dass der Agenten-Modus deu
 
 Als Modell hing bei mir Olala mini 7A1B über `llama-server` daran, auf 4 CPU-Kernen ohne Grafikkarte. Die Antwort war richtig und brauchte knapp sieben Minuten. Für einen Agenten dieser Größe willst du also eine Grafikkarte oder eine API.
 
-![CowAgent-Konsole mit der Antwort des lokalen Modells: Liste der Dateien im Arbeitsverzeichnis nach einem bash-Aufruf](../../assets/blog/cowagent-konsole-olala-antwort.webp)
-
 ## Die Sandbox ohne Container
 
 Wer CowAgent direkt auf dem Rechner installiert, bekommt eine zusätzliche Schutzschicht, die ab Werk aus ist. In der `config.json`:
@@ -171,8 +171,6 @@ Erwartet wird in der Spalte für die Ports `127.0.0.1:9899->9899/tcp` und im Log
 ```
 
 Im Browser fragt die Konsole dann zuerst nach dem Passwort. Im Eingabefeld sitzt unten ein Schild-Symbol. Dahinter steht der Modus der Sitzung, und dort sollte „Workspace write“ angehakt sein.
-
-![Auswahl der Rechte pro Sitzung in der CowAgent-Konsole: Full access, Workspace write und Read-only](../../assets/blog/cowagent-rechte-pro-sitzung.webp)
 
 ## Für wen sich das lohnt
 

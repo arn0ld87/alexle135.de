@@ -9,6 +9,8 @@ tags:
   - Local-LLM
   - Python
   - systemd
+heroImage: '../../assets/blog/nanobot-weboberflaeche-lokales-modell.webp'
+heroImageAlt: 'Web-Oberfläche von nanobot mit einer deutschen Antwort des lokalen Modells auf die Frage nach TCP und UDP'
 publishedAt: 2026-11-23
 draft: false
 faq:
@@ -134,8 +136,6 @@ ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 user@SERVER
 ```
 
 Dann öffnest du den kompletten Link lokal im Browser. Der Port bleibt auf dem Server geschlossen.
-
-![Web-Oberfläche von nanobot mit einer deutschen Antwort des lokalen Modells auf die Frage nach TCP und UDP](../../assets/blog/nanobot-weboberflaeche-lokales-modell.webp)
 
 Unten links im Eingabefeld steht „Full Access“. Das ist die Voreinstellung, und sie erlaubt dem Agenten Dateizugriffe und Befehle außerhalb des Arbeitsordners. Schau dir die Auswahl an, bevor du ihm eine Aufgabe gibst, bei der er selbst Befehle ausführt.
 
