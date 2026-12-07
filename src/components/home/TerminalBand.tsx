@@ -54,7 +54,9 @@ export function TerminalBand() {
               <div>
                 <span className="term-window__user">azubi</span>
                 <span className="term-window__sep">@alex-schneider:~$</span>{' '}
-                <span className="term-caret">▋</span>
+                <span className="term-caret" aria-hidden="true">
+                  ▋
+                </span>
               </div>
             </div>
           </div>
