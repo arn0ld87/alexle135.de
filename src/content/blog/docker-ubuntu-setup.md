@@ -1,7 +1,8 @@
 ---
-title: "Docker auf Ubuntu 24.04 - So habe ich's gemacht"
+title: 'Docker auf Ubuntu 24.04 installieren: Engine + Compose'
+metaDescription: 'Docker Engine und Compose auf Ubuntu 24.04 installieren: offizielles apt-Repo statt Snap, GPG-Key, Docker ohne sudo und typische Anfängerfehler.'
 summary: Praktische Anleitung zur Docker-Installation mit allen Fehlern, die ich dabei gemacht habe
-tldr: 'Docker Engine und Docker Compose sauber auf Ubuntu 24.04 installieren. Über das offizielle apt-Repo statt über snap, User in die docker-Gruppe aufnehmen, Post-Install-Test mit hello-world und die beiden Anfängerfallen (falsche GPG-Key-Quelle, sudo-Zwang nach Gruppen-Add ohne Re-Login), die ich selbst mitgemacht habe.'
+tldr: 'Docker Engine und Docker Compose sauber auf Ubuntu 24.04 installieren: über das offizielle apt-Repo statt über Snap, User in die docker-Gruppe aufnehmen, Funktionstest mit hello-world. Dazu die drei Fehler, die ich selbst gemacht habe: Snap-Installation, UFW blockiert die Container und ein Docker-Dienst, der nicht startet.'
 tags:
   - Docker
   - Ubuntu
@@ -9,6 +10,7 @@ tags:
   - Tutorial
 heroImage: ../../assets/blog/docker-ubuntu-setup.webp
 publishedAt: 2025-11-08
+updatedAt: 2026-12-09
 author: Alexander Schneider
 ---
 
@@ -44,26 +46,37 @@ sudo apt update && sudo apt upgrade -y
 Ich hatte den Fehler gemacht, eine alte Docker-Version aus dem Standard-Ubuntu-Repository zu nutzen. Diese war veraltet und machte Probleme mit `docker-compose`. Deshalb: Erstmal alles Alte wegputzen.
 
 ```bash
-sudo apt remove docker docker-engine docker.io containerd runc
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
 ```
+
+Meldet `apt`, dass keines dieser Pakete installiert ist, ist das kein Fehler. Images, Container und Volumes unter `/var/lib/docker/` bleiben dabei erhalten.
 
 ### Schritt 3: Das offizielle Docker Repository hinzufügen
 
-Wir wollen die neueste Version direkt von Docker, nicht die veraltete von Ubuntu. Dafür müssen wir das Repository und den GPG-Key hinzufügen.
+Wir wollen die neueste Version direkt von Docker, nicht die veraltete von Ubuntu. Dafür müssen wir den GPG-Key und das Repository hinzufügen. Die Befehle folgen der [offiziellen Docker-Anleitung](https://docs.docker.com/engine/install/ubuntu/): Der Key liegt als `docker.asc` unter `/etc/apt/keyrings/`, das Repository steht im deb822-Format in `docker.sources`.
 
 ```bash
 # Notwendige Tools installieren
-sudo apt install ca-certificates curl gnupg lsb-release -y
+sudo apt update
+sudo apt install ca-certificates curl
 
-# Docker GPG Key sicher hinzufügen
-sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+# Docker GPG Key hinzufügen
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Das Repository zur Quellenliste hinzufügen
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
-  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+# Das Repository zu den Apt-Quellen hinzufügen
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
 ```
+
+Falls du die Anleitung früher schon mit `docker.gpg` und `docker.list` durchgespielt hast: Lösche die alte `docker.list`, sonst kennt `apt` das Repository doppelt.
 
 ### Schritt 4: Docker installieren
 
@@ -80,19 +93,24 @@ Lass uns checken, ob alles geklappt hat.
 
 ```bash
 docker --version
+docker compose version
 ```
 
-Du solltest eine Ausgabe sehen, die in etwa so aussieht: `Docker version 24.0.7, build afdd53b`.
+Beide Befehle sollten eine Versionsnummer ausgeben. Welche genau, hängt davon ab, wann du installierst.
 
 ### Schritt 6: Docker ohne sudo nutzen (Optional aber empfohlen)
 
 Standardmäßig musst du vor jeden Docker-Befehl `sudo` schreiben. Das nervt auf Dauer gewaltig. Wir fügen daher unseren User zur `docker`-Gruppe hinzu.
 
 ```bash
+sudo groupadd docker      # meldet "existiert bereits", wenn das Paket die Gruppe angelegt hat
 sudo usermod -aG docker $USER
+newgrp docker             # Gruppe in der aktuellen Shell aktivieren
 ```
 
-**Wichtig:** Damit das wirksam wird, musst du dich einmal aus- und wieder einloggen (oder `newgrp docker` eingeben).
+**Wichtig:** Dauerhaft wirksam wird das erst, wenn du dich einmal aus- und wieder einloggst. `newgrp docker` gilt nur für die aktuelle Shell.
+
+**Sicherheitshinweis:** Wer in der `docker`-Gruppe ist, hat faktisch Root-Rechte auf dem System. Nimm dort also nur User auf, denen du auch `sudo` geben würdest.
 
 ## Der Funktionstest
 
