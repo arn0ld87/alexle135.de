@@ -10,8 +10,8 @@ tags:
   - macOS
   - iOS
   - Projekt
-heroImage: ../../assets/blog/linux-krimi-mac-iphone.webp
-heroImageAlt: 'Banner der App Staffel Zwei: links Icon und Titel, rechts das App-Fenster mit Terminal und den Befehlen des Probelaufs'
+heroImage: ../../assets/blog/linux-krimi-probelauf-mac.webp
+heroImageAlt: 'Mac-App nach dem Probelauf: im Terminal die Befehle zum Sichern der Kaffeekasse, unten links zwei von zwei Belegen anerkannt'
 publishedAt: 2026-12-07
 draft: false
 faq:
@@ -47,7 +47,7 @@ Auf dem iPhone läuft deshalb ein x86-Alpine im Emulator [v86](https://github.co
 
 Was auf dem iPhone fehlt: der Linux-Desktop der grafischen Folgen. Der bleibt dem Mac vorbehalten.
 
-Dafür hat die iPhone-Fassung einen Einstieg bekommen, der zum Gerät passt. Beim ersten Start läuft ein kurzes Intro, das sich überspringen lässt. Der Serverraum ist als 3D-Szene die Zentrale: Du tippst ein Rack an und landest im Terminal, in den Akten oder beim Vorwurf. Dazu kommen Töne und Haptik, wenn ein Beleg anerkannt oder ein Fall gelöst ist. Beides lässt sich abschalten.
+Dafür hat die iPhone-Fassung einen Einstieg bekommen, der zum Gerät passt. Beim ersten Start läuft ein kurzes Intro, das sich überspringen lässt. Der Serverraum ist als 3D-Szene die Zentrale: Du tippst ein Rack an und landest im Terminal, in den Akten oder beim Vorwurf. Dazu kommen Töne und Haptik, wenn ein Beleg anerkannt oder ein Fall gelöst ist. Beides lässt sich abschalten. Der Mac-Build aus demselben Branch zeigt Intro und Zentrale ebenfalls.
 
 Auf meinem iPhone 16 Pro läuft das. Eine bekannte Macke gibt es im Querformat: Die Esc-Taste der Terminal-Leiste liegt unter der Dynamic Island.
 
@@ -87,10 +87,20 @@ cd Linux-Krimi-Mac
 
 Der erste Build lädt die Alpine-Archive herunter. Sie sind per SHA-256 fixiert. Das Bundle wird ad hoc signiert.
 
-Die iPhone-Fassung liegt im Branch `feature/iphone-port` und ist noch nicht in `main`:
+Am 9. Dezember habe ich das mit einem frischen Clone nachgebaut, und `main` ist dabei gescheitert. Der Swift-Teil kompiliert, danach bricht der Bau des Linux-Gasts mit `HTTP Error 404` ab. `main` schreibt 163 Alpine-Pakete mit Versionsnummer fest, und acht davon hat der Spiegel seit dem 19. November durch neuere ersetzt, darunter `glib`, `gnutls` und `libxml2`. Mir fiel das nicht auf, weil ich selbst seit Tagen aus dem iPhone-Branch baue.
+
+Der Branch `feature/iphone-port` hat eine Paketliste vom 7. Dezember, dort sind alle 163 Pakete erreichbar. Bis `main` nachgezogen ist, baust du auch die Mac-App von dort:
 
 ```bash
 git switch feature/iphone-port
+./build.sh
+```
+
+Heraus kommt `dist/NACHTDIFF.app` mit 214 MB. So heißt die App inzwischen im Fenstertitel. Den Probelauf von oben habe ich in genau diesem Build durchgespielt, das Titelbild zeigt das Ergebnis.
+
+Die iPhone-Fassung liegt im selben Branch und ist noch nicht in `main`:
+
+```bash
 ./build-ios.sh --run       # Simulator: bauen, installieren, starten
 ./build-ios.sh --device    # arm64 für echte Geräte, unsigniert
 ```
@@ -99,6 +109,6 @@ Das Geräte-Bundle bleibt unsigniert. Zertifikat und Provisioning gehören zu de
 
 ## Stand
 
-Die Logik ohne Oberfläche hat 45 Tests, alle grün. Nicht geprüft ist bisher VoiceOver. Die Rollen für Bedienungshilfen sind gesetzt, vorgelesen hat es sich noch niemand.
+Die Logik ohne Oberfläche hat 45 Tests, alle grün, auch im frischen Clone. Nicht geprüft ist bisher VoiceOver. Die Rollen für Bedienungshilfen sind gesetzt, vorgelesen hat es sich noch niemand.
 
 Wer nichts bauen will, spielt weiter im Browser: [Staffel 2 starten](/projekte/terminal-missionen/app/staffel-2/).

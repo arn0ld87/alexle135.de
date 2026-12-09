@@ -44,8 +44,10 @@ nanobot --version
 Erwartete Ausgabe:
 
 ```text
-🐈 nanobot v0.4.2
+🐈 nanobot v0.5.0
 ```
+
+Geschrieben habe ich diese Anleitung mit Version 0.4.2. Am 9. Dezember habe ich alle Schritte mit 0.5.0 wiederholt, die Befehle sind gleich geblieben.
 
 ## Schritt 2: Konfiguration anlegen
 
@@ -84,7 +86,7 @@ In `~/.nanobot/config.json` sind die Blöcke schon vorhanden, du füllst sie nur
 }
 ```
 
-Die Datei hat rund 20 KB und viele weitere Schlüssel. Ersetze nicht die ganze Datei durch diesen Ausschnitt, sondern ändere nur die drei Stellen.
+Die Datei hat rund 20 KB und viele weitere Schlüssel. Ändere nur diese drei Stellen. Wer die ganze Datei durch den Ausschnitt ersetzt, verliert alle übrigen Schlüssel.
 
 Der Modellname muss exakt dem entsprechen, was `ollama list` anzeigt. `contextWindowTokens` sollte zu dem passen, was dein Ollama tatsächlich als Kontext bereitstellt. Trägst du hier mehr ein, schneidet Ollama still ab, und der Agent verliert mitten in der Aufgabe den Anfang des Gesprächs.
 
@@ -173,15 +175,23 @@ Benutzerdienste enden, wenn du dich abmeldest. Auf einem Server willst du das ni
 loginctl enable-linger $USER
 ```
 
-Diesen Schritt habe ich nur aus der Dokumentation übernommen. In meiner Testumgebung lief kein systemd.
+Getestet habe ich das in einem Debian 13 mit systemd. Der Befehl schreibt die Unit nach `~/.config/systemd/user/nanobot-gateway.service`, aktiviert sie und startet sie. `ExecStart` zeigt auf das Python der uv-Installation, `NoNewPrivileges=yes` ist gesetzt. Acht Sekunden später meldete `systemctl --user status` den Dienst als `active (running)` mit 114 MB Speicher, und der Health-Endpunkt antwortete.
+
+Mit aktiviertem Linger habe ich die Maschine neu gestartet. Der Dienst lief danach wieder, ohne dass ein Benutzer angemeldet war.
 
 ## Der Docker-Weg
 
-Wer Container bevorzugt, findet im Repo eine `docker-compose.yml`. Ich habe sie gelesen, aber nicht gebaut. Auffällig ist, dass sie ordentlich gehärtet ist: `cap_drop: ALL`, dazu nur die drei Capabilities, die der Einstiegspunkt zum Wechsel auf den unprivilegierten Benutzer braucht, und `no-new-privileges`. Das sieht man in Projekten dieser Art selten.
+Wer Container bevorzugt, findet im Repo eine `docker-compose.yml`. Ich habe das Image daraus gebaut und den Dienst `nanobot-gateway` gestartet. Das Image ist 1,41 GB groß, der Container belegte im Leerlauf 103 MB.
 
-Zwei Dinge würde ich trotzdem ändern. Die Datei veröffentlicht Port 8765 auf allen Schnittstellen. Schreib `127.0.0.1:8765:8765` hin, wenn du über einen Tunnel oder einen Reverse Proxy gehst. Und setz vor dem ersten Start ein eigenes Passwort über `NANOBOT_WEB_TOKEN`, sonst steht ein zufälliges nur in den Logs.
+Auffällig ist, dass die Datei ordentlich gehärtet ist: `cap_drop: ALL`, dazu nur die drei Capabilities, die der Einstiegspunkt zum Wechsel auf den unprivilegierten Benutzer braucht, und `no-new-privileges`. Im laufenden Container gehört der Prozess `nanobot-gateway` dem Benutzer 1000 und nicht root. Das sieht man in Projekten dieser Art selten.
 
-Ollama auf dem Host erreichst du aus dem Container nicht über `localhost`. Trag die Adresse des Hosts ein.
+Zwei Dinge würde ich trotzdem ändern. Die Datei veröffentlicht Port 8765 auf allen Schnittstellen. Schreib `127.0.0.1:8765:8765` hin, wenn du über einen Tunnel oder einen Reverse Proxy gehst. Und setz vor dem ersten Start ein eigenes Passwort über `NANOBOT_WEB_TOKEN`. Ohne die Variable würfelt der Einstiegspunkt eins aus und schreibt es einmal ins Log:
+
+```bash
+docker logs nanobot-gateway 2>&1 | grep 'password:'
+```
+
+Ollama auf dem Host erreichst du aus dem Container nicht über `localhost`, dort kam bei mir keine Verbindung zustande. Mit Docker Desktop trägst du `http://host.docker.internal:11434/v1` als `apiBase` ein. Unter Linux gibt es den Namen nur, wenn du ihn im Compose-Dienst mit `extra_hosts: ["host.docker.internal:host-gateway"]` anlegst.
 
 ## Wofür ich es nehmen würde
 
@@ -194,6 +204,6 @@ Was mir gefällt: Ich kann jede Datei lesen, die das Verhalten bestimmt. Was mic
 - [HKUDS/nanobot auf GitHub](https://github.com/HKUDS/nanobot), README und `docs/`
 - [nanobot: Deployment](https://github.com/HKUDS/nanobot/blob/main/docs/deployment.md)
 - [nanobot: Providers & Models](https://github.com/HKUDS/nanobot/blob/main/docs/providers.md)
-- [nanobot-ai auf PyPI](https://pypi.org/project/nanobot-ai/), Version 0.4.2 vom 21. November 2026
+- [nanobot-ai auf PyPI](https://pypi.org/project/nanobot-ai/), Version 0.4.2 vom 21. November 2026, Nachtest mit 0.5.0 vom 7. Dezember 2026
 
 **Weiterlesen:** [Ollama + Open WebUI: Dein eigener ChatGPT in 10 Minuten](/blog/ollama-openwebui-docker-tutorial/)

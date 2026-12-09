@@ -94,6 +94,18 @@ claude -p "hello" --output-format json
 
 In der Antwort steht unter `usage.cache_creation` entweder `ephemeral_1h_input_tokens` oder `ephemeral_5m_input_tokens` mit einem Wert größer null.
 
+Ich habe den Aufruf am 9. Dezember dreimal laufen lassen, mit Claude Code 2.1.332 und Opus 5.5:
+
+| Einstellung                       | In den Cache geschrieben | Laufzeit | Kosten laut Ausgabe |
+| --------------------------------- | ------------------------ | -------- | ------------------- |
+| keine                             | 69.322 Token             | 1 h      | 0,56 $              |
+| `CLAUDE_CODE_PROMPT_CACHE_TTL=5m` | 69.886 Token             | 5 min    | 0,35 $              |
+| `CLAUDE_CODE_PROMPT_CACHE_TTL=1h` | 44.565 Token             | 1 h      | 0,36 $              |
+
+Die Variable wirkt also, und die Beträge passen zur Preistabelle: 69.322 Token mal 8 Dollar pro Million sind 0,55 Dollar. Beim dritten Lauf kamen 25.199 Token schon aus dem Cache des ersten, deshalb wurde weniger geschrieben.
+
+Die Zahlen zeigen noch etwas. Ein einziges „hello“ schreibt bei mir knapp 70.000 Token in den Cache, weil Systemprompt, Werkzeug-Definitionen und meine MCP-Server bei jeder Anfrage vorn mitgehen. Das ist der Sockel, den jeder kalte Cache mindestens kostet, noch bevor eine Zeile Code im Kontext steht. Die Kostenangabe stammt aus dem Feld `total_cost_usd` der Ausgabe.
+
 Wer über ein eigenes Gateway mit `ANTHROPIC_BASE_URL` geht, muss darauf achten, dass der Header `anthropic-beta` unverändert durchgereicht wird. Ein Teil der Anforderung für die Stunde steckt dort drin.
 
 ## Wann sich die Stunde lohnt
@@ -114,10 +126,10 @@ Meine Faustregel daraus:
 
 Die Pause ist nur ein Auslöser. Der Cache hängt am exakten Anfang der Anfrage, und alles, was diesen Anfang ändert, macht den Rest ungültig. Die Claude-Code-Doku nennt die häufigsten Fälle:
 
-- **Modell wechseln.** Jedes Modell hat seinen eigenen Cache. Der Wechsel mitten in der Aufgabe berechnet alles neu.
-- **MCP-Server verbinden oder trennen**, wenn die Werkzeugsuche aus ist. Dann ändern sich die Werkzeug-Definitionen ganz vorn in der Anfrage.
-- **`/compact`.** Das Zusammenfassen ersetzt den Verlauf, der nächste Zug baut den Cache neu auf. Leg es an eine natürliche Pause zwischen zwei Aufgaben.
-- **Ein Update.** Eine neue Version bringt meist einen geänderten Systemprompt mit. Der erste Zug danach ist ungecacht.
+- Modell wechseln: Jedes Modell hat seinen eigenen Cache. Der Wechsel mitten in der Aufgabe berechnet alles neu.
+- MCP-Server verbinden oder trennen, wenn die Werkzeugsuche aus ist. Dann ändern sich die Werkzeug-Definitionen ganz vorn in der Anfrage.
+- `/compact`: Das Zusammenfassen ersetzt den Verlauf, der nächste Zug baut den Cache neu auf. Leg es an eine natürliche Pause zwischen zwei Aufgaben.
+- Ein Update: Eine neue Version bringt meist einen geänderten Systemprompt mit. Der erste Zug danach ist ungecacht.
 
 Wer seinen [Kontext ohnehin klein hält](/blog/context-mode-claude-code-token-sparen/), zahlt bei jedem dieser Fälle weniger. Ein kalter Cache über 60.000 Token tut deutlich weniger weh als einer über 200.000.
 
