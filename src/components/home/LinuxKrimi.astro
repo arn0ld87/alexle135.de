@@ -25,7 +25,7 @@ const { summary, appUrl, appLabel } = project.data;
     src="/media/krimi/terminal-1240.webp"
     width="1240"
     height="820"
-    sizes="(max-width: 800px) 100vw, 58vw"
+    sizes="(max-width: 800px) 92vw, 52vw"
     alt="Das Spiel: links die Episoden, in der Mitte das Terminal mit Befehlen auf dem Server rw-srv01, rechts der Einsatzrahmen mit dem Auftrag"
     loading="lazy"
     decoding="async"
@@ -46,18 +46,14 @@ const { summary, appUrl, appLabel } = project.data;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(2rem, 5vw, 6rem);
     align-items: center;
-    padding-right: var(--page-pad);
-    background: var(--terminal-bg);
+    padding: clamp(4rem, 8vw, 7rem) var(--page-pad);
+    background: var(--panel);
   }
 
   .krimi__shot {
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  .krimi__copy {
-    padding-block: 4rem;
   }
 
   .krimi__copy p {
@@ -74,12 +70,6 @@ const { summary, appUrl, appLabel } = project.data;
   @media (max-width: 800px) {
     .krimi {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-      padding: 0;
-    }
-
-    .krimi__copy {
-      padding: 2.5rem var(--page-pad) 4rem;
     }
   }
 </style>

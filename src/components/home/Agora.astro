@@ -46,7 +46,7 @@ const name = title.split(':')[0];
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: clamp(2rem, 5vw, 6rem);
     align-items: start;
-    padding: clamp(5rem, 10vw, 9rem) 0 0 var(--page-pad);
+    padding: clamp(5rem, 11vw, 10rem) var(--page-pad);
   }
 
   .agora p {
@@ -57,26 +57,23 @@ const name = title.split(':')[0];
     overflow: hidden;
     margin: 0;
     border: 1px solid var(--line);
-    border-right: 0;
-    border-bottom: 0;
-    border-radius: var(--radius-media) 0 0 0;
+    border-radius: var(--radius-media);
   }
 
+  /* Minimal breiter als der Rahmen: Der Scrollbalken am rechten Rand der Aufnahme fällt weg. */
   img {
-    width: 100%;
+    display: block;
+    width: 101.2%;
+    max-width: none;
+    height: auto;
   }
 
   @media (max-width: 800px) {
     .agora {
       grid-template-columns: minmax(0, 1fr);
-      padding-left: var(--page-pad);
     }
 
-    .agora > div {
-      padding-right: var(--page-pad);
-    }
-
-    /* Auf dem Telefon füllt der Ausschnitt die Breite; der Rand des Screenshots läuft aus dem Bild. */
+    /* Auf dem Telefon zeigt der Rahmen einen Ausschnitt, damit der Screenshot lesbar bleibt. */
     img {
       width: 150%;
       max-width: none;
