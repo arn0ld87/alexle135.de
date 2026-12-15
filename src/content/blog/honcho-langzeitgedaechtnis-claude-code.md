@@ -9,7 +9,8 @@ tags:
   - Memory
   - MCP
   - AI Agents
-heroImage: ../../assets/blog/honcho-langzeitgedaechtnis-claude-code.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 author: Alexander Schneider
 ---
 

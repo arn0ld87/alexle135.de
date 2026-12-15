@@ -10,8 +10,8 @@ tags:
   - AI-Coding
   - Ollama
   - Self-Hosting
-heroImage: ../../assets/blog/qwen3-coder-lokal-coding-agent.webp
-heroImageAlt: 'Lokaler Coding-Agent mit Qwen3-Coder auf eigener Hardware ohne Cloud-API'
+heroImage: ../../assets/blog/motiv-gpu.webp
+heroImageAlt: 'Grafikkarte ohne Lüfter auf einer Werkbank, Kühlrippen und Kupferrohre sichtbar.'
 publishedAt: 2026-06-18
 draft: false
 faq:

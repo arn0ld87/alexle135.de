@@ -3,7 +3,8 @@ title: 'DevOps Trends 2025: Was du als Einsteiger wirklich wissen musst'
 summary: 'Keine Buzzwords: Welche DevOps-Trends 2025 relevant sind und was du als FISI-Umschüler oder DevOps-Einsteiger konkret lernen solltest.'
 publishedAt: 2025-11-23
 tags: ['DevOps', 'Linux', 'CI/CD', 'Karriere', 'Trends']
-heroImage: ../../assets/blog/devops-trends-2025-einsteiger.webp
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 author: Alexander Schneider
 ---
 

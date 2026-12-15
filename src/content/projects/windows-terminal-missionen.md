@@ -10,8 +10,8 @@ tags:
   - Systemadministration
   - FISI
   - Interaktives Lernen
-heroImage: ../../assets/projects/windows-terminal-missionen.webp
-heroImageAlt: 'Editorial-Grafik: Bash mit ls -la und Windows Terminal mit Get-Service, verbunden durch einen Lernpfad.'
+heroImage: ../../assets/projects/windows-terminal-missionen-app.webp
+heroImageAlt: 'Windows Terminal Missionen: links die Missionsliste, rechts die simulierte Eingabeaufforderung.'
 publishedAt: 2025-11-24
 appUrl: '/projekte/windows-terminal-missionen/app/'
 ---

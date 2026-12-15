@@ -13,7 +13,8 @@ tags:
 format: 'Field Note'
 readingTime: '08 min'
 snippet: 'systemctl enable --now api.service'
-heroImage: ../../assets/blog/systemd-services.webp
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 faq:
   - question: 'Was ist der Unterschied zwischen Restart=always und Restart=on-failure?'
     answer: 'Restart=on-failure startet den Service nur neu, wenn er mit einem Exit-Code ungleich 0 endet oder durch ein Signal gekillt wurde. Restart=always ignoriert den Exit-Code und startet auch nach einem sauberen Exit 0 neu. Für Web-APIs und Daemons passt on-failure meistens, weil ein gewollter Shutdown sonst ignoriert würde. Wenn der Service unter allen Umständen wieder hochkommen soll, nimmst du always.'

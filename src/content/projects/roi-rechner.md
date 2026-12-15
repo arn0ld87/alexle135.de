@@ -7,8 +7,8 @@ tags:
   - Kalkulator
   - Business
   - Tool
-heroImage: ../../assets/projects/roi-rechner.webp
-heroImageAlt: 'Konzeptioneller Zeitvergleich zwischen manueller Arbeit und Automatisierung mit markiertem Zeitgewinn.'
+heroImage: ../../assets/projects/roi-rechner-app.webp
+heroImageAlt: 'ROI-Rechner mit einem Beispiel: Server-Backups, 120 Stunden und 6.000 Euro Ersparnis im Jahr.'
 publishedAt: 2025-11-19
 ---
 

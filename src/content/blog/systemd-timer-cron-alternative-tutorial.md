@@ -11,7 +11,8 @@ tags:
   - Timer
   - Tutorial
   - FISI
-heroImage: '../../assets/blog/systemd-timer-cron-alternative-tutorial.webp'
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 author: Alexander Schneider
 ---
 

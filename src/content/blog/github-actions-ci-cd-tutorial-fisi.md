@@ -10,7 +10,8 @@ tags:
   - FISI
   - Automatisierung
   - Tutorial
-heroImage: '../../assets/blog/github-actions-ci-cd-fisi-tutorial.webp'
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 author: Alexander Schneider
 ---
 

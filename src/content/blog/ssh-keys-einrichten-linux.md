@@ -9,7 +9,8 @@ tags:
   - SSH
   - Sicherheit
   - Tutorial
-heroImage: ../../assets/blog/ssh-keys-einrichten-linux.webp
+heroImage: ../../assets/blog/motiv-keys.webp
+heroImageAlt: 'Zwei Schlüssel am Ring neben einem offenen Vorhängeschloss.'
 author: Alexander Schneider
 ---
 

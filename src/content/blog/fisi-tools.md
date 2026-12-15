@@ -7,7 +7,8 @@ tags:
   - Tools
   - Produktivität
   - KI
-heroImage: ../../assets/blog/fisi-tools.webp
+heroImage: ../../assets/blog/motiv-desk.webp
+heroImageAlt: 'Zugeklappter Laptop mit Konsolenkabel, Crimpzange und Notizblock.'
 publishedAt: 2025-11-14
 author: Alexander Schneider
 ---

@@ -10,8 +10,8 @@ techStack: ['v86', 'Alpine Linux', 'xterm.js', 'React 19', 'TypeScript']
 role: 'Konzept, Episodendesign & VM-Integration'
 meinTeil: 'Die Episoden habe ich entworfen, das Alpine-Image selbst gebaut und die Prüfung so gelegt, dass der Zustand des Systems zählt statt des getippten Befehls.'
 frameLabel: 'Alpine in v86 / Staffel 1 · Episoden 0–8'
-heroImage: ../../assets/projects/linux-krimi-titelkarte.webp
-heroImageAlt: 'Titelkarte: Ein Linux-Krimi, Staffel 1, Fall Kehrwoche. Alex im schwarzen Hoodie zeigt den Daumen hoch.'
+heroImage: ../../assets/projects/terminal-missionen-foto.webp
+heroImageAlt: 'Besen und Blecheimer in einem dunklen Treppenhaus.'
 ogImage: /missions/trailer/titelkarte-og-d5e9bbfa.jpg
 trailer:
   src: /missions/trailer/trailer-1080-9a1831d9.mp4

@@ -8,7 +8,8 @@ tags:
   - Linux
   - Technologie
   - JavaScript
-heroImage: ../../assets/blog/webcontainer-linux-im-browser.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

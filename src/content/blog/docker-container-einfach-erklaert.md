@@ -8,7 +8,8 @@ tags:
   - DevOps
   - Linux
   - Virtualisierung
-heroImage: ../../assets/blog/docker-container-einfach-erklaert.webp
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-15
 updatedAt: 2026-04-20
 faq:

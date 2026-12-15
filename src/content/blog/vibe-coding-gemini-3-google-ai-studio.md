@@ -9,7 +9,8 @@ tags:
   - Vibe Coding
   - Google AI Studio
   - Coding
-heroImage: ../../assets/blog/vibe-coding-hero.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 author: Alexander Schneider
 ---
 

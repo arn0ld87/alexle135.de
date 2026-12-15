@@ -9,7 +9,8 @@ tags:
   - SKILL.md
   - Plugins
   - Agent Engineering
-heroImage: ../../assets/blog/eigene-claude-code-skills-bauen-bundling.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 author: Alexander Schneider
 ---
 

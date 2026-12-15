@@ -7,7 +7,8 @@ tags:
   - IT-Services
   - Produktivität
   - KMU
-heroImage: ../../assets/blog/it-automatisierung-kleine-unternehmen.webp
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 publishedAt: 2025-11-15
 author: Alexander Schneider
 ---

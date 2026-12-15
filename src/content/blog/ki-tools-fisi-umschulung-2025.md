@@ -8,7 +8,8 @@ tags:
   - Umschulung
   - ChatGPT
   - Produktivität
-heroImage: ../../assets/blog/ki-tools-fisi-umschulung-2025.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 publishedAt: 2025-11-15
 author: Alexander Schneider
 ---

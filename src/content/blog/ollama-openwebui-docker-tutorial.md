@@ -2,7 +2,8 @@
 title: 'Ollama + Open WebUI: Dein eigener ChatGPT in 10 Minuten'
 summary: 'ChatGPT-Alternative komplett lokal. Docker Setup für Ollama und Open WebUI – deine Daten bleiben bei dir. Copy & Paste ready für Linux, Mac und Windows.'
 publishedAt: 2026-01-07
-heroImage: '../../assets/blog/ollama-openwebui-docker-tutorial.jpg'
+heroImage: ../../assets/blog/motiv-gpu.webp
+heroImageAlt: 'Grafikkarte ohne Lüfter auf einer Werkbank, Kühlrippen und Kupferrohre sichtbar.'
 tags: ['Docker', 'KI', 'Selfhosted', 'Homelab', 'Linux']
 author: 'Alexander Schneider'
 faq:

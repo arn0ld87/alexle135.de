@@ -6,7 +6,8 @@ tags:
   - Homelab
   - Virtualisierung
   - Server
-heroImage: ../../assets/blog/proxmox-homelab.webp
+heroImage: ../../assets/blog/motiv-server.webp
+heroImageAlt: 'Geöffneter Server auf einer dunklen Werkbank, eine Festplatte halb herausgezogen.'
 publishedAt: 2025-11-12
 author: Alexander Schneider
 ---

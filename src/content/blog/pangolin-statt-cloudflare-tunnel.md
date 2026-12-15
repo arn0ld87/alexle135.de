@@ -10,8 +10,8 @@ tags:
   - Traefik
   - Reverse Proxy
   - Homelab
-heroImage: ../../assets/blog/pangolin-statt-cloudflare-tunnel.webp
-heroImageAlt: 'Schematische Darstellung eines selbstgehosteten Ingress-Pfads mit VPS, WireGuard-Tunnel und Heimserver'
+heroImage: ../../assets/blog/motiv-netz.webp
+heroImageAlt: 'Schwarzes Patchfeld mit vier eingesteckten Netzwerkkabeln und einem losen Kabel.'
 publishedAt: 2026-06-12
 draft: false
 faq:

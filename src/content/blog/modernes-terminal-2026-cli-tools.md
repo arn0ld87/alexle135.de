@@ -10,8 +10,8 @@ tags:
   - Produktivität
   - Rust
   - FISI
-heroImage: ../../assets/blog/modernes-terminal-2026-cli-tools.webp
-heroImageAlt: 'Modernes Terminal-Setup mit atuin, zoxide, yazi und lazygit'
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 publishedAt: 2026-05-30
 draft: false
 faq:

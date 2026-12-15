@@ -8,7 +8,8 @@ tags:
   - PM2
   - Deployment
   - Nginx
-heroImage: '../../assets/blog/astro-pm2-deploy.jpg'
+heroImage: ../../assets/blog/motiv-server.webp
+heroImageAlt: 'Geöffneter Server auf einer dunklen Werkbank, eine Festplatte halb herausgezogen.'
 author: Alexander Schneider
 ---
 

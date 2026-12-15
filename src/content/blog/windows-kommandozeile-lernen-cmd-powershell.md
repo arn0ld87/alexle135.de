@@ -13,7 +13,8 @@ tags:
   - Prüfungsvorbereitung
   - IT-Umschulung
   - Systemadministration
-heroImage: ../../assets/blog/windows-kommandozeile-lernen-cmd-powershell.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

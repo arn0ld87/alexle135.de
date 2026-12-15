@@ -9,7 +9,8 @@ tags:
   - Docker Compose
   - DevOps
   - Tutorial
-heroImage: ../../assets/blog/docker-compose-beispiele.webp
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 author: Alexander Schneider
 ---
 

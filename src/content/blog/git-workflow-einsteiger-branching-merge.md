@@ -8,7 +8,8 @@ tags:
   - Versionskontrolle
   - DevOps
   - Tutorial
-heroImage: ../../assets/blog/git-workflow-einsteiger.webp
+heroImage: ../../assets/blog/motiv-git.webp
+heroImageAlt: 'Bahngleise bei Nacht, ein Gleis verzweigt sich an einer Weiche.'
 author: Alexander Schneider
 ---
 

@@ -9,7 +9,8 @@ tags:
   - Security
   - Tutorial
   - Anfänger
-heroImage: ../../assets/blog/ctf-capture-the-flag-einsteiger.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 
