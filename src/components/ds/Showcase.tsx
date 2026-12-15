@@ -32,7 +32,7 @@ import {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: '3rem' }}>
-      <p className="ds-kicker" style={{ marginBottom: '1.25rem' }}>
+      <p className="ds-fact" style={{ marginBottom: '1.25rem' }}>
         {label}
       </p>
       {children}
@@ -226,7 +226,7 @@ export function Showcase() {
             }}
           >
             <Card variant="default" padding="md">
-              <p className="ds-kicker" style={{ marginBottom: '0.5rem' }}>
+              <p className="ds-fact" style={{ marginBottom: '0.5rem' }}>
                 Default
               </p>
               <p style={{ color: 'var(--muted)', fontSize: 'var(--ds-text-sm)', margin: 0 }}>
@@ -234,7 +234,7 @@ export function Showcase() {
               </p>
             </Card>
             <Card variant="solid" padding="md">
-              <p className="ds-kicker" style={{ marginBottom: '0.5rem' }}>
+              <p className="ds-fact" style={{ marginBottom: '0.5rem' }}>
                 Solid
               </p>
               <p style={{ color: 'var(--muted)', fontSize: 'var(--ds-text-sm)', margin: 0 }}>
@@ -242,7 +242,7 @@ export function Showcase() {
               </p>
             </Card>
             <Card variant="raised" padding="md">
-              <p className="ds-kicker" style={{ marginBottom: '0.5rem' }}>
+              <p className="ds-fact" style={{ marginBottom: '0.5rem' }}>
                 Raised
               </p>
               <p style={{ color: 'var(--muted)', fontSize: 'var(--ds-text-sm)', margin: 0 }}>
@@ -250,7 +250,7 @@ export function Showcase() {
               </p>
             </Card>
             <Card variant="default" padding="md" interactive>
-              <p className="ds-kicker" style={{ marginBottom: '0.5rem' }}>
+              <p className="ds-fact" style={{ marginBottom: '0.5rem' }}>
                 Interaktiv
               </p>
               <p style={{ color: 'var(--muted)', fontSize: 'var(--ds-text-sm)', margin: 0 }}>
@@ -258,7 +258,7 @@ export function Showcase() {
               </p>
             </Card>
             <Card variant="default" padding="md" reticle>
-              <p className="ds-kicker" style={{ marginBottom: '0.5rem' }}>
+              <p className="ds-fact" style={{ marginBottom: '0.5rem' }}>
                 Reticle
               </p>
               <p style={{ color: 'var(--muted)', fontSize: 'var(--ds-text-sm)', margin: 0 }}>

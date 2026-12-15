@@ -1,5 +1,6 @@
 ---
 import V2Layout from '../layouts/V2Layout.astro';
+import PageIntro from '../components/site/PageIntro.astro';
 
 // Fehler-Feedback für Nutzer ohne JavaScript: der API-Endpunkt leitet bei
 // Validierungs-/Serverfehlern auf /kontakt/?fehler=… um (Gemini #183).
@@ -30,19 +31,14 @@ const fehlerText =
     },
   }}
 >
-  <main id="main-content" class="v2-shell py-20 md:py-28 lg:py-36">
-    <header class="ds-pagehead mb-20 space-y-6">
-      <p class="ds-kicker">Kontakt</p>
-      <h1 class="ds-display-xl text-[color:var(--ink)] max-w-4xl">
-        Schreib mir – für Ausbildungsplätze, Kooperationen oder Projektideen.
-      </h1>
-      <p class="text-xl leading-relaxed text-[color:var(--muted)] max-w-2xl">
-        Ob offene FISI-Ausbildungsstelle, gemeinsames Side-Project, technischer Austausch oder ein konkretes Infrastruktur-Thema – schreib mir kurz, was der Kontext ist. Werktags antworte ich innerhalb von 24 Stunden.
-      </p>
-    </header>
+  <main id="main-content" class="v2-shell pb-20 md:pb-28">
+    <PageIntro
+      title="Schreib mir – für Ausbildungsplätze, Kooperationen oder Projektideen."
+      lead="Ob offene FISI-Ausbildungsstelle, gemeinsames Side-Project, technischer Austausch oder ein konkretes Infrastruktur-Thema – schreib mir kurz, was der Kontext ist. Werktags antworte ich innerhalb von 24 Stunden."
+    />
 
-    <section class="mb-16 max-w-3xl space-y-4 text-[color:var(--ink)] leading-relaxed" aria-labelledby="kontakt-worum">
-      <h2 id="kontakt-worum" class="ds-display-s">Worum es gehen kann</h2>
+    <section class="mt-8 mb-24 max-w-[65ch] space-y-4 text-[color:var(--ink)]" aria-labelledby="kontakt-worum">
+      <h2 id="kontakt-worum" class="ds-display-m">Worum es gehen kann</h2>
       <p>
         Ich bin Fachinformatiker für Systemintegration in Umschulung und baue nebenbei Werkzeuge rund um Linux, Docker, CI/CD und Automatisierung.
         Wenn du einen Ausbildungs- oder Praktikumsplatz hast, schau dir vorher meinen <a href="/fisi/" class="underline decoration-[color:var(--accent)] underline-offset-4">FISI-Lernpfad</a>
@@ -55,11 +51,11 @@ const fehlerText =
       </p>
     </section>
 
-    <div class="grid gap-16 lg:grid-cols-[1.5fr_1fr]">
+    <div class="grid gap-16 lg:grid-cols-[7fr_4fr] lg:gap-24">
       <section class="max-w-xl">
         {fehlerText && (
           <div
-            class="mb-8 border border-[color:var(--danger)] p-4 font-mono text-[0.8rem] text-[color:var(--danger)]"
+            class="mb-8 border-l-2 border-[color:var(--danger)] pl-4 text-[color:var(--danger)]"
             role="alert"
           >
             {fehlerText}
@@ -74,7 +70,7 @@ const fehlerText =
           novalidate
         >
           <div class="space-y-3">
-            <label for="name" class="block ds-meta">Name</label>
+            <label for="name" class="ds-label">Name</label>
             <input
               type="text"
               name="name"
@@ -83,13 +79,13 @@ const fehlerText =
               minlength="1"
               maxlength="120"
               autocomplete="name"
-              class="w-full border border-[color:var(--line)] bg-[color:var(--paper)] p-4 text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors"
+              class="axinput"
               placeholder="John Doe"
             />
           </div>
 
           <div class="space-y-3">
-            <label for="email" class="block ds-meta">E-Mail</label>
+            <label for="email" class="ds-label">E-Mail</label>
             <input
               type="email"
               name="email"
@@ -97,13 +93,13 @@ const fehlerText =
               required
               maxlength="254"
               autocomplete="email"
-              class="w-full border border-[color:var(--line)] bg-[color:var(--paper)] p-4 text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors"
+              class="axinput"
               placeholder="mail@example.com"
             />
           </div>
 
           <div class="space-y-3">
-            <label for="message" class="block ds-meta">Nachricht</label>
+            <label for="message" class="ds-label">Nachricht</label>
             <textarea
               name="message"
               id="message"
@@ -111,7 +107,7 @@ const fehlerText =
               required
               minlength="10"
               maxlength="5000"
-              class="w-full border border-[color:var(--line)] bg-[color:var(--paper)] p-4 text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors resize-y"
+              class="axinput resize-y"
               placeholder="Worum geht es in dem Projekt?"
             ></textarea>
           </div>
@@ -124,7 +120,7 @@ const fehlerText =
 
           <div
             id="contact-status"
-            class="hidden border border-[color:color-mix(in_srgb,var(--ink)_16%,transparent)] bg-[color:color-mix(in_srgb,var(--ink)_4%,transparent)] p-4 font-mono text-[0.8rem] text-[color:var(--ink)]"
+            class="hidden border-l-2 border-[color:var(--muted)] pl-4 text-[color:var(--ink)]"
             role="status"
             aria-live="polite"
           >
@@ -142,20 +138,20 @@ const fehlerText =
 
       <aside class="space-y-12">
         <div class="space-y-4">
-          <h2 class="ds-meta">Direktkontakt</h2>
+          <h2 class="ds-display-s">Direktkontakt</h2>
           <ul class="space-y-2 text-[color:var(--ink)]">
-            <li><a href="mailto:schneider@alex-schneider.dev" class="hover:text-[color:var(--accent-strong)] transition-colors">schneider@alex-schneider.dev</a></li>
-            <li><a href="tel:+4915568920209" class="hover:text-[color:var(--accent-strong)] transition-colors">+49 1556 8920209</a></li>
+            <li><a href="mailto:schneider@alex-schneider.dev" class="underline decoration-[color:var(--accent)] underline-offset-4 hover:text-[color:var(--accent)]">schneider@alex-schneider.dev</a></li>
+            <li><a href="tel:+4915568920209" class="underline decoration-[color:var(--accent)] underline-offset-4 hover:text-[color:var(--accent)]">+49 1556 8920209</a></li>
             <li class="pt-2 text-[color:var(--muted)]">Leipzig, Deutschland</li>
           </ul>
         </div>
 
         <div class="space-y-4">
-          <h2 class="ds-meta">Netzwerke</h2>
+          <h2 class="ds-display-s">Netzwerke</h2>
           <ul class="space-y-2 text-[color:var(--ink)]">
-            <li><a href="https://www.linkedin.com/in/alexander-schneider-9a8b38379" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-strong)] transition-colors">LinkedIn ↗</a></li>
-            <li><a href="https://github.com/arn0ld87" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-strong)] transition-colors">GitHub ↗</a></li>
-            <li><a href="https://www.xing.com/profile/Alexander_Schneider010923/web_profiles" target="_blank" rel="noopener" class="hover:text-[color:var(--accent-strong)] transition-colors">Xing ↗</a></li>
+            <li><a href="https://www.linkedin.com/in/alexander-schneider-9a8b38379" target="_blank" rel="noopener" class="underline decoration-[color:var(--accent)] underline-offset-4 hover:text-[color:var(--accent)]">LinkedIn ↗</a></li>
+            <li><a href="https://github.com/arn0ld87" target="_blank" rel="noopener" class="underline decoration-[color:var(--accent)] underline-offset-4 hover:text-[color:var(--accent)]">GitHub ↗</a></li>
+            <li><a href="https://www.xing.com/profile/Alexander_Schneider010923/web_profiles" target="_blank" rel="noopener" class="underline decoration-[color:var(--accent)] underline-offset-4 hover:text-[color:var(--accent)]">Xing ↗</a></li>
           </ul>
         </div>
       </aside>
@@ -175,7 +171,7 @@ const fehlerText =
       kind === 'error'
         ? 'var(--danger)'
         : kind === 'success'
-          ? 'var(--accent-strong)'
+          ? 'var(--ink)'
           : '';
   }
 

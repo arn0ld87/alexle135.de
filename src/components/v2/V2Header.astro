@@ -1,7 +1,15 @@
 ---
+import Wordmark from './Wordmark.astro';
+
 // V2Header.astro
-import BrandMark from './BrandMark.astro';
-import BauplanToggle from './BauplanToggle.astro';
+// Kopfzeile: Name links, Navigation rechts. Ab 1024 px eine Leiste, darunter ein Menü per
+// details/summary (ohne JavaScript bedienbar). Auf der Startseite (`overlay`) liegt sie über dem
+// Hero-Bild; überall sonst klebt sie oben und trägt eine eigene Fläche.
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 
 const navItems = [
   { href: '/leistungen/', label: 'Was ich kann' },
@@ -17,24 +25,19 @@ const currentPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${A
 const isActive = (href: string) => currentPath.startsWith(href);
 ---
 
-<header class="sticky top-0 z-50 border-b border-[color:var(--line)] bg-[color:var(--paper)]">
-  <div class="v2-shell flex h-16 items-center justify-between lg:h-[72px]">
-
-    <!-- Logo / Brand -->
+<header class:list={['site-header', overlay && 'site-header--overlay']}>
+  <div class:list={['site-header__bar', !overlay && 'v2-shell']}>
     <a
       href="/"
-      aria-label="alex-schneider.dev – Alexander Schneider, Startseite"
-      class="brand-link group inline-flex min-h-[44px] items-center gap-3 text-[color:var(--ink)]"
+      aria-label="Alex-Schneider.dev, Startseite"
+      class="site-header__brand"
     >
-      <BrandMark class="h-8 w-8 flex-none sm:h-9 sm:w-9" />
-      <span class="hidden font-mono text-xs tracking-[0.08em] text-[color:var(--muted)] transition-colors group-hover:text-[color:var(--ink)] lg:inline">
-        alex-schneider.dev
-      </span>
+      <Wordmark class="site-header__wordmark" />
     </a>
 
-    <!-- Desktop Nav (erst ab 1024 px; darunter das details-Menü) -->
-    <nav class="hidden lg:block" aria-label="Hauptnavigation">
-      <ul class="flex items-center gap-8">
+    <!-- Desktop-Navigation (erst ab 1024 px; darunter das details-Menü) -->
+    <nav class="site-header__nav" aria-label="Hauptnavigation">
+      <ul>
         {navItems.map(item => (
           <li>
             <a
@@ -49,90 +52,148 @@ const isActive = (href: string) => currentPath.startsWith(href);
       </ul>
     </nav>
 
-    <!-- Rechts: genau eine Instanz des Schalters (jede Breite), mobil danach das Menü -->
-    <div class="flex items-center gap-2">
-      <BauplanToggle />
-
-      <details class="relative lg:hidden" id="mobile-menu">
-        <summary class="menu-summary flex min-h-[44px] cursor-pointer list-none items-center gap-2 border border-[color:var(--ink)] px-3 font-mono text-xs tracking-[0.08em] text-[color:var(--ink)] uppercase">
-          <span class="select-none">Menü</span>
-          <svg aria-hidden="true" focusable="false" class="details-chevron h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path stroke-linecap="square" stroke-linejoin="miter" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
-        </summary>
-
-        <nav
-          class="absolute right-0 top-[calc(100%+0.5rem)] w-56 border border-[color:var(--ink)] bg-[color:var(--paper)]"
-          aria-label="Mobile Navigation"
-        >
-          <ul>
-            {navItems.map(item => (
-              <li>
-                <a
-                  href={item.href}
-                  class="menu-link"
-                  aria-current={isActive(item.href) ? 'page' : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </details>
-    </div>
+    <details class="site-header__menu" id="mobile-menu">
+      <summary class="menu-summary">Menü</summary>
+      <nav aria-label="Mobile Navigation">
+        <ul>
+          {navItems.map(item => (
+            <li>
+              <a
+                href={item.href}
+                class="menu-link"
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
 
 <style>
-  details[open] .details-chevron {
-    transform: rotate(180deg);
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
   }
 
-  .menu-summary::-webkit-details-marker {
+  /* Startseite: über dem Hero-Bild, ohne eigene Fläche. */
+  .site-header--overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  .site-header__bar {
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .site-header--overlay .site-header__bar {
+    padding: 0.6rem var(--page-pad);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--ink);
+    font-weight: 600;
+    font-stretch: 112%;
+    text-decoration: none;
+    gap: 0.625rem;
+  }
+
+  /* Schmal genug, dass bei 320 px der Menüknopf daneben passt */
+  .site-header__brand :global(.site-header__wordmark) {
+    display: block;
+    width: clamp(11.5rem, 58vw, 15rem);
+    height: auto;
+  }
+
+  .site-header__nav {
     display: none;
   }
 
-  /* Desktop-Navigation: Geist Sans 15 px, 400, Tinte. */
+  .site-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2.2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .nav-link {
     position: relative;
     display: inline-flex;
     min-height: 44px;
     align-items: center;
     color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 400;
-    text-decoration: underline transparent 1px;
-    text-underline-offset: 6px;
+    text-decoration: none;
+    transition: color 160ms ease;
   }
 
-  @media (hover: hover) {
-    .nav-link:hover {
-      text-decoration-color: var(--accent);
-    }
-  }
-
-  /* Aktive Seite: Gewicht 700 und 2 px Balken in --accent. */
+  /* Aktive Seite: Gewicht und 2 px Balken in Eisblau. */
   .nav-link[aria-current='page'] {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .nav-link[aria-current='page']::after {
     content: '';
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: 0.45rem;
     left: 0;
     height: 2px;
     background: var(--accent);
   }
 
-  .brand-link:focus-visible,
-  .menu-summary:focus-visible,
-  .nav-link:focus-visible,
-  .menu-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+  .site-header__menu {
+    position: relative;
+  }
+
+  .menu-summary {
+    display: flex;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    user-select: none;
+  }
+
+  .menu-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-header__menu nav {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 14rem;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .site-header__menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .menu-link {
@@ -142,41 +203,38 @@ const isActive = (href: string) => currentPath.startsWith(href);
     border-bottom: 1px solid var(--line);
     padding: 0 1rem;
     color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .site-header__menu li:last-child .menu-link {
+    border-bottom: 0;
   }
 
   .menu-link[aria-current='page'] {
-    font-weight: 700;
+    font-weight: 600;
     box-shadow: inset 2px 0 0 var(--accent);
   }
 
-  @media (hover: hover) {
+  .site-header a:focus-visible,
+  .menu-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover,
     .menu-link:hover {
-      background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+      color: var(--accent);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .details-chevron {
-      transition: none;
+  @media (min-width: 1024px) {
+    .site-header__nav {
+      display: block;
+    }
+
+    .site-header__menu {
+      display: none;
     }
   }
 </style>
-
-<script>
-  // Close mobile menu on outside click and on navigation; Aufräumen in astro:before-swap.
-  import { bindMobileMenu } from '../../lib/mobileMenu';
-
-  const cleanups: (() => void)[] = [];
-
-  function initMobileMenu() {
-    const details = document.getElementById('mobile-menu') as HTMLDetailsElement | null;
-    if (details) cleanups.push(bindMobileMenu(details));
-  }
-
-  document.addEventListener('astro:page-load', initMobileMenu);
-  document.addEventListener('astro:before-swap', () => {
-    for (const cleanup of cleanups.splice(0)) cleanup();
-  });
-</script>

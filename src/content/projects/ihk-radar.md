@@ -7,8 +7,8 @@ tags:
   - FISI
   - Lernen
   - Tracker
-heroImage: ../../assets/projects/ihk-radar.webp
-heroImageAlt: 'Konzeptionelle Lernübersicht: Themenfelder im Kreis und eine Checkliste für Lernen, Prüfen und Abhaken.'
+heroImage: ../../assets/projects/ihk-radar-app.webp
+heroImageAlt: 'IHK Radar: Checkliste Netzwerktechnik, 6 von 60 Themen abgehakt.'
 publishedAt: 2025-11-19
 ---
 

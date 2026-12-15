@@ -8,7 +8,8 @@ tags:
   - Systemadministration
   - Ubuntu
   - Basics
-heroImage: ../../assets/blog/linux-befehle-fuer-einsteiger.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 publishedAt: 2025-11-15
 author: Alexander Schneider
 ---

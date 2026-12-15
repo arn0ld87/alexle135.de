@@ -1,7 +1,7 @@
 ---
 title: Ticket-Routing mit KI-Agenten
 category: KI
-summary: Classifier Workflow. Ein Agent-System analysiert eingehende Support-Tickets und leitet sie an die passende Fachabteilung weiter.
+summary: Ein Agent-System analysiert eingehende Support-Tickets und leitet sie an die passende Fachabteilung weiter.
 tags:
   - KI
   - Agenten
@@ -10,8 +10,8 @@ techStack: ['Gemini API', 'Node.js', 'Express', 'Docker']
 role: 'Workflow-Architektur, Prompt-Logik & Routing-Regeln'
 meinTeil: 'Ich habe den Workflow entworfen und den Prompt getestet: Gemini ordnet ein Ticket Hardware, Software oder Netzwerk zu, und bei niedrigem Confidence Score geht es an einen menschlichen Dispatcher.'
 frameLabel: 'Classifier view / escalation logic'
-heroImage: ../../assets/projects/ticket-routing.webp
-heroImageAlt: 'Routing-Schema: Ein Ticket wird HW, SW oder Netzwerk zugeordnet; ein Prüfpfad führt zur manuellen Sichtung.'
+heroImage: ../../assets/projects/ticket-routing-foto.webp
+heroImageAlt: 'Altes Sortierregal für Post mit einzelnen Zetteln in den Fächern.'
 publishedAt: 2025-11-20
 featured: true
 ---

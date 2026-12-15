@@ -8,7 +8,8 @@ tags:
   - Ubuntu
   - Linux
   - Tutorial
-heroImage: ../../assets/blog/docker-ubuntu-setup.webp
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-08
 updatedAt: 2026-12-09
 author: Alexander Schneider

@@ -1,0 +1,85 @@
+---
+/**
+ * Linux-Krimi, Staffel 2.
+ *
+ * Statt der Titelkarte, die einen veralteten Stand nennt, zeigt der Abschnitt ein echtes Bild des
+ * Spiels: das Terminal mit Befehlen auf dem Server rw-srv01 (Aufnahme der Mac-App, Quelle
+ * `src/assets/blog/linux-krimi-probelauf-mac.webp`). Die Datei liegt als feste Adresse in
+ * `public/media/krimi/`, weil `astro:assets` auf der SSR-Startseite keine Varianten erzeugt.
+ * Kurzfassung, Link und Beschriftung der Aktion stammen aus dem Projekteintrag
+ * `linux-krimi-staffel-2`. Fehlt der Eintrag, entfällt der Abschnitt.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { summary, appUrl, appLabel } = project.data;
+---
+
+<section class="krimi" aria-labelledby="krimi-title">
+  <img
+    class="krimi__shot"
+    src="/media/krimi/terminal-1240.webp"
+    width="1240"
+    height="820"
+    sizes="(max-width: 800px) 100vw, 58vw"
+    alt="Das Spiel: links die Episoden, in der Mitte das Terminal mit Befehlen auf dem Server rw-srv01, rechts der Einsatzrahmen mit dem Auftrag"
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="krimi__copy">
+    <h2 id="krimi-title" class="home-h2">Ein Linux-Krimi</h2>
+    <p class="home-text">{summary}</p>
+    <div class="krimi__acts">
+      {appUrl && <a class="home-btn" href={appUrl}>{appLabel ?? 'Spielen'}</a>}
+      <a class="home-go" href={`/projekte/${project.id}/`}>Mehr zur Staffel</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .krimi {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: center;
+    padding-right: var(--page-pad);
+    background: var(--terminal-bg);
+  }
+
+  .krimi__shot {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .krimi__copy {
+    padding-block: 4rem;
+  }
+
+  .krimi__copy p {
+    margin: 1.4rem 0 1.8rem;
+  }
+
+  .krimi__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+  }
+
+  @media (max-width: 800px) {
+    .krimi {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+
+    .krimi__copy {
+      padding: 2.5rem var(--page-pad) 4rem;
+    }
+  }
+</style>

@@ -1,225 +1,159 @@
 ---
 /**
- * Hero der Startseite (Systemwerk, D-13, D-22, D-40).
+ * Hero der Startseite.
  *
- * Kopfzeile mit Bildmarke (Inline-SVG, Körper in --ink, Keil in --accent) und Kicker,
- * H1 in `ds-display-hero` mit genau einem Outline-Wort, Absatz, Textlink zu `#arbeiten`
- * und daneben die Bildmarke als ASCII-Zeichenbild (Plan 02-18.1, D-48, D-49). Ein Porträt
- * gibt es im Hero nicht mehr; es bleibt auf /ueber-mich/. Die Kreuz-Marke im Kicker ist
- * gezeichnet (Grafik), kein Textzeichen:
- * --accent ist für kleinen Text nicht freigegeben (D-37).
+ * Das Bild ist das LCP-Element. Die Startseite ist SSR; `astro:assets` erzeugt Varianten nur auf
+ * vorab gebauten Seiten. Darum liegen drei fertig kodierte WebP-Breiten unter /media/hero/
+ * (feste Bildadressen in public/) und das Bild kommt über `srcset`. Breite und Höhe stehen im
+ * Markup, der Ausschnitt entsteht per `object-fit: cover` ohne Verzerrung. Der Kopf der Seite
+ * (V2Header mit `overlay`) liegt über diesem Bild.
  */
-import { ArrowDownRight } from 'lucide-astro';
-import BrandMark from '../v2/BrandMark.astro';
-import AsciiMark from './AsciiMark.astro';
-
-// Wortlaut des Nutzers aus D-50 (Nachtrag 02-18.1), bewusst als eine Zeichenfolge: so steht
-// der Absatz ohne Umbruch im HTML.
-const lead =
-  'Ich bin Alex und mache meine Umschulung zum Fachinformatiker für Systemintegration in Leipzig. Auf meinen eigenen Servern betreibe ich Linux, Container und KI-Agenten. Hier zeige ich, was ich damit baue und was ich dabei lerne.';
+// Zwei Breiten: das Bildbudget der Startseite (homeRasterKb) zählt jede Adresse aus `srcset`.
+const WIDTHS = [960, 1600] as const;
+const FULL = WIDTHS[WIDTHS.length - 1];
+const url = (width: number) => `/media/hero/alexdev-hero-${width}.webp`;
+const srcset = WIDTHS.map((width) => `${url(width)} ${width}w`).join(', ');
 ---
 
-<section class="home-hero" aria-labelledby="hero-title">
-  <div class="ds-shell">
-    <div class="home-hero__top">
-      <BrandMark class="home-hero__mark" />
-      <p class="home-hero__kicker">
-        <span class="home-hero__plus" aria-hidden="true"></span>
-        SYSTEMINTEGRATION / DEVOPS / KI
-      </p>
-      <p class="home-hero__place">LEIPZIG</p>
-    </div>
-
-    <div class="home-hero__grid">
-      <div class="home-hero__copy">
-        <h1 id="hero-title" class="ds-display-hero home-hero__title">
-          Was ich baue <br />und <span class="ds-outline">betreibe</span><span
-            class="home-hero__star"
-            aria-hidden="true">*</span>
-        </h1>
-        <p class="home-hero__lead">{lead}</p>
-        <a class="home-hero__cta" href="#arbeiten">
-          <span class="home-hero__cta-text">Arbeiten ansehen</span>
-          <ArrowDownRight
-            size={20}
-            class="ds-icon home-hero__cta-icon"
-            aria-hidden="true"
-            focusable="false"
-          />
-        </a>
-      </div>
-
-      <AsciiMark />
-    </div>
-
-    <div class="home-hero__foot">
-      <span>LINUX, CONTAINER UND KI-AGENTEN AUF EIGENEN SERVERN</span>
-      <span>FISI IN UMSCHULUNG · BFW LEIPZIG</span>
+<section class="hero">
+  <div class="hero__pic">
+    <img
+      src={url(FULL)}
+      srcset={srcset}
+      sizes="(max-width: 800px) 100vw, 76vw"
+      width={FULL}
+      height={Math.round((FULL * 9) / 16)}
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
+  <div class="hero__copy">
+    <h1>Server, Agenten<br />und ein Krimi</h1>
+    <p>
+      Ich bin Alex aus Leipzig und lerne Fachinformatiker für Systemintegration. Was ich baue, läuft
+      auf meinen eigenen Servern. Diese Seite auch.
+    </p>
+    <div class="hero__acts">
+      <a class="home-btn" href="#projekte">Projekte ansehen</a>
+      <a class="home-go" href="#blog">Blog lesen</a>
     </div>
   </div>
 </section>
 
 <style>
-  .home-hero {
-    padding-block: var(--space-8);
-    color: var(--ink);
-  }
-
-  @media (min-width: 1024px) {
-    .home-hero {
-      padding-block: var(--space-9);
-    }
-  }
-
-  .home-hero__top {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-
-  .home-hero :global(.home-hero__mark) {
-    flex: none;
-    width: auto;
-    height: 48px;
-    color: var(--ink);
-  }
-
-  .home-hero__kicker,
-  .home-hero__place,
-  .home-hero__foot {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    line-height: 1.5;
-  }
-
-  .home-hero__kicker {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-    color: var(--ink);
-  }
-
-  .home-hero__place {
-    display: none;
-    margin-left: auto;
-    color: var(--muted);
-  }
-
-  @media (min-width: 768px) {
-    .home-hero__place {
-      display: block;
-    }
-  }
-
-  /* Kreuz-Marke als Grafik: zwei Linien in --accent statt eines Textzeichens. */
-  .home-hero__plus {
-    flex: none;
-    width: 12px;
-    height: 12px;
-    background:
-      linear-gradient(var(--accent), var(--accent)) center / 12px 2px no-repeat,
-      linear-gradient(var(--accent), var(--accent)) center / 2px 12px no-repeat;
-  }
-
-  .home-hero__grid {
+  .hero {
+    position: relative;
     display: grid;
-    gap: var(--space-6);
-    grid-template-columns: minmax(0, 1fr);
-    align-items: center;
+    min-height: min(100svh, 60rem);
+    align-items: end;
+    padding: 9rem var(--page-pad) clamp(2.5rem, 7vh, 5.5rem);
+    isolation: isolate;
   }
 
-  @media (min-width: 1024px) {
-    .home-hero__grid {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    }
+  .hero__pic {
+    position: absolute;
+    inset: 0 0 0 24%;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 22%);
   }
 
-  .home-hero__copy {
-    min-width: 0;
+  /* Abdunklung unter der Kopfzeile, damit Name und Navigation auf dem Bild lesbar bleiben. */
+  .hero__pic::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 9rem;
+    background: linear-gradient(color-mix(in srgb, var(--paper) 82%, transparent), transparent);
   }
 
-  .home-hero__title {
-    margin: 0;
-    color: var(--ink);
+  .hero__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 45%;
+    filter: brightness(1.5) contrast(1.04);
   }
 
-  .home-hero__star {
-    margin-left: 0.1em;
-    color: var(--accent);
-    font-size: 0.8em;
-    font-weight: 400;
-    vertical-align: top;
+  h1 {
+    font-size: clamp(2.7rem, 6.1vw, 6.4rem);
+    font-weight: 500;
+    font-stretch: 118%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
-  .home-hero__lead {
-    max-width: 36ch;
-    margin: var(--space-5) 0 0;
-    color: var(--ink);
-    font-size: 1.0625rem;
-    line-height: 1.55;
+  .hero__copy p {
+    max-width: 34ch;
+    margin: 1.6rem 0 2rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
 
-  .home-hero__cta {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-    color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 700;
-  }
-
-  .home-hero__cta-text {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 6px;
-  }
-
-  .home-hero :global(.home-hero__cta-icon) {
-    flex: none;
-    width: 20px;
-    height: 20px;
-  }
-
-  @media (hover: hover) {
-    .home-hero__cta:hover .home-hero__cta-text {
-      text-decoration-thickness: 2px;
-    }
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .home-hero :global(.home-hero__cta-icon) {
-      transition: transform var(--dur-base) var(--ease-out);
-    }
-
-    .home-hero__cta:hover :global(.home-hero__cta-icon) {
-      transform: translate(4px, 4px);
-    }
-  }
-
-  .home-hero__cta:active {
-    color: var(--accent-press);
-  }
-
-  .home-hero__cta:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
-
-  .home-hero__foot {
+  .hero__acts {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-5);
-    margin-top: var(--space-8);
-    padding-block: var(--space-2);
-    border-block: 1px solid var(--line);
-    color: var(--muted);
+    align-items: center;
+    gap: 0.5rem 2rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__pic img {
+      animation: wake var(--dur-wake) var(--ease-out) both;
+    }
+
+    h1,
+    .hero__copy p,
+    .hero__acts {
+      animation: rise var(--dur-rise) var(--ease-out) both;
+    }
+
+    .hero__copy p {
+      animation-delay: 70ms;
+    }
+
+    .hero__acts {
+      animation-delay: 120ms;
+    }
+  }
+
+  @keyframes wake {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .hero {
+      min-height: 92svh;
+      padding-top: 8rem;
+    }
+
+    .hero__pic {
+      inset: 0 0 34%;
+      mask-image: none;
+    }
+
+    .hero__pic::after {
+      content: '';
+      position: absolute;
+      inset: 50% 0 0;
+      background: linear-gradient(transparent, var(--paper));
+    }
+
+    .hero__pic img {
+      object-position: 74% 50%;
+    }
   }
 </style>

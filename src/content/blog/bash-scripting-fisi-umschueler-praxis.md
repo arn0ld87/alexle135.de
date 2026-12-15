@@ -4,7 +4,8 @@ summary: 'Keine Theorie: 5 fertige Bash-Scripts für FISI-Umschüler, die du sof
 tldr: 'Fünf Bash-Scripts, die ich im Umschulungs-Alltag selbst nutze: tägliches Backup mit rsync, Log-Suche nach Fehlern, Service-Monitor mit Alert, Disk-Usage-Check und ein Setup-Helper für frische Ubuntu-VMs. Copy-paste-fertig, kommentiert, inklusive der Stolpersteine, die ich selbst eingesammelt habe.'
 publishedAt: 2025-11-21
 tags: ['Bash', 'Linux', 'FISI', 'Automatisierung', 'Scripts']
-heroImage: ../../assets/blog/bash-scripting-fisi-umschueler-praxis.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

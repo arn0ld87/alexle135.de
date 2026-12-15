@@ -3,7 +3,8 @@ title: 'KI-Tools für Sysadmins 2025: 13 Stunden pro Woche sparen'
 summary: 'Praktischer Guide: Welche KI-Tools helfen Systemadministratoren wirklich? Von ChatGPT bis GitHub Copilot – ehrliche Einschätzung aus der Praxis.'
 publishedAt: 2025-11-25
 tags: ['KI', 'DevOps', 'Automatisierung', 'Linux', 'Sysadmin']
-heroImage: ../../assets/blog/ki-tools-sysadmins-2025.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 author: Alexander Schneider
 ---
 

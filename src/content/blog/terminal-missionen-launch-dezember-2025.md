@@ -10,7 +10,8 @@ tags:
   - Neuigkeiten
   - FISI
   - WebContainer
-heroImage: ../../assets/blog/terminal-missionen-launch-dezember-2025.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

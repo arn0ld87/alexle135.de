@@ -8,8 +8,8 @@ tags:
   - Automation
   - Node.js
   - GitHub Actions
-heroImage: ../../assets/projects/ki-nachrichten-portal.webp
-heroImageAlt: 'Editorial-Grafik: Vier Nachrichtenquellen werden zu einer strukturierten KI-Briefing-Ausgabe zusammengeführt.'
+heroImage: ../../assets/projects/ki-nachrichten-portal-foto.webp
+heroImageAlt: 'Mit Schnur gebündelter Stapel gefalteter Zeitungen.'
 ---
 
 ## Was das ist

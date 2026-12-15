@@ -18,48 +18,32 @@ const dateFormatter = new Intl.DateTimeFormat('de-DE', {
 ---
 
 {posts.length > 0 && (
-  <section
-    class="mt-20 space-y-8 border-t border-[color:var(--line)] pt-12"
-    aria-labelledby="related-posts-title"
-  >
-    <div class="space-y-4">
-      <p class="ds-kicker">Weiterlesen</p>
-      <Heading
-        id="related-posts-title"
-        class="ds-display-m text-[color:var(--ink)]"
-      >
-        Ähnliche Artikel
-      </Heading>
-    </div>
+  <section class="mt-20 space-y-8 pt-4" aria-labelledby="related-posts-title">
+    <Heading
+      id="related-posts-title"
+      class="ds-display-m text-[color:var(--ink)]"
+    >
+      Ähnliche Artikel
+    </Heading>
 
-    <ul>
+    <ul class="ds-posts">
       {posts.map((post) => {
         const formattedDate = post.data.publishedAt
           ? dateFormatter.format(post.data.publishedAt)
           : null;
 
         return (
-          <li class="ds-row">
-            <a
-              href={`/blog/${post.id}/`}
-              class="ds-row__content block space-y-3 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-6 md:space-y-0"
-            >
-              {formattedDate && (
-                <time
-                  datetime={post.data.publishedAt?.toISOString()}
-                  class="ds-meta block"
-                >
-                  {formattedDate}
-                </time>
-              )}
-              <div class="space-y-3 md:col-start-2">
-                <p class="ds-row__title ds-display-s">
-                  {post.data.title}
-                </p>
-                <p class="max-w-[65ch] text-[length:var(--ds-text-sm)] leading-[1.55] text-[color:var(--muted)]">
-                  {post.data.summary}
-                </p>
-              </div>
+          <li>
+            <a href={`/blog/${post.id}/`} class="ds-post">
+              <span class="ds-fact">
+                {formattedDate && (
+                  <time datetime={post.data.publishedAt?.toISOString()}>{formattedDate}</time>
+                )}
+              </span>
+              <span class="ds-post__body block">
+                <span class="ds-post__title block">{post.data.title}</span>
+                <span class="ds-post__sum">{post.data.summary}</span>
+              </span>
             </a>
           </li>
         );

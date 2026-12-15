@@ -7,7 +7,8 @@ tags:
   - Tutorial
   - DevOps
   - Anfänger
-heroImage: ../../assets/blog/interaktive-linux-tutorials-terminal-lernen.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

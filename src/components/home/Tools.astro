@@ -1,0 +1,39 @@
+---
+/**
+ * Abschnitt „Kleinere Werkzeuge“.
+ * Titel, Kurzfassung und Bild jeder Zeile stammen aus der Collection `projects` (tools.ts).
+ */
+import type { ToolRow } from '../../lib/home/tools';
+import RowList from './RowList.astro';
+
+interface Props {
+  rows: readonly ToolRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+{
+  rows.length > 0 && (
+    <RowList
+      id="werkzeuge"
+      heading="Kleinere Werkzeuge"
+      rows={rows.map((row) => ({
+        href: row.href,
+        title: row.title,
+        text: row.summary,
+        image: row.image,
+      }))}
+    >
+      <a class="home-go all" href="/projekte/">
+        Alle Projekte
+      </a>
+    </RowList>
+  )
+}
+
+<style>
+  .all {
+    margin-top: 2rem;
+  }
+</style>

@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOL_IDS } from '../lib/home/tools';
 
 /**
- * Agora hat einen eigenen Projekteintrag (/projekte/agora/) und einen Blogbeitrag, aus dem die
- * Agora-Karte der Startseite Format, Datum und Link bezieht. Der Test hält fest:
+ * Agora hat einen eigenen Projekteintrag (/projekte/agora/) und einen Blogbeitrag. Der Abschnitt
+ * „Agora“ der Startseite liest Titel, Kurzfassung, Bild und Link aus dem Projekteintrag. Der Test
+ * hält fest:
  * (a) Der Eintrag existiert mit den Pflichtangaben und nennt die Herkunftskette.
- * (b) Der Blogbeitrag bleibt mit der Karte kompatibel (Slug, Format, Datum, Tags, Schritttexte).
+ * (b) Der Blogbeitrag behält Format, Datum und Tags und die Hinweise zum Stand.
  * (c) Die Bilder der alten Oberfläche sind weg, die neuen Bilder bleiben klein.
- * (d) Die Startseite führt Agora nicht zusätzlich in der Projektliste.
+ * (d) Die Startseite liest Agora aus dem Projekteintrag und führt es nicht zusätzlich bei den Werkzeugen.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -76,8 +78,8 @@ describe('Agora: Projekteintrag', () => {
   });
 });
 
-describe('Agora: Blogbeitrag bleibt mit der Startseiten-Karte kompatibel', () => {
-  it('behält Format, Veröffentlichungsdatum und die Tags der Karte', () => {
+describe('Agora: Blogbeitrag', () => {
+  it('behält Format, Veröffentlichungsdatum und die Tags', () => {
     expect(feld(blog.kopf, 'format')).toBeTruthy();
     expect(feld(blog.kopf, 'publishedAt')).toBe('2026-08-07');
     for (const tag of ['Multi-Agenten', 'GraphRAG', 'Neo4j']) {
@@ -91,19 +93,6 @@ describe('Agora: Blogbeitrag bleibt mit der Startseiten-Karte kompatibel', () =>
     // ISO-Daten lassen sich als Zeichenketten vergleichen.
     expect((aktualisiert as string) > (feld(blog.kopf, 'publishedAt') as string)).toBe(true);
     expect(blog.rumpf).toMatch(/Aktualisiert am \d{2}\.\d{2}\.\d{4}/);
-  });
-
-  it('enthält die Sätze, die die Karte als Schritttexte zeigt', () => {
-    const karte = fs.readFileSync(join(SRC, 'components', 'home', 'AgoraCard.astro'), 'utf-8');
-    const texte = [...karte.matchAll(/^\s+text: '([^']+)',$/gm)].map((m) => m[1]);
-    expect(texte).toHaveLength(5);
-
-    const quelle = `${feld(blog.kopf, 'tldr') ?? ''}\n${blog.rumpf}`;
-    for (const text of texte) {
-      for (const satz of text.split(/(?<=\.)\s+/)) {
-        expect(quelle, `Satz fehlt im Beitrag: ${satz}`).toContain(satz);
-      }
-    }
   });
 
   it('ordnet die Herkunft zu und behauptet keine lokale Ausführung ohne Beleg', () => {
@@ -173,10 +162,11 @@ describe('Agora: Bilder', () => {
   });
 });
 
-describe('Startseite: Agora nicht doppelt', () => {
-  it('filtert den Projekteintrag agora aus der Projektliste', () => {
+describe('Startseite: Agora aus dem Projekteintrag', () => {
+  it('liest den Eintrag agora und führt ihn nicht bei den Werkzeugen', () => {
     const quelle = fs.readFileSync(join(SRC, 'pages', 'index.astro'), 'utf-8');
     const kopf = quelle.match(/^---([\s\S]*?)\n---/)?.[1] ?? '';
-    expect(kopf).toMatch(/project\.id\s*!==\s*'agora'/);
+    expect(kopf).toMatch(/getEntry\('projects',\s*'agora'\)/);
+    expect(TOOL_IDS).not.toContain('agora');
   });
 });

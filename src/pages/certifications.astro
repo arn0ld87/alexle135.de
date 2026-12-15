@@ -62,118 +62,103 @@ const schema = {
   description="Meine Kurse und Weiterbildungsnachweise mit Verifizierungslinks zu Cisco, Google und LinkedIn Learning sowie einem Überblick über laufendes Lernen."
   schema={schema}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-        kicker="Weiterbildung"
-        title="Zertifikate & Weiterbildung"
-        lead="Eine nachvollziehbare Übersicht über absolvierte Kurse, erworbene Nachweise und laufende Weiterbildung."
-        aside="Jeder verifizierte Eintrag verlinkt direkt auf den Original-Nachweis beim Anbieter — prüfbar, ohne Screenshots."
-      />
+      title="Zertifikate & Weiterbildung"
+      lead="Eine nachvollziehbare Übersicht über absolvierte Kurse, erworbene Nachweise und laufende Weiterbildung."
+      aside="Jeder verifizierte Eintrag verlinkt direkt auf den Original-Nachweis beim Anbieter — prüfbar, ohne Screenshots."
+    />
 
-      <!-- Nachweise -->
-      <section aria-labelledby="nachweise-heading" class="mt-16 md:mt-20">
-        <h2 id="nachweise-heading" class="ds-kicker mb-6">Verifizierte Nachweise</h2>
+    <!-- Nachweise -->
+    <section aria-labelledby="nachweise-heading" class="mt-8 md:mt-12">
+      <h2 id="nachweise-heading" class="ds-display-m mb-8 text-[color:var(--ink)]">Verifizierte Nachweise</h2>
 
-        <div
-          class="hidden gap-x-8 border-b border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pb-3 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[color:var(--muted)] md:grid md:grid-cols-[7rem_minmax(0,1fr)_11rem]"
-          aria-hidden="true"
-        >
-          <span>Datum</span>
-          <span>Nachweis</span>
-          <span class="text-right">Status</span>
+      <ul class="list-none">
+        {
+          entries.map((cert) => (
+            <li class="ds-row grid gap-x-8 gap-y-4 md:grid-cols-[7rem_minmax(0,1fr)_11rem] md:py-10">
+              <p class="ds-fact">
+                {cert.issuedAt ?? '—'}
+              </p>
+
+              <div class="space-y-3">
+                <h3 class="ds-display-s text-[color:var(--ink)]">
+                  {cert.title}
+                </h3>
+                <p class="ds-fact">
+                  {cert.issuer}
+                </p>
+                {cert.description && (
+                  <p class="max-w-2xl text-[color:var(--muted)]">
+                    {cert.description}
+                  </p>
+                )}
+                {cert.skills && cert.skills.length > 0 && (
+                  <ul class="ds-fact flex flex-wrap gap-x-4 gap-y-1">
+                    {cert.skills.map((skill) => (
+                      <li>{skill}</li>
+                    ))}
+                  </ul>
+                )}
+                {cert.verificationUrl && (
+                  <p>
+                    <a
+                      href={cert.verificationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="cert-verify-link ds-textlink"
+                    >
+                      Nachweis prüfen ↗
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              <p class="ds-fact flex items-start gap-2 md:justify-end">
+                <span
+                  class={`cert-status-dot mt-[0.45rem] h-2 w-2 shrink-0 ${statusDotClass[cert.status]}`}
+                  aria-hidden="true"
+                />
+                {statusMeta[cert.status].label}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- Lernreise -->
+    <section aria-labelledby="lernreise-heading" class="mt-24 md:mt-32">
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
+        <div class="space-y-5">
+          <h2 id="lernreise-heading" class="ds-display-m text-[color:var(--ink)]">Lernreise</h2>
+          <p class="max-w-[38ch] text-[color:var(--muted)]">
+            Die Weiterbildung steht hier als Pfad: abgeschlossene Nachweise,
+            die laufende Ausbildung und die nächsten geplanten Schritte in einer Linie.
+          </p>
         </div>
 
-        <ul class="list-none">
+        <ol class="list-none space-y-8">
           {
-            entries.map((cert) => (
-              <li class="ds-row grid gap-x-8 gap-y-4 md:grid-cols-[7rem_minmax(0,1fr)_11rem] md:py-10">
-                <p class="ds-meta">
-                  {cert.issuedAt ?? '—'}
+            journey.map((cert) => (
+              <li>
+                <p class="ds-fact">
+                  {cert.status === 'verified'
+                    ? (cert.issuedAt ?? 'Abgeschlossen')
+                    : statusMeta[cert.status].label}
                 </p>
-
-                <div class="space-y-3">
-                  <h3 class="ds-display-s text-[color:var(--ink)]">
-                    {cert.title}
-                  </h3>
-                  <p class="ds-meta">
-                    {cert.issuer}
-                  </p>
-                  {cert.description && (
-                    <p class="max-w-2xl text-sm leading-7 text-[color:var(--muted)]">
-                      {cert.description}
-                    </p>
-                  )}
-                  {cert.skills && cert.skills.length > 0 && (
-                    <ul class="ds-meta flex flex-wrap gap-x-4 gap-y-1">
-                      {cert.skills.map((skill) => (
-                        <li>{skill}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {cert.verificationUrl && (
-                    <p class="pt-1">
-                      <a
-                        href={cert.verificationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="cert-verify-link inline-flex items-center gap-2 border-b border-[color:var(--muted)] pb-0.5 font-mono text-[0.72rem] uppercase tracking-[0.15em] text-[color:var(--ink)] transition-colors hover:border-[color:var(--accent)] hover:text-[color:var(--accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
-                      >
-                        Nachweis prüfen
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </p>
-                  )}
-                </div>
-
-                <p class="ds-meta flex items-start gap-2 md:justify-end">
-                  <span
-                    class={`cert-status-dot mt-[0.2rem] h-2 w-2 shrink-0 ${statusDotClass[cert.status]}`}
-                    aria-hidden="true"
-                  />
-                  {statusMeta[cert.status].label}
+                <h3 class="ds-display-s mt-1 text-[color:var(--ink)]">
+                  {cert.title}
+                </h3>
+                <p class="ds-fact mt-1">
+                  {cert.issuer}
                 </p>
               </li>
             ))
           }
-        </ul>
-      </section>
-
-      <!-- Lernreise -->
-      <section aria-labelledby="lernreise-heading" class="mt-20 md:mt-28">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)]">
-          <div class="space-y-5">
-            <h2 id="lernreise-heading" class="ds-kicker">Lernreise</h2>
-            <p class="max-w-[38ch] text-sm leading-7 text-[color:var(--muted)]">
-              Weiterbildung ist hier kein Sammelalbum, sondern ein Pfad: abgeschlossene Nachweise,
-              die laufende Ausbildung und die nächsten geplanten Schritte in einer Linie.
-            </p>
-          </div>
-
-          <ol class="relative list-none space-y-10 border-l border-[color:color-mix(in_srgb,var(--ink)_14%,transparent)] pl-8">
-            {
-              journey.map((cert) => (
-                <li class="relative">
-                  <span
-                    class={`cert-status-dot absolute -left-[2.28rem] top-1.5 h-2.5 w-2.5 ${statusDotClass[cert.status]}`}
-                    aria-hidden="true"
-                  />
-                  <p class="ds-meta">
-                    {cert.status === 'verified'
-                      ? (cert.issuedAt ?? 'Abgeschlossen')
-                      : statusMeta[cert.status].label}
-                  </p>
-                  <h3 class="ds-display-s mt-1 text-[color:var(--ink)]">
-                    {cert.title}
-                  </h3>
-                  <p class="ds-meta mt-1">
-                    {cert.issuer}
-                  </p>
-                </li>
-              ))
-            }
-          </ol>
-        </div>
-      </section>
+        </ol>
+      </div>
+    </section>
   </main>
 </V2Layout>
 
@@ -195,8 +180,6 @@ const schema = {
     }
     .cert-verify-link::after {
       content: ' (' attr(href) ')';
-      text-transform: none;
-      letter-spacing: 0;
     }
     /* Marker bleiben ohne Hintergrunddruck als Kontur erkennbar. */
     .cert-status-dot {

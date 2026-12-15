@@ -8,7 +8,8 @@ tags:
   - Datenbank
   - Automatisierung
   - DevOps
-heroImage: ../../assets/blog/postgresql-backup.webp
+heroImage: ../../assets/blog/motiv-backup.webp
+heroImageAlt: 'Offene Metallschublade mit aufrecht stehenden Festplatten.'
 author: Alexander Schneider
 ---
 

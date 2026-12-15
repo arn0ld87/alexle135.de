@@ -9,8 +9,8 @@ tags:
   - CLI
   - Tooling
   - FISI
-heroImage: ../../assets/blog/jujutsu-jj-statt-git.webp
-heroImageAlt: 'Terminal mit jj-Befehlen über einem bestehenden Git-Repository'
+heroImage: ../../assets/blog/motiv-git.webp
+heroImageAlt: 'Bahngleise bei Nacht, ein Gleis verzweigt sich an einer Weiche.'
 publishedAt: 2026-06-03
 draft: false
 faq:

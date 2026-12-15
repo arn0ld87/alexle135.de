@@ -9,8 +9,8 @@ tags:
   - Security
   - AI-Coding
   - Firewall
-heroImage: ../../assets/blog/claude-code-im-devcontainer-absichern.webp
-heroImageAlt: 'Coding-Agent isoliert in einem Docker-Container mit eingeschränktem Netzwerkzugang'
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2026-06-27
 draft: false
 faq:

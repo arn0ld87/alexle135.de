@@ -8,7 +8,8 @@ tags:
   - Gamification
   - FiSi
   - Projekt
-heroImage: ../../assets/projects/terminal-missionen.webp
+heroImage: ../../assets/blog/motiv-desk.webp
+heroImageAlt: 'Zugeklappter Laptop mit Konsolenkabel, Crimpzange und Notizblock.'
 author: Alexander Schneider
 ---
 

@@ -10,10 +10,8 @@ import { windowsMissions } from '../../../data/windowsMissions';
   canonical="/projekte/windows-terminal-missionen/"
   robots="noindex, follow"
 >
-  <main class="v2-shell py-20 md:py-28">
-    <header class="ds-pagehead ds-linegrid space-y-6 mb-12">
-      <p class="ds-kicker">Interactive Learning Platform</p>
-
+  <main class="v2-shell pb-20 md:pb-28">
+    <header class="ds-pagehead">
       <h1 class="ds-pagehead__title ds-display-xl">
         Windows Terminal Missionen
       </h1>
@@ -23,41 +21,36 @@ import { windowsMissions } from '../../../data/windowsMissions';
       </p>
     </header>
 
-    <div class="mb-20">
+    <div class="mb-24">
       <WindowsMissionTerminal client:visible />
     </div>
 
-    <section class="border-t border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pt-16">
+    <section aria-labelledby="wtm-prinzip">
+      <h2 id="wtm-prinzip" class="sr-only">So funktioniert es</h2>
       <div class="grid md:grid-cols-3 gap-12">
         <div class="space-y-3">
-          <span class="ds-meta">01</span>
           <h3 class="ds-display-s text-[color:var(--ink)]">Learning by Doing</h3>
-          <p class="text-sm leading-relaxed text-[color:var(--muted)]">
+          <p class="text-[color:var(--muted)]">
             Tippe echte Windows-Befehle und lerne praktisch — keine Installation nötig.
           </p>
         </div>
         <div class="space-y-3">
-          <span class="ds-meta">02</span>
           <h3 class="ds-display-s text-[color:var(--ink)]">Geführte Tutorials</h3>
-          <p class="text-sm leading-relaxed text-[color:var(--muted)]">
+          <p class="text-[color:var(--muted)]">
             Schritt-für-Schritt Anleitungen mit Hints und Echtzeit-Validierung.
           </p>
         </div>
         <div class="space-y-3">
-          <span class="ds-meta">03</span>
           <h3 class="ds-display-s text-[color:var(--ink)]">{windowsMissions.length} Windows-Missionen</h3>
-          <p class="text-sm leading-relaxed text-[color:var(--muted)]">
+          <p class="text-[color:var(--muted)]">
             Von CMD-Basics bis PowerShell Expert — für Beginner bis Advanced.
           </p>
         </div>
       </div>
     </section>
 
-    <footer class="mt-20 border-t border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pt-12">
-      <a href="/projekte/windows-terminal-missionen/" class="group inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em] text-[color:var(--muted)] hover:text-[color:var(--accent-strong)] transition-colors">
-        <span class="text-[color:var(--accent-strong)] group-hover:-translate-x-1 transition-transform">&larr;</span>
-        Projekt-Übersicht
-      </a>
+    <footer class="mt-20">
+      <a href="/projekte/windows-terminal-missionen/" class="ds-textlink">&larr; Projekt-Übersicht</a>
     </footer>
   </main>
 </V2Layout>

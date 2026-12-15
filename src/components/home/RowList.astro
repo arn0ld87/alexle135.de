@@ -1,0 +1,188 @@
+---
+/**
+ * Linkliste mit optionaler Bildbühne. Jede Zeile ist ein echter Link und funktioniert ohne
+ * JavaScript. Die Bühne wechselt rein per CSS (:hover und :focus-visible) auf das Bild der Zeile;
+ * sie erscheint nur, wenn jede Zeile ein Bild hat, und fehlt auf schmalen Bildschirmen.
+ * Ohne Bilder stehen Titel und Text einer Zeile nebeneinander.
+ */
+import type { Row } from '../../lib/home/rows';
+
+interface Props {
+  id: string;
+  heading: string;
+  rows: readonly Row[];
+}
+
+const { id, heading, rows } = Astro.props;
+const hasStage = rows.length > 0 && rows.every((row) => row.image);
+---
+
+<section class:list={['more', !hasStage && 'more--plain']} id={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`} class="home-h2">{heading}</h2>
+  <div>
+    <ul>
+      {
+        rows.map((row) => (
+          <li data-slot={row.slot}>
+            <a href={row.href}>
+              <span class="more__title">{row.title}</span>
+              <span class="more__text">{row.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <slot />
+  </div>
+  {
+    hasStage && (
+      <div class="stage" aria-hidden="true">
+        {rows.map((row) => (
+          <img
+            src={row.image!.src}
+            width={row.image!.width}
+            height={row.image!.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+    padding: clamp(5rem, 11vw, 10rem) var(--page-pad);
+  }
+
+  .more--plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h2 {
+    grid-column: 1 / -1;
+    margin-bottom: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  a {
+    display: block;
+    padding: 1.5rem 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .more__title {
+    display: block;
+    font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+    font-weight: 500;
+    font-stretch: 118%;
+    line-height: 1.3;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .more__text {
+    display: block;
+    margin-top: 0.45rem;
+    max-width: 58ch;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .more--plain a {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+    align-items: baseline;
+  }
+
+  .more--plain .more__text {
+    margin-top: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 3rem;
+    display: grid;
+    align-self: start;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    background: var(--panel);
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+
+  .stage img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: blur(2px);
+    transition:
+      opacity var(--dur-swap) ease,
+      filter var(--dur-swap) ease;
+  }
+
+  .stage img:nth-child(1) {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* Die erste Zeile zeigt ihr Bild, bis eine andere Zeile Hover oder Fokus hat. */
+  .more:has(li:nth-child(n + 2) a:is(:hover, :focus-visible)) .stage img:nth-child(1) {
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  .more:has(li:nth-child(2) a:is(:hover, :focus-visible)) .stage img:nth-child(2),
+  .more:has(li:nth-child(3) a:is(:hover, :focus-visible)) .stage img:nth-child(3),
+  .more:has(li:nth-child(4) a:is(:hover, :focus-visible)) .stage img:nth-child(4),
+  .more:has(li:nth-child(5) a:is(:hover, :focus-visible)) .stage img:nth-child(5),
+  .more:has(li:nth-child(6) a:is(:hover, :focus-visible)) .stage img:nth-child(6) {
+    opacity: 1;
+    filter: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover .more__title {
+      color: var(--accent);
+    }
+  }
+
+  a:focus-visible .more__title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 800px) {
+    .more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .more--plain a {
+      display: block;
+    }
+
+    .more--plain .more__text {
+      margin-top: 0.45rem;
+    }
+
+    .stage {
+      display: none;
+    }
+  }
+</style>

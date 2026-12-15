@@ -9,7 +9,8 @@ tags:
 format: 'Essay'
 readingTime: '06 min'
 snippet: 'if (scale > N) k8s() else compose()'
-heroImage: ../../assets/blog/kubernetes-realitaet.webp
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-16
 author: Alexander Schneider
 ---

@@ -8,7 +8,8 @@ tags:
   - FISI
   - Umschulung
   - Produktivität
-heroImage: ../../assets/blog/linux-lernen-strategien-fisi-umschueler.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

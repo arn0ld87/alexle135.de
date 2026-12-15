@@ -14,7 +14,8 @@ tags:
 format: 'Tutorial'
 readingTime: '10 min'
 snippet: 'proxy_pass http://localhost:3000;'
-heroImage: ../../assets/blog/nginx-reverse-proxy.webp
+heroImage: ../../assets/blog/motiv-netz.webp
+heroImageAlt: 'Schwarzes Patchfeld mit vier eingesteckten Netzwerkkabeln und einem losen Kabel.'
 faq:
   - question: 'Warum ändert ein Slash am Ende von proxy_pass alles?'
     answer: 'Nginx verhält sich unterschiedlich, je nachdem ob die proxy_pass-URL auf einen Slash endet. Mit Slash (proxy_pass http://backend/) ersetzt Nginx den location-Match und hängt den Rest-Path an. Ohne Slash (proxy_pass http://backend) bleibt der komplette Request-Pfad inklusive location-Präfix erhalten. Für eine reine Weiterleitung an ein einzelnes Backend willst du meistens die Variante ohne Slash, also proxy_pass http://localhost:3000;.'

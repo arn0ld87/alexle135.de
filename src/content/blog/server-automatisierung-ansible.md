@@ -8,7 +8,8 @@ tags:
   - Automatisierung
   - Linux
   - Tutorial
-heroImage: ../../assets/blog/server-automatisierung-ansible.webp
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 author: Alexander Schneider
 ---
 

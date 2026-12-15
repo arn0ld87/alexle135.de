@@ -7,7 +7,8 @@ tags:
   - Automatisierung
   - GitLab
   - GitHub Actions
-heroImage: ../../assets/blog/devops-einstieg-ci-cd-praxis.webp
+heroImage: ../../assets/blog/motiv-automation.webp
+heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 publishedAt: 2025-11-15
 author: Alexander Schneider
 ---

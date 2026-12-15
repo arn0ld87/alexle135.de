@@ -11,7 +11,7 @@ import V2Layout from '../layouts/V2Layout.astro';
 import PageIntro from '../components/site/PageIntro.astro';
 import Showcase from '../components/ds/Showcase';
 
-/** Farbfelder der Papierfläche: Werte stehen ausschließlich in src/styles/systemwerk.css. */
+/** Farbfelder der Seitenfläche: Werte stehen ausschließlich in src/styles/systemwerk.css. */
 const paperTokens = [
   '--paper',
   '--ink',
@@ -46,7 +46,7 @@ const terminalTokens = [
 const accentRule = [
   'Marker-Quadrate 8 x 8 px, Keil der Bildmarke, Grafik, Fokusring 2 px, aktiver Balken 2 px, Unterstreichung von Links.',
   'Schrift ab 24 px normal bzw. 18,66 px fett; auf dem Panel gilt statt --accent der Ton --panel-accent.',
-  '--accent-strong: kleiner Text, der farbig sein muss, Hover-Farbe großer Zeilentitel, Hover-Fläche des Primärbuttons. Nur auf Papierflächen.',
+  '--accent-strong: kleiner Text, der farbig sein muss, Hover-Farbe großer Zeilentitel, Hover-Fläche des Primärbuttons. Nur auf der Seitenfläche.',
   'Links im Fließtext und kleine Mono-Zeichen stehen in --ink mit Akzent-Unterstrich statt in Akzentfarbe.',
   'Auf dem Panel gelten --panel-text, --panel-muted, --panel-accent, --panel-edge und --panel-rule; --accent-strong und --muted sind dort verboten.',
   'Der Primärbutton ist nie orange gefüllt: Ruhefläche --ink mit Marker --marker-on-ink, Hover --accent-strong.',
@@ -69,9 +69,8 @@ const spacingScale = [
   description="Referenz des Design-Systems Systemwerk von alex-schneider.dev: Tokens beider Ansichten, Typografie, Primitive und Komponenten."
   noindex={true}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="DESIGN-SYSTEM"
       title="Design System: Systemwerk"
       lead="Referenz der Tokens, der Typografie, der Primitive und der Komponenten. Alle Werte stehen in einem Stylesheet; diese Seite liest sie zur Laufzeit und zeigt sie in beiden Ansichten."
       aside="Systemwerk ist eckig und flach: Linien statt Schatten, Fläche statt Glas, ein Akzent statt einer zweiten Markenfarbe."
@@ -81,7 +80,7 @@ const spacingScale = [
     <section class="mt-20">
       <h2 class="ds-display-m mb-10">Farben</h2>
 
-      <h3 class="ds-display-s mb-4">Papierfläche</h3>
+      <h3 class="ds-display-s mb-4">Seitenfläche</h3>
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {
           paperTokens.map((token) => (
@@ -165,7 +164,7 @@ const spacingScale = [
 
       <div class="flex flex-col gap-10">
         <div class="flex flex-col gap-6">
-          <p class="ds-kicker">Display — TeX Gyre Heros Bold</p>
+          <p class="ds-fact">Display — Archivo 500, Breite 118 %</p>
           <div class="flex flex-col gap-6">
             <p class="ds-display-hero">Kontrolle.</p>
             <p class="font-mono text-xs text-[color:var(--muted)]">.ds-display-hero</p>
@@ -175,7 +174,7 @@ const spacingScale = [
             <p class="font-mono text-xs text-[color:var(--muted)]">.ds-display-xl</p>
           </div>
           <div class="flex flex-col gap-3">
-            <p class="ds-display-l">Abschnitt in Heros Bold</p>
+            <p class="ds-display-l">Abschnitt in Archivo</p>
             <p class="font-mono text-xs text-[color:var(--muted)]">.ds-display-l</p>
           </div>
           <div class="flex flex-col gap-2">
@@ -193,21 +192,19 @@ const spacingScale = [
         </div>
 
         <div class="flex flex-col gap-4 border-t border-[color:var(--line)] pt-8">
-          <p class="ds-kicker">Text — Geist Sans 17 px</p>
+          <p class="ds-fact">Text — Archivo 17 px</p>
           <p class="max-w-[68ch] text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
-            Fließtext steht in Geist Sans mit 17 px und Zeilenhöhe 1,55. Diese Stufe trägt Einleitungen,
+            Fließtext steht in Archivo mit 17 px und Zeilenhöhe 1,55. Diese Stufe trägt Einleitungen,
             Absätze und Beschreibungen; sie ist der Standard für alles, was gelesen wird.
           </p>
         </div>
 
         <div class="flex flex-col gap-4 border-t border-[color:var(--line)] pt-8">
-          <p class="ds-kicker">Kicker und Labels — Geist Mono 12 px</p>
-          <p class="font-mono text-xs tracking-[0.08em] text-[color:var(--muted)] uppercase">
-            01 / Nummerierung / Datum
-          </p>
+          <p class="ds-fact">Code — Geist Mono</p>
+          <p class="font-mono text-sm text-[color:var(--ink)]">docker compose up -d</p>
           <p class="max-w-[68ch] text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
-            Geist Mono trägt Kicker, Labels, Meta-Zeilen und Betriebsdaten. Kein sichtbarer Text
-            unterschreitet 12 px.
+            Geist Mono steht nur für Code, Befehle und Pfade. Metazeilen und Beschriftungen laufen in Archivo,
+            in normaler Schreibweise. Kein sichtbarer Text unterschreitet 12 px.
           </p>
         </div>
       </div>
@@ -252,39 +249,36 @@ const spacingScale = [
 
       <div class="flex flex-col gap-10">
         <div class="flex flex-col gap-4">
-          <p class="ds-kicker">.ds-pagehead — Seitenkopf, hier verkleinert</p>
-          <div class="border border-[color:var(--line)]">
+          <p class="ds-fact">.ds-pagehead — Seitenkopf, hier verkleinert</p>
+          <div class="border border-[color:var(--line)] px-6">
             <header
-              class="ds-pagehead ds-linegrid grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.7fr)] lg:items-end"
-              style="--section-gap: var(--space-5); padding-bottom: var(--space-5)"
+              class="ds-pagehead"
+              style="padding-block: var(--space-6)"
             >
-              <div class="flex flex-col gap-4">
-                <p class="ds-kicker">PROJEKTE</p>
-                <p class="ds-pagehead__title ds-display-l">Projekte und <span class="ds-outline">Baupläne</span></p>
-                <p class="ds-pagehead__lead">
-                  Ein Seitenkopf trägt Kicker, H1 und Einleitung; darunter trennt eine 1 px Linie.
-                </p>
-              </div>
-              <p class="ds-pagehead__aside lg:justify-self-end">
-                Die vierte Spalte nimmt eine kurze Randnotiz auf.
+              <p class="ds-pagehead__title ds-display-l">Projekte und Baupläne</p>
+              <p class="ds-pagehead__lead">
+                Ein Seitenkopf trägt H1 und Vorspann; mit Bild liegt das Bild rechts hinter dem Text.
+              </p>
+              <p class="ds-pagehead__aside">
+                Eine kurze Randnotiz steht darunter.
               </p>
             </header>
           </div>
         </div>
 
         <div class="flex flex-col gap-4">
-          <p class="ds-kicker">.ds-row — Listenzeile</p>
+          <p class="ds-fact">.ds-row — Listenzeile</p>
           <ul class="border-t border-[color:var(--line)]">
             <li class="ds-row">
               <a class="ds-row__content block" href="#">
                 <span class="ds-row__title ds-display-s">Zeile mit Titel und Meta</span>
-                <span class="ds-meta mt-1 block">2026 · Systemwerk</span>
+                <span class="ds-fact mt-1 block">2026 · Systemwerk</span>
               </a>
             </li>
             <li class="ds-row">
               <a class="ds-row__content block" href="#">
                 <span class="ds-row__title ds-display-s">Zweite Zeile</span>
-                <span class="ds-meta mt-1 block">2026 · Referenz</span>
+                <span class="ds-fact mt-1 block">2026 · Referenz</span>
               </a>
             </li>
           </ul>
@@ -292,14 +286,14 @@ const spacingScale = [
 
         <div class="grid gap-6 md:grid-cols-2">
           <div class="ds-card">
-            <p class="ds-kicker mb-3">.ds-card</p>
+            <p class="ds-fact mb-3">.ds-card</p>
             <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
-              Flache Karte: 1 px Linie, Papierfläche, 24 px Innenabstand, eckig, ohne Schatten.
+              Flache Karte: 1 px Linie, Seitenfläche, 24 px Innenabstand, eckig, ohne Schatten.
             </p>
           </div>
 
           <div class="ds-panel p-6" data-surface="panel">
-            <p class="ds-kicker mb-3">.ds-panel</p>
+            <p class="ds-fact mb-3">.ds-panel</p>
             <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)]">
               Das dunkle Panel ist reserviert für Footer, Abschluss, Agora-Karte und Codeblöcke.
               Karten sind nie Panels.
@@ -308,11 +302,10 @@ const spacingScale = [
         </div>
 
         <div class="flex flex-col gap-4">
-          <p class="ds-kicker">.ds-kicker, .ds-tag und .ds-note</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="ds-kicker">Kicker</span>
-            <span class="ds-tag">Tag</span>
-            <span class="ds-tag">Zweiter Tag</span>
+          <p class="ds-fact">.ds-fact, .ds-textlink und .ds-note</p>
+          <div class="flex flex-wrap items-center gap-6">
+            <span class="ds-fact">Metazeile</span>
+            <a class="ds-textlink" href="#">Textlink</a>
           </div>
           <div class="ds-note">
             <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
@@ -330,7 +323,7 @@ const spacingScale = [
 
       <div class="flex flex-col gap-10">
         <div class="flex flex-col gap-4">
-          <p class="ds-kicker">Buttons</p>
+          <p class="ds-fact">Buttons</p>
           <div class="flex flex-wrap items-center gap-4">
             <a class="axb" data-variant="primary" href="#">Kontakt aufnehmen</a>
             <a class="axb" data-variant="secondary" href="#">Projekte ansehen</a>
@@ -342,7 +335,7 @@ const spacingScale = [
         </div>
 
         <div class="flex flex-col gap-4">
-          <p class="ds-kicker">Invertiert auf dem Panel</p>
+          <p class="ds-fact">Invertiert auf dem Panel</p>
           <div class="ds-panel p-6" data-surface="panel">
             <a class="axb" data-variant="primary" href="#">Kontakt aufnehmen</a>
             <p class="mt-4 text-[length:var(--ds-text-sm)] text-[color:var(--panel-muted)]">
@@ -391,58 +384,37 @@ const spacingScale = [
       <Showcase client:visible />
     </section>
 
-    <!-- Bauplanansicht -->
-    <section class="mt-20">
-      <h2 class="ds-display-m mb-10">Bauplanansicht</h2>
-      <ul class="flex max-w-[68ch] flex-col gap-3">
-        <li class="border-l-2 border-[color:var(--accent)] pl-4 text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
-          Die zweite Ansicht hängt als Attribut data-variant am Wurzelelement und setzt dieselben
-          Tokens auf andere Werte; die Klassen der Komponenten bleiben unverändert.
-        </li>
-        <li class="border-l-2 border-[color:var(--accent)] pl-4 text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
-          Der Schalter im Header wechselt zwischen Papier und Bauplan. Die Wahl liegt im Browser
-          unter dem Schlüssel systemwerk-variant, gilt ohne Speicherzugriff bis zum Neuladen und
-          folgt nie der Systemeinstellung; gedruckt wird immer auf Papier.
-        </li>
-      </ul>
-    </section>
-
     <!-- Prinzipien -->
     <section class="mt-20 mb-8">
       <h2 class="ds-display-m mb-10">Prinzipien</h2>
 
       <ul class="flex flex-col">
-        <li class="grid gap-4 border-t border-[color:var(--line)] py-6 md:grid-cols-[3rem_1fr]">
-          <span class="font-mono text-xs text-[color:var(--muted)]">01</span>
+        <li class="grid gap-4 border-t border-[color:var(--line)] py-6">
           <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
             Eckig. Ecken sind 0, Kreise gehören allein den Statuspunkten und den Grafiken.
           </p>
         </li>
-        <li class="grid gap-4 border-t border-[color:var(--line)] py-6 md:grid-cols-[3rem_1fr]">
-          <span class="font-mono text-xs text-[color:var(--muted)]">02</span>
+        <li class="grid gap-4 border-t border-[color:var(--line)] py-6">
           <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
             Flach. Linien und Flächen tragen die Ordnung, nicht Unschärfe, Verlauf oder Höhenlicht.
           </p>
         </li>
-        <li class="grid gap-4 border-t border-[color:var(--line)] py-6 md:grid-cols-[3rem_1fr]">
-          <span class="font-mono text-xs text-[color:var(--muted)]">03</span>
+        <li class="grid gap-4 border-t border-[color:var(--line)] py-6">
           <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
             Der Akzent bleibt sparsam. Er markiert Handlung, Fundstelle und Zustand; er füllt
             keine Flächen und keine Sektionen.
           </p>
         </li>
-        <li class="grid gap-4 border-t border-[color:var(--line)] py-6 md:grid-cols-[3rem_1fr]">
-          <span class="font-mono text-xs text-[color:var(--muted)]">04</span>
+        <li class="grid gap-4 border-t border-[color:var(--line)] py-6">
           <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
             Typografie trägt die Hierarchie. Größe, Zeilenhöhe und Laufweite stehen zusammen in den
             Display-Klassen und werden nie lokal überschrieben.
           </p>
         </li>
-        <li class="grid gap-4 border-y border-[color:var(--line)] py-6 md:grid-cols-[3rem_1fr]">
-          <span class="font-mono text-xs text-[color:var(--muted)]">05</span>
+        <li class="grid gap-4 border-y border-[color:var(--line)] py-6">
           <p class="text-[length:var(--ds-text-body)] leading-[var(--ds-leading-normal)] text-[color:var(--ink)]">
             Tokens statt Werte. Kein Farbwert steht in einer Komponente; jede Seite liest dieselben
-            Namen, und beide Ansichten ziehen automatisch mit.
+            Namen, und eine Palettenänderung zieht überall mit.
           </p>
         </li>
       </ul>
@@ -451,10 +423,8 @@ const spacingScale = [
 
   <script>
     // Farbwerte zur Laufzeit (D-19): Der Quelltext der Seite nennt keinen Hexwert, das
-    // Stylesheet bleibt die einzige Quelle. Gelesen wird beim Laden und nach jedem Wechsel
-    // der Ansicht (Ereignis systemwerk-variant aus src/lib/variantToggle.ts).
+    // Stylesheet bleibt die einzige Quelle. Gelesen wird beim Laden jeder Seite.
     const FIELD_SELECTOR = '[data-token]';
-    let controller: AbortController | undefined;
 
     function readTokenValues(): void {
       const styles = getComputedStyle(document.documentElement);
@@ -467,17 +437,8 @@ const spacingScale = [
       });
     }
 
-    // Idempotenz: pro Seitenaufbau genau eine Bindung; beim Seitenwechsel lösen.
     function bindTokenValues(): void {
-      controller?.abort();
-      if (!document.querySelector(FIELD_SELECTOR)) return;
-      controller = new AbortController();
-      readTokenValues();
-      window.addEventListener('systemwerk-variant', readTokenValues, { signal: controller.signal });
-      document.addEventListener('astro:before-swap', () => controller?.abort(), {
-        signal: controller.signal,
-        once: true,
-      });
+      if (document.querySelector(FIELD_SELECTOR)) readTokenValues();
     }
 
     document.addEventListener('astro:page-load', bindTokenValues);

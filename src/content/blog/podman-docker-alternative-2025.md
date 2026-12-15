@@ -3,7 +3,8 @@ title: 'Podman statt Docker? Daemonless Container für mehr Security'
 summary: 'Docker-Alternative ohne Root-Rechte: Wie Podman Container sicherer macht und warum viele Admins 2025 wechseln. Praktischer Vergleich für Einsteiger.'
 publishedAt: 2025-11-27
 tags: ['Container', 'Docker', 'Podman', 'Security', 'Linux']
-heroImage: ../../assets/blog/podman-docker-alternative-2025.webp
+heroImage: ../../assets/blog/motiv-container.webp
+heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 author: Alexander Schneider
 ---
 

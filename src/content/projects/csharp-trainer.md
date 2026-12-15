@@ -1,15 +1,15 @@
 ---
 title: 'CodeHack – C# lernen als Spiel'
 category: Web
-summary: 'Ein gamifiziertes C#-Lernspiel mit 45 Aufgaben, Boss-Battles, XP-System und Cosmetics-Shop. Direkt im Browser, komplett kostenlos.'
+summary: 'Ein C#-Lernspiel mit 45 Aufgaben, Bosskämpfen, Erfahrungspunkten und einem Shop für Cosmetics. Läuft kostenlos im Browser.'
 meinTeil: 'Ich habe CodeHack selbst gebaut, weil ich C# für die AP1 im Browser üben wollte: erst 30 Aufgaben mit Ace-Editor und Wandbox, dann XP, Streaks und Boss-Battles, alles in Vanilla JS.'
 tags:
   - C#
   - Gamification
   - Interaktives Lernen
   - FiSi
-heroImage: ../../assets/projects/csharp-trainer.webp
-heroImageAlt: 'Editorial-Grafik: C# zwischen geschweiften Klammern und einem stufenförmigen Lernpfad.'
+heroImage: ../../assets/projects/csharp-trainer-foto.webp
+heroImageAlt: 'Schwarzer Gamecontroller auf einem dicken Buch, daneben ein Bleistift.'
 publishedAt: 2026-04-12
 ---
 

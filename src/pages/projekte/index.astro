@@ -91,52 +91,54 @@ const projectsSchema = {
   description="Lernprojekte, Automatisierungs-Tools und Infrastruktur-Experimente von Alexander Schneider aus Leipzig. Mit Code, Doku und offenem Einblick in Entscheidungen."
   schema={projectsSchema}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main>
     <PageIntro
-      kicker="Projekte"
-      title="Projekte, an denen man sieht, wie ich arbeite."
-      lead="Keine erfundenen Fallstudien, sondern konkrete Tools, Lernprodukte und Automatisierungen, an denen man Umsetzung, Denkweise und technische Schwerpunkte erkennt."
+      title="Projekte"
+      lead="Lernspiele, kleine Werkzeuge und Automatisierungen. Bei den größeren steht dabei, was davon mein Teil ist."
+      pic={{ name: 'projekte' }}
     />
 
-    <div class="space-y-20 pt-12 md:space-y-28 md:pt-16">
-      {projects.map((project, index) => (
-        <ProjectEntry
-          number={String(index + 1).padStart(2, '0')}
-          title={project.data.title}
-          href={`/projekte/${project.id}/`}
-          summary={project.data.summary}
-          meinTeil={project.data.meinTeil}
-          tags={project.data.tags || []}
-          image={project.data.heroImage}
-          imageAlt={project.data.heroImageAlt}
-          year={project.data.publishedAt ? new Intl.DateTimeFormat('de-DE', { year: 'numeric' }).format(new Date(project.data.publishedAt)) : undefined}
-          dateTime={project.data.publishedAt?.toISOString()}
+    <div class="v2-shell pb-20 md:pb-28">
+      <div class="ds-works pt-8 md:pt-12">
+        {projects.map((project) => (
+          <ProjectEntry
+            title={project.data.title}
+            href={`/projekte/${project.id}/`}
+            summary={project.data.summary}
+            meinTeil={project.data.meinTeil}
+            tags={project.data.tags || []}
+            image={project.data.heroImage}
+            imageAlt={project.data.heroImageAlt}
+            year={project.data.publishedAt ? new Intl.DateTimeFormat('de-DE', { year: 'numeric' }).format(new Date(project.data.publishedAt)) : undefined}
+            dateTime={project.data.publishedAt?.toISOString()}
+          />
+        ))}
+      </div>
+
+      <section class="mt-24 md:mt-32" aria-labelledby="mehr-kontext">
+        <h2 id="mehr-kontext" class="ds-display-m">Mehr Kontext</h2>
+        <ul class="ds-posts mt-8">
+          {relatedHubs.map((hub) => (
+            <li>
+              <a href={hub.href} class="ds-post ds-post--wide">
+                <span class="ds-post__title">{hub.title}</span>
+                <span class="ds-post__sum">{hub.body}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="mt-24 md:mt-32">
+        <CTASection
+          title="Wenn du ein ähnliches Projekt planst oder nach einem Azubi / Junior-Kollegen suchst, freue ich mich über eine Nachricht."
+          body="Die Projekte hier zeigen, wie ich arbeite. Ob Ausbildungsstelle, Kooperation oder technischer Austausch – eine kurze Mail reicht für einen ersten Abgleich."
+          primaryHref="/kontakt/"
+          primaryLabel="In Kontakt kommen"
+          secondaryHref="/ueber-mich/"
+          secondaryLabel="Über mich"
         />
-      ))}
+      </div>
     </div>
-
-    <section class="grid gap-6 border-t border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pt-16 md:grid-cols-3 md:pt-20">
-      {relatedHubs.map((hub) => (
-        <a href={hub.href} class="ds-card block">
-          <p class="ds-kicker mb-4">{hub.title}</p>
-          <p class="text-sm leading-7 text-[color:var(--ink)]">{hub.body}</p>
-          <span class="mt-5 inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-[color:var(--accent-strong)]">
-            Mehr Kontext <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      ))}
-    </section>
-
-    <section class="pt-20 md:pt-28">
-      <CTASection
-        kicker="Nächster Schritt"
-        title="Wenn du ein ähnliches Projekt planst oder nach einem Azubi / Junior-Kollegen suchst, freue ich mich über eine Nachricht."
-        body="Die Projekte hier zeigen, wie ich arbeite. Ob Ausbildungsstelle, Kooperation oder technischer Austausch – eine kurze Mail reicht für einen ersten Abgleich."
-        primaryHref="/kontakt/"
-        primaryLabel="In Kontakt kommen"
-        secondaryHref="/ueber-mich/"
-        secondaryLabel="Über mich"
-      />
-    </section>
   </main>
 </V2Layout>

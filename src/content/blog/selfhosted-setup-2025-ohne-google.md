@@ -8,7 +8,8 @@ tags:
   - Homelab
   - Tutorial
   - Proxmox
-heroImage: ../../assets/blog/selfhosted-setup-2025.webp
+heroImage: ../../assets/blog/motiv-server.webp
+heroImageAlt: 'Geöffneter Server auf einer dunklen Werkbank, eine Festplatte halb herausgezogen.'
 author: Alexander Schneider
 ---
 

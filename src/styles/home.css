@@ -1,0 +1,193 @@
+/* ============================================================
+   Startseite: gemeinsame Bausteine der Abschnitte
+   Alle Werte aus den Tokens in
+   systemwerk.css. Abschnittsspezifisches steht in den Komponenten unter
+   src/components/home/. Bewegung nur über transform und opacity; Hover wirkt nur
+   bei (hover: hover) and (pointer: fine), ohne Übergang auf Farben.
+   ============================================================ */
+.home {
+  overflow-x: clip;
+  font-size: var(--ds-text-body);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.home ul,
+.home ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.home-h2 {
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  font-weight: 500;
+  font-stretch: 118%;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.home-text {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.home-soft {
+  color: var(--muted);
+}
+
+/* Link im Fließtext: Eisblau nur als Unterstrich. */
+.home-go {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+/* Die einzige gefüllte Aktion eines Abschnitts. */
+.home-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-ctrl);
+  background: var(--accent);
+  padding: 0.85rem 1.3rem;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.home-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-go:hover {
+    color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  .home-btn:hover {
+    background: var(--accent-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-btn:active {
+    transform: none;
+  }
+}
+
+/* ── Kontaktformular (Contact.tsx) ──────────────────────────────
+   Verhalten, Felder und Honeypot unverändert; nur das Aussehen. */
+.contact-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  padding: clamp(4rem, 9vw, 8rem) var(--page-pad);
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 801px) {
+  .contact-section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.contact-lead {
+  max-width: 58ch;
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.contact-form {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.contact-form .axfield-label {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.contact-form .axinput {
+  border-color: var(--panel-edge);
+  border-radius: var(--radius-ctrl);
+  background: var(--panel);
+}
+
+.contact-form .axinput::placeholder {
+  color: var(--muted);
+}
+
+.contact-form .axinput:focus {
+  outline-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.contact-form .axinput[data-invalid='true'] {
+  border-color: var(--danger);
+  color: var(--ink);
+}
+
+.contact-form .axb {
+  justify-self: start;
+  border-radius: var(--radius-ctrl);
+}
+
+/* Honeypot: optisch versteckt, für Bots ausfüllbar, für Menschen leer. */
+.contact-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.contact-error {
+  margin: 0;
+  border-left: 2px solid var(--danger);
+  padding-left: 0.75rem;
+  color: var(--ink);
+}
+
+.contact-success {
+  display: grid;
+  align-content: center;
+  min-height: 12rem;
+  gap: 0.5rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-ctrl);
+  padding: 1.5rem;
+}
+
+.contact-success-title {
+  font-weight: 500;
+  font-stretch: 118%;
+  font-size: var(--text-display-s);
+}
+
+.contact-success-sub {
+  color: var(--muted);
+}

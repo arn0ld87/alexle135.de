@@ -6,7 +6,6 @@ import V2Footer from '../components/v2/V2Footer.astro';
 import { buildBreadcrumbSchema } from '../lib/breadcrumbs';
 import { safeJsonLd } from '../lib/jsonLd';
 import { OG_IMAGE_VERSION } from '../lib/ogVersion';
-import { THEME_COLORS, THEME_INIT_SCRIPT } from '../lib/themeInit';
 import GoogleAnalytics from '../components/v2/GoogleAnalytics.astro';
 import CookieBanner from '../components/v2/CookieBanner.astro';
 
@@ -43,6 +42,11 @@ interface Props {
    * Fenster (100dvh) und die Seite selbst scrollt nie (#170).
    */
   spielmodus?: boolean;
+  /**
+   * Kopfzeile liegt über dem ersten Abschnitt statt darüber (nur die Startseite, über dem Hero-Bild).
+   * Auf allen anderen Seiten klebt sie oben und trägt eine eigene Fläche.
+   */
+  headerOverlay?: boolean;
 }
 
 const {
@@ -60,9 +64,13 @@ const {
   modifiedTime,
   imageAlt,
   spielmodus = false,
+  headerOverlay = false,
 } = Astro.props;
 const canonicalURL = canonical ? new URL(canonical, Astro.site) : new URL(Astro.url.pathname, Astro.site);
 const robotsContent = robots ?? (noindex ? 'noindex, nofollow' : undefined);
+
+// Wert von --paper (src/styles/systemwerk.css); das meta-Element kann keine Variable lesen.
+const THEME_COLOR = '#08090a';
 
 const brandSuffix = ' · alex-schneider.dev';
 const htmlTitle =
@@ -98,10 +106,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(Astro.url.pathname);
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Variantenwahl vor dem ersten Paint (D-39): theme-color zuerst, direkt danach das
-         Pre-Paint-Skript. Einzige Inline-Ausnahme der Phase; Text und Hash in src/lib/themeInit.ts. -->
-    <meta name="theme-color" content={THEME_COLORS.papier}>
-    <script is:inline set:html={THEME_INIT_SCRIPT}></script>
+    <meta name="theme-color" content={THEME_COLOR}>
     <meta name="description" content={description}>
     <meta name="author" content="Alexander Schneider">
     {robotsContent && <meta name="robots" content={robotsContent} />}
@@ -114,9 +119,8 @@ const breadcrumbSchema = buildBreadcrumbSchema(Astro.url.pathname);
     <!-- Preconnect / DNS-prefetch for external origins -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
-    <!-- Font Preload: genau zwei Dateien, beide selfhosted — TeX Gyre Heros Bold (Display) + Geist Sans (Text/UI) -->
-    <link rel="preload" href="/fonts/TeXGyreHeros-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/GeistSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Font Preload: Archivo (Text, UI und Titel), selfhosted, eine variable Datei -->
+    <link rel="preload" href="/fonts/Archivo-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -174,11 +178,11 @@ const breadcrumbSchema = buildBreadcrumbSchema(Astro.url.pathname);
     >
       Zum Inhalt springen
     </a>
-    {!spielmodus && <V2Header />}
+    {!spielmodus && <V2Header overlay={headerOverlay} />}
     <div id="main-content" class:list={['flex-1', spielmodus && 'flex min-h-0 flex-col']}>
       <slot />
     </div>
-    {!spielmodus && <V2Footer />}
+    {!spielmodus && <V2Footer wide={headerOverlay} />}
     <CookieBanner />
   </body>
 </html>

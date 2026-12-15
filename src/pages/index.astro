@@ -1,35 +1,32 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import V2Layout from '../layouts/V2Layout.astro';
+import '../styles/home.css';
 import { isPublishedBlogPost } from '../utils/content';
-import { selectProjects } from '../lib/home/works';
+import { selectTools } from '../lib/home/tools';
 import { selectPosts } from '../lib/home/logbook';
 import Hero from '../components/home/Hero.astro';
-import Works from '../components/home/Works.astro';
-import Approach from '../components/home/Approach.astro';
-import Logbook from '../components/home/Logbook.astro';
-import PreviewDialog from '../components/home/PreviewDialog.astro';
-import TerminalBand from '../components/home/TerminalBand';
+import Agora from '../components/home/Agora.astro';
+import LinuxKrimi from '../components/home/LinuxKrimi.astro';
+import Tools from '../components/home/Tools.astro';
+import Themes from '../components/home/Themes.astro';
+import About from '../components/home/About.astro';
+import Blog from '../components/home/Blog.astro';
 import Contact from '../components/home/Contact';
 // Nur die Metadaten des Porträts für das JSON-LD (kein Bild-Dienst, kein Bild-Element):
 // Die Startseite bleibt SSR und löst keine Bildtransformation aus (D-41).
 import portrait from '../assets/portrait/alex-portrait.webp';
 
-// Weitere Arbeiten: höchstens sechs Projekte, zuerst featured, dann nach Datum (works.ts).
-// Agora hat einen Projekteintrag (nur unter /projekte/), steht hier aber als AgoraCard und
-// kommt darum nicht zusätzlich in die Liste.
-const projectRows = selectProjects(
-  (await getCollection('projects')).filter((project) => project.id !== 'agora')
-);
-// Die AgoraCard bezieht Format, Datum und Link aus diesem Blogpost (D-43).
-const agoraEntry = await getEntry('blog', 'agora-mirofish-fork-local-first');
-// Dieselbe Prüfung wie die Detailseite: ein Entwurf oder vordatierter Beitrag wird nicht beworben.
-const agora = agoraEntry && isPublishedBlogPost(agoraEntry) ? agoraEntry : undefined;
-// Logbuch: die acht neuesten veröffentlichten Beiträge (logbook.ts); Chips und Suche filtern nur diese.
-const logbookRows = selectPosts(
-  (await getCollection('blog')).filter(isPublishedBlogPost),
-  8
-);
+// Agora und der Linux-Krimi (Staffel 2) stehen als eigene Abschnitte; ihre Texte, Bilder und
+// Links kommen aus dem Projekteintrag. Fehlt ein Eintrag, entfällt der Abschnitt.
+const agora = await getEntry('projects', 'agora');
+const krimi = await getEntry('projects', 'linux-krimi-staffel-2');
+// Kleinere Werkzeuge: Auswahl und Reihenfolge in tools.ts, Inhalt aus der Collection.
+const toolRows = selectTools(await getCollection('projects'));
+// Blog: die fünf neuesten veröffentlichten Beiträge (logbook.ts). Dieselbe Prüfung wie die
+// Detailseite: ein Entwurf oder vordatierter Beitrag wird nicht beworben.
+const publishedPosts = (await getCollection('blog')).filter(isPublishedBlogPost);
+const blogRows = selectPosts(publishedPosts, 5);
 ---
 
 <V2Layout
@@ -68,15 +65,16 @@ const logbookRows = selectPosts(
       }
     ]
   }}
+  headerOverlay
 >
-  <main class="ds-ground">
+  <main class="home">
     <Hero />
-    <Works rows={projectRows} agora={agora} />
-    <Approach />
-    <TerminalBand />
-    <Logbook rows={logbookRows} />
+    {agora && <Agora project={agora} />}
+    {krimi && <LinuxKrimi project={krimi} />}
+    <Tools rows={toolRows} />
+    <Themes />
+    <About />
+    <Blog rows={blogRows} total={publishedPosts.length} />
     <Contact client:visible />
-    {/* Ein Dialog für alle Vorschau-Buttons (Arbeiten und Logbuch). */}
-    <PreviewDialog />
   </main>
 </V2Layout>

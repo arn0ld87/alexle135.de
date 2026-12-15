@@ -9,7 +9,8 @@ tags:
   - Terminal
   - SSH
   - Produktivität
-heroImage: ../../assets/blog/tmux-terminal-multiplexing.webp
+heroImage: ../../assets/blog/motiv-terminal.webp
+heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 author: Alexander Schneider
 ---
 

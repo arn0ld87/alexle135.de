@@ -5,17 +5,14 @@ import CTASection from '../components/site/CTASection.astro';
 
 const useCases = [
   {
-    index: '01',
     title: 'DevOps-Automation',
     description: 'CI/CD-Pipelines überwachen, Deployments orchestrieren, Infrastruktur-Health-Checks automatisieren.',
   },
   {
-    index: '02',
     title: 'Log-Analyse',
     description: 'Server-Logs intelligent auswerten, Anomalien erkennen und automatisch Alerts generieren.',
   },
   {
-    index: '03',
     title: 'Wissens-Agenten',
     description: 'Dokumentation durchsuchen, Fragen beantworten und Lernmaterial aufbereiten - RAG-basiert.',
   },
@@ -27,69 +24,65 @@ const useCases = [
   description="Entwirf und plane eigene KI-Agenten mit dem interaktiven Agent Builder."
   noindex={true}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="KI-Labor"
       title="KI-Agenten Lab"
       lead="Hier entsteht dein nächster autonomer Agent - von der Idee bis zum Konzept. Plane Aufgabe, Stack und Tools, und sieh sofort eine strukturierte Vorschau."
     />
 
     <!-- Use Cases -->
-    <section class="mt-16">
-      <h2 class="ds-display-m text-[color:var(--ink)] mb-10">Was KI-Agenten leisten</h2>
-      <div class="space-y-0 divide-y divide-[color:color-mix(in_srgb,var(--ink)_10%,transparent)]">
+    <section class="mt-8 md:mt-12">
+      <h2 class="ds-display-l text-[color:var(--ink)] mb-10">Was KI-Agenten leisten</h2>
+      <div>
         {useCases.map((uc) => (
-          <div class="grid gap-4 py-8 md:grid-cols-[3rem_1fr]">
-            <span class="font-mono text-sm text-[color:var(--muted)] tabular-nums">{uc.index}</span>
-            <div>
-              <h3 class="ds-display-s text-[color:var(--ink)] mb-2">{uc.title}</h3>
-              <p class="text-sm leading-7 text-[color:var(--muted)] max-w-2xl">{uc.description}</p>
-            </div>
+          <div class="ds-row grid gap-2 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-24">
+            <h3 class="ds-display-s text-[color:var(--ink)]">{uc.title}</h3>
+            <p class="max-w-2xl text-[color:var(--muted)]">{uc.description}</p>
           </div>
         ))}
       </div>
     </section>
 
     <!-- Agent Builder -->
-    <section class="mt-20">
-      <h2 class="ds-display-m text-[color:var(--ink)] mb-4">Agent Builder</h2>
-      <p class="text-sm leading-7 text-[color:var(--muted)] mb-10 max-w-xl">
+    <section class="mt-24 md:mt-32">
+      <h2 class="ds-display-l text-[color:var(--ink)] mb-4">Agent Builder</h2>
+      <p class="text-[color:var(--muted)] mb-10 max-w-xl">
         Beschreibe deinen Agenten und erhalte eine strukturierte Vorschau. Ideal für die Planung und Dokumentation.
       </p>
 
-      <div class="grid gap-10 lg:grid-cols-2">
+      <div class="grid gap-12 lg:grid-cols-2 lg:gap-24">
         <!-- Form -->
-        <div class="ds-card">
-          <h3 class="ds-kicker mb-6">Agent-Konfigurator</h3>
+        <div>
+          <h3 class="ds-display-s mb-6 text-[color:var(--ink)]">Agent-Konfigurator</h3>
           <form id="agent-builder-form" class="space-y-5">
             <div>
-              <label for="agent-name" class="block ds-kicker mb-2">Agent-Name</label>
+              <label for="agent-name" class="ds-label mb-2">Agent-Name</label>
               <input type="text" id="agent-name" placeholder="z.B. Log Analyzer Agent" required
-                class="w-full px-4 py-3 bg-transparent border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus:border-[color:var(--accent)] transition-colors font-ui text-sm" />
+                class="axinput" />
             </div>
 
             <div>
-              <label for="agent-purpose" class="block ds-kicker mb-2">Aufgabe / Zweck</label>
+              <label for="agent-purpose" class="ds-label mb-2">Aufgabe / Zweck</label>
               <textarea id="agent-purpose" rows="3" placeholder="Was soll der Agent tun?" required
-                class="w-full px-4 py-3 bg-transparent border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus:border-[color:var(--accent)] transition-colors font-ui text-sm resize-y"></textarea>
+                class="axinput resize-y"></textarea>
             </div>
 
             <div>
-              <label for="agent-stack" class="block ds-kicker mb-2">Tech-Stack</label>
+              <label for="agent-stack" class="ds-label mb-2">Tech-Stack</label>
               <input type="text" id="agent-stack" placeholder="z.B. Python, OpenAI API, Docker"
-                class="w-full px-4 py-3 bg-transparent border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus:border-[color:var(--accent)] transition-colors font-ui text-sm" />
+                class="axinput" />
             </div>
 
             <div>
-              <label for="agent-tools" class="block ds-kicker mb-2">Tools &amp; Integrationen</label>
+              <label for="agent-tools" class="ds-label mb-2">Tools &amp; Integrationen</label>
               <input type="text" id="agent-tools" placeholder="z.B. GitHub API, Slack, Prometheus"
-                class="w-full px-4 py-3 bg-transparent border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus:border-[color:var(--accent)] transition-colors font-ui text-sm" />
+                class="axinput" />
             </div>
 
             <div>
-              <label for="agent-metrics" class="block ds-kicker mb-2">Erfolgsmetriken (optional)</label>
+              <label for="agent-metrics" class="ds-label mb-2">Erfolgsmetriken (optional)</label>
               <input type="text" id="agent-metrics" placeholder="z.B. Response Time <2s, Accuracy >90%"
-                class="w-full px-4 py-3 bg-transparent border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus:border-[color:var(--accent)] transition-colors font-ui text-sm" />
+                class="axinput" />
             </div>
 
             <div class="flex gap-4 pt-2">
@@ -104,11 +97,11 @@ const useCases = [
         </div>
 
         <!-- Preview -->
-        <div class="ds-card">
-          <h3 class="ds-kicker mb-6">Vorschau</h3>
+        <div>
+          <h3 class="ds-display-s mb-6 text-[color:var(--ink)]">Vorschau</h3>
           <div id="agent-preview" class="min-h-[280px]">
             <div class="flex h-full items-center justify-center text-center">
-              <p class="text-sm text-[color:var(--muted)]">
+              <p class="text-[color:var(--muted)]">
                 Fülle das Formular aus, um eine Vorschau deines Agenten zu sehen.
               </p>
             </div>
@@ -116,17 +109,16 @@ const useCases = [
         </div>
       </div>
 
-      <div class="mt-6 ds-card">
-        <p class="text-sm text-[color:var(--muted)]">
-          <strong class="text-[color:var(--accent-strong)]">Hinweis:</strong> Um deinen Agenten als Projekt zu veröffentlichen, speichere die Vorschau und erstelle einen neuen Eintrag über das CMS oder kontaktiere mich direkt.
+      <div class="mt-12">
+        <p class="max-w-[65ch] text-[color:var(--muted)]">
+          <strong class="text-[color:var(--ink)]">Hinweis:</strong> Um deinen Agenten als Projekt zu veröffentlichen, speichere die Vorschau und erstelle einen neuen Eintrag über das CMS oder kontaktiere mich direkt.
         </p>
       </div>
     </section>
 
     <!-- CTA -->
-    <div class="mt-20">
+    <div class="mt-24 md:mt-32">
       <CTASection
-        kicker="Next step"
         title="KI soll arbeiten, nicht beeindrucken."
         body="Wenn du einen konkreten Anwendungsfall für KI-Agenten hast, lass uns darüber sprechen."
         primaryHref="/kontakt/"
@@ -163,32 +155,27 @@ const useCases = [
 
         preview.innerHTML = `
           <div class="space-y-5">
-            <div class="border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-4">
-              <h4 class="ds-display-s text-[color:var(--ink)]">${escapeHtml(name)}</h4>
+            <h4 class="ds-display-s text-[color:var(--ink)]">${escapeHtml(name)}</h4>
+
+            <div>
+              <p class="ds-fact mb-1">Aufgabe</p>
+              <p class="text-[color:var(--ink)]">${escapeHtml(purpose)}</p>
             </div>
 
             <div>
-              <p class="ds-kicker mb-1">Aufgabe</p>
-              <p class="text-sm text-[color:var(--muted)]">${escapeHtml(purpose)}</p>
+              <p class="ds-fact mb-1">Stack</p>
+              <p class="text-[color:var(--ink)]">${escapeHtml(stack)}</p>
             </div>
 
             <div>
-              <p class="ds-kicker mb-1">Stack</p>
-              <p class="font-mono text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">${escapeHtml(stack)}</p>
-            </div>
-
-            <div>
-              <p class="ds-kicker mb-1">Tools &amp; Integrationen</p>
-              <p class="font-mono text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">${escapeHtml(tools)}</p>
+              <p class="ds-fact mb-1">Tools &amp; Integrationen</p>
+              <p class="text-[color:var(--ink)]">${escapeHtml(tools)}</p>
             </div>
 
             ${metrics ? `
-            <div class="pt-3 border-t border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)]">
-              <p class="ds-kicker mb-2">Zielmetriken</p>
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 bg-[color:var(--accent)]"></span>
-                <span class="font-mono text-xs text-[color:var(--muted)]">${escapeHtml(metrics)}</span>
-              </div>
+            <div>
+              <p class="ds-fact mb-1">Zielmetriken</p>
+              <p class="text-[color:var(--ink)]">${escapeHtml(metrics)}</p>
             </div>
             ` : ''}
 

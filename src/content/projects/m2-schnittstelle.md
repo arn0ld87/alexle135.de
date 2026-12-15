@@ -8,8 +8,8 @@ tags:
   - Hardware
   - Präsentation
   - IT-Grundlagen
-heroImage: ../../assets/projects/m2-schnittstelle.webp
-heroImageAlt: 'Stilisierte technische Ansicht einer M.2-SSD mit Speicherbausteinen, Steckkontakten und Formfaktor 2280.'
+heroImage: ../../assets/projects/m2-schnittstelle-foto.webp
+heroImageAlt: 'M.2-SSD, halb in ihren Steckplatz auf der Hauptplatine geschoben.'
 ---
 
 ## Was das ist

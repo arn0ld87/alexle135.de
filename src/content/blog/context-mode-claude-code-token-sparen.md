@@ -9,7 +9,8 @@ tags:
   - MCP
   - Token Optimization
   - LLM
-heroImage: ../../assets/blog/context-mode-claude-code-token-sparen.webp
+heroImage: ../../assets/blog/motiv-agents.webp
+heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 author: Alexander Schneider
 ---
 

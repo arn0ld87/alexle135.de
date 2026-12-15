@@ -7,7 +7,8 @@ tags:
   - Community
   - Neuigkeiten
   - alexle135
-heroImage: ../../assets/blog/alexle135-update-dezember-2025.webp
+heroImage: ../../assets/blog/motiv-server.webp
+heroImageAlt: 'Geöffneter Server auf einer dunklen Werkbank, eine Festplatte halb herausgezogen.'
 author: Alexander Schneider
 ---
 
