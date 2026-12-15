@@ -162,9 +162,7 @@ describe('Doku und Stylesheet bleiben deckungsgleich (D-19)', () => {
   it('jedes Token der Tabelle steht im Stylesheet mit demselben Wert', () => {
     const deviations = tableRows
       .filter((row) => palette[row.token] !== row.value)
-      .map(
-        (row) => `${row.token}: Doku ${row.value}, Stylesheet ${palette[row.token] ?? 'fehlt'}`
-      );
+      .map((row) => `${row.token}: Doku ${row.value}, Stylesheet ${palette[row.token] ?? 'fehlt'}`);
     expect(deviations, deviations.join('\n')).toEqual([]);
   });
 

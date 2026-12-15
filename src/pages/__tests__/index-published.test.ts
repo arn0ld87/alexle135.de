@@ -18,7 +18,9 @@ describe('Startseite: Blog-Zeilen nur für veröffentlichte Beiträge', () => {
   });
 
   it('filtert die Blog-Collection mit isPublishedBlogPost, bevor die Zeilen gewählt werden', () => {
-    expect(frontmatter).toMatch(/getCollection\(\s*'blog'\s*\)\)\s*\.filter\(\s*isPublishedBlogPost\s*\)/);
+    expect(frontmatter).toMatch(
+      /getCollection\(\s*'blog'\s*\)\)\s*\.filter\(\s*isPublishedBlogPost\s*\)/
+    );
     expect(frontmatter).toMatch(/selectPosts\(\s*publishedPosts\b/);
   });
 });

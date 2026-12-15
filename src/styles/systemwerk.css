@@ -1166,7 +1166,6 @@ textarea.axinput {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   border: var(--border-hair) solid var(--line);
   border-radius: 999px;
-
 }
 .axswitch-thumb {
   position: absolute;
@@ -1231,7 +1230,6 @@ textarea.axinput {
   background: var(--paper);
   border: var(--border-hair) solid var(--ink);
   border-radius: var(--ds-radius-xs);
-
 }
 .axcheck-box svg {
   position: absolute;
