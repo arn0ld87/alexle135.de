@@ -1,11 +1,16 @@
 ---
 // V2Footer.astro
-// Panel-Fläche (Systemwerk, 02-UI-SPEC "Footer"). Die Betriebszeile zeigt nur Fakten aus
-// dem Build (Kurz-SHA und Datum über getBuildInfo), keinen Live-Zustand (D-21, D-46).
-import { ArrowUp } from 'lucide-astro';
-import LinkedInBadge from './LinkedInBadge.astro';
-import logoNameMono from '../../../public/brand/as-logo-name-mono.svg?raw';
+// Fußzeile auf der Seitenfläche: Name, Mailadresse, drei Linkgruppen und die Betriebszeile.
+// Die Betriebszeile zeigt nur Fakten aus dem Build (Kurz-SHA und Datum über getBuildInfo),
+// keinen Live-Zustand (D-21, D-46).
 import { getBuildInfo } from '../../lib/buildInfo';
+
+interface Props {
+  /** Startseite: Seitenrand der Abschnitte statt der zentrierten Spalte der Unterseiten. */
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
 
 const currentYear = new Date().getFullYear();
 const build = getBuildInfo();
@@ -41,139 +46,207 @@ const system = [
   { href: '/legal/datenschutz/', label: 'Datenschutz', external: false },
   { href: '', label: 'Cookie-Einstellungen', external: false, action: true },
 ];
-
-// Gemeinsame Link-Klassen: auf dem Panel gelten nur Panel-Tokens (RAHMEN 4).
-const linkClass =
-  'font-mono text-[0.85rem] text-[color:var(--panel-text)] underline-offset-4 decoration-[color:var(--panel-accent)] hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--panel-accent)]';
-const headingClass = 'font-mono text-xs uppercase tracking-[0.08em] text-[color:var(--panel-muted)]';
 ---
 
-<footer
-  data-surface="panel"
-  class="border-t border-[color:var(--panel-rule)] bg-[color:var(--panel)] pt-20 pb-12 text-[color:var(--panel-text)]"
->
-  <div class="v2-shell">
-    <div class="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-      <!-- Marke und Kontakt -->
-      <div class="space-y-8">
-        <!-- Inline, damit currentColor der Panel-Schrift folgt (img erbt sie nicht). Accessible Name kommt aus dem svg-title. -->
-        <div
-          class="w-full max-w-[14rem] text-[color:var(--panel-text)] [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-          set:html={logoNameMono}
-        />
-        <h2 class="max-w-[12ch] ds-display-l text-[color:var(--panel-text)]">Kontakt</h2>
-
-        <div class="flex flex-col items-start gap-4">
-          <p class="font-mono text-[0.8rem] leading-6 text-[color:var(--panel-muted)]">
-            Leipzig, Deutschland <br />
-            Remote-Arbeit möglich.
-          </p>
-          <a
-            href="mailto:schneider@alex-schneider.dev"
-            class="group inline-flex items-center gap-3 border-b border-[color:var(--panel-edge)] pb-1 transition-colors hover:border-[color:var(--panel-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--panel-accent)]"
-          >
-            <span class="font-mono text-[0.85rem] uppercase tracking-[0.15em] text-[color:var(--panel-text)]">
-              schneider@alex-schneider.dev
-            </span>
-            <svg
-              class="ds-icon h-4 w-4 text-[color:var(--panel-muted)] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--panel-accent)]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path stroke-width="1.5" d="M5 12h14M12 5l7 7-7 7"></path>
-            </svg>
-          </a>
-
-          <LinkedInBadge />
-        </div>
+<footer class="site-footer">
+  <div class:list={[wide ? 'site-footer__wide' : 'v2-shell']}>
+    <div class="site-footer__top">
+      <div class="site-footer__id">
+        <p class="site-footer__name">Alexander Schneider</p>
+        <p class="site-footer__place">Leipzig, Deutschland. Remote-Arbeit möglich.</p>
+        <a class="site-footer__mail" href="mailto:schneider@alex-schneider.dev">
+          schneider@alex-schneider.dev
+        </a>
       </div>
 
-      <!-- Link-Spalten: mobil eine, ab 768 px drei -->
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div class="space-y-6">
-          <h3 class={headingClass}>Navigation</h3>
-          <ul class="space-y-4">
+      <div class="site-footer__groups">
+        <nav aria-label="Seiten">
+          <ul>
             {
               navigation.map((item) => (
                 <li>
-                  <a href={item.href} class={linkClass}>
-                    {item.label}
-                  </a>
+                  <a href={item.href}>{item.label}</a>
                 </li>
               ))
             }
           </ul>
-        </div>
+        </nav>
 
-        <div class="space-y-6">
-          <h3 class={headingClass}>Social</h3>
-          <ul class="space-y-4">
+        <nav aria-label="Profile">
+          <ul>
             {
               social.map((item) => (
                 <li>
-                  <a href={item.href} target="_blank" rel="me noopener noreferrer" class={linkClass}>
+                  <a href={item.href} target="_blank" rel="me noopener noreferrer">
                     {item.label}
                   </a>
                 </li>
               ))
             }
           </ul>
-        </div>
+        </nav>
 
-        <div class="space-y-6">
-          <h3 class={headingClass}>System</h3>
-          <ul class="space-y-4">
+        <nav aria-label="System und Recht">
+          <ul>
             {
               system.map((item) => (
                 <li>
                   {item.action ? (
-                    <button type="button" class={linkClass} data-open-cookie-settings>
+                    <button type="button" data-open-cookie-settings>
                       {item.label}
                     </button>
                   ) : item.external ? (
-                    <a href={item.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+                    <a href={item.href} target="_blank" rel="noopener noreferrer">
                       {item.label}
                     </a>
                   ) : (
-                    <a href={item.href} class={linkClass}>
-                      {item.label}
-                    </a>
+                    <a href={item.href}>{item.label}</a>
                   )}
                 </li>
               ))
             }
           </ul>
-        </div>
+        </nav>
       </div>
     </div>
 
     <!-- Betriebszeile: Fakten aus dem Build, kein Live-Zustand -->
-    <div class="mt-20 border-t border-[color:var(--panel-rule)] pt-8">
-      <div
-        class="flex flex-col items-start gap-x-4 gap-y-3 font-mono text-xs tracking-[0.08em] text-[color:var(--panel-muted)] md:flex-row md:flex-wrap md:items-center"
-      >
-        <p>&copy; {currentYear} Alexander Schneider</p>
-        {
-          hasBuild && (
-            <>
-              <span aria-hidden="true" class="hidden size-2 shrink-0 bg-[color:var(--panel-accent)] md:block" />
-              <p>{buildLead}{build.dateDisplay && <time datetime={build.date ?? undefined}>{build.dateDisplay}</time>}</p>
-            </>
-          )
-        }
-        <span aria-hidden="true" class="hidden size-2 shrink-0 bg-[color:var(--panel-accent)] md:block"></span>
-        <p>Astro SSR &middot; Docker &middot; Traefik &middot; Eigener Server</p>
-        <a
-          href="#top"
-          class="inline-flex items-center gap-2 text-[color:var(--panel-text)] underline-offset-4 decoration-[color:var(--panel-accent)] hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--panel-accent)] md:ml-auto"
-        >
-          Nach oben
-          <ArrowUp size={16} class="ds-icon" aria-hidden="true" focusable="false" />
-        </a>
-      </div>
+    <div class="site-footer__ops">
+      <p>&copy; {currentYear} Alexander Schneider</p>
+      {
+        hasBuild && (
+          <p>
+            {buildLead}
+            {build.dateDisplay && <time datetime={build.date ?? undefined}>{build.dateDisplay}</time>}
+          </p>
+        )
+      }
+      <p>Astro SSR &middot; Docker &middot; Traefik &middot; Eigener Server</p>
+      <a href="#top" class="site-footer__up">Nach oben</a>
     </div>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+    color: var(--muted);
+  }
+
+  /* Gleicher Seitenrand wie Kopfzeile und Abschnitte der Startseite */
+  .site-footer__wide {
+    padding-inline: var(--page-pad);
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: 2.5rem 4rem;
+  }
+
+  .site-footer__name {
+    color: var(--ink);
+    font-weight: 600;
+    font-stretch: 112%;
+  }
+
+  .site-footer__place {
+    margin-top: 0.25rem;
+  }
+
+  .site-footer__groups {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  .site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Alle Ziele mindestens 44 px hoch (Touch). */
+  .site-footer a,
+  .site-footer button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--muted);
+    text-underline-offset: 0.3em;
+    transition: color 160ms ease;
+  }
+
+  .site-footer button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+  }
+
+  .site-footer__groups a {
+    text-decoration: none;
+  }
+
+  .site-footer .site-footer__mail {
+    margin-top: 0.5rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+  }
+
+  .site-footer a:focus-visible,
+  .site-footer button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .site-footer__ops {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .site-footer .site-footer__up {
+    margin-left: auto;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer a:hover,
+    .site-footer button:hover {
+      color: var(--accent);
+    }
+
+    .site-footer .site-footer__mail:hover,
+    .site-footer .site-footer__up:hover {
+      color: var(--accent);
+    }
+  }
+
+  /* Schmal: zwei Spalten statt einer endlosen Liste; die Ziele bleiben 44 px hoch. */
+  @media (max-width: 799px) {
+    .site-footer__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .site-footer__top {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+  }
+</style>

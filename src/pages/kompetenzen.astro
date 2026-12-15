@@ -15,68 +15,57 @@ if (!skillsData) {
   title="Kompetenzen"
   description="Kompetenzen für Betrieb und Automatisierung: Docker, Kubernetes, Linux, Monitoring und mehr."
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="Kompetenzen"
-      title="Kompetenzen für Betrieb und Automatisierung"
-      lead="Technische Schwerpunkte mit Fokus auf Betriebssicherheit, Automatisierung und Monitoring."
-      aside="Werkzeuge, mit denen ich oft arbeite. Nicht als Sammlung, sondern aus der Praxis heraus."
+      title="Kompetenzen"
+      lead="Werkzeuge, mit denen ich oft arbeite: Betrieb, Automatisierung und Monitoring."
     />
 
-    <!-- Skills Grid -->
-    <section class="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- Schwerpunkte -->
+    <section class="mt-8 md:mt-12">
       {skillsData.data.items.map((skill) => (
-        <article class="ds-card flex flex-col h-full">
-          <div class="flex items-baseline justify-between mb-1">
-            <h2 class="ds-display-s text-[color:var(--ink)]">{skill.name}</h2>
-            <span class="ds-meta tabular-nums text-[color:var(--accent-strong)]">{skill.percentage}%</span>
-          </div>
-          <p class="ds-kicker mb-4">{skill.category}</p>
-          <div class="mt-auto h-1 bg-[color:var(--line)] overflow-hidden" role="progressbar" aria-valuenow={skill.percentage} aria-valuemin={0} aria-valuemax={100} aria-label={`${skill.name}: ${skill.percentage}%`}>
-            <div
-              class="h-full bg-[color:var(--accent)] transition-all duration-1000 ease-out"
-              style={`width: ${skill.percentage}%`}
-            ></div>
-          </div>
+        <article class="ds-row grid gap-2 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-24">
+          <h2 class="ds-display-s text-[color:var(--ink)]">{skill.name}</h2>
+          <p class="text-[color:var(--muted)]">{skill.category}</p>
         </article>
       ))}
     </section>
 
     <!-- Weitere Kenntnisse -->
-    <section class="mt-20">
-      <h2 class="ds-display-m text-[color:var(--ink)] mb-10">Weitere Kenntnisse</h2>
-      <div class="grid gap-8 md:grid-cols-3">
-        <div class="ds-card space-y-4">
-          <h3 class="ds-kicker">Betriebssysteme</h3>
-          <ul class="text-sm text-[color:var(--ink)] space-y-2">
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Linux (Ubuntu, CentOS, Debian)</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Windows Server</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Proxmox VE</li>
+    <section class="mt-24 md:mt-32">
+      <h2 class="ds-display-l text-[color:var(--ink)] mb-10">Weitere Kenntnisse</h2>
+      <div class="grid gap-10 md:grid-cols-3 md:gap-16">
+        <div class="space-y-4">
+          <h3 class="ds-display-s text-[color:var(--ink)]">Betriebssysteme</h3>
+          <ul class="space-y-2 text-[color:var(--muted)]">
+            <li>Linux (Ubuntu, CentOS, Debian)</li>
+            <li>Windows Server</li>
+            <li>Proxmox VE</li>
           </ul>
         </div>
-        <div class="ds-card space-y-4">
-          <h3 class="ds-kicker">Tools & Automatisierung</h3>
-          <ul class="text-sm text-[color:var(--ink)] space-y-2">
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Git, GitHub Actions</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Ansible, Terraform</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Grafana, Prometheus</li>
+        <div class="space-y-4">
+          <h3 class="ds-display-s text-[color:var(--ink)]">Tools &amp; Automatisierung</h3>
+          <ul class="space-y-2 text-[color:var(--muted)]">
+            <li>Git, GitHub Actions</li>
+            <li>Ansible, Terraform</li>
+            <li>Grafana, Prometheus</li>
           </ul>
         </div>
-        <div class="ds-card space-y-4">
-          <h3 class="ds-kicker">Sprachen & APIs</h3>
-          <ul class="text-sm text-[color:var(--ink)] space-y-2">
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>Python, Bash</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>TypeScript, JavaScript</li>
-            <li class="flex items-center gap-2"><span class="h-1.5 w-1.5 shrink-0 bg-[color:var(--accent)]" aria-hidden="true"></span>OpenAI, Gemini API</li>
+        <div class="space-y-4">
+          <h3 class="ds-display-s text-[color:var(--ink)]">Sprachen &amp; APIs</h3>
+          <ul class="space-y-2 text-[color:var(--muted)]">
+            <li>Python, Bash</li>
+            <li>TypeScript, JavaScript</li>
+            <li>OpenAI, Gemini API</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="mt-20 max-w-3xl space-y-4 text-[color:var(--ink)] leading-relaxed" aria-labelledby="kompetenzen-einordnung">
-      <h2 id="kompetenzen-einordnung" class="ds-display-s">Einordnung</h2>
+    <section class="mt-24 max-w-[65ch] space-y-4 text-[color:var(--ink)] md:mt-32" aria-labelledby="kompetenzen-einordnung">
+      <h2 id="kompetenzen-einordnung" class="ds-display-m">Einordnung</h2>
       <p>
-        Die Prozentwerte oben sind eine Selbsteinschätzung, keine Prüfung. Belegt sind die Kenntnisse durch Projekte und Beiträge:
+        Belegt sind die Kenntnisse durch Projekte und Beiträge:
         den <a href="/fisi/" class="underline decoration-[color:var(--accent)] underline-offset-4">FISI-Lernpfad</a>,
         die <a href="/projekte/" class="underline decoration-[color:var(--accent)] underline-offset-4">Projekte</a> und das <a href="/blog/" class="underline decoration-[color:var(--accent)] underline-offset-4">Logbuch</a>.
       </p>
@@ -90,10 +79,9 @@ if (!skillsData) {
     </section>
 
     <!-- CTA -->
-    <div class="mt-20">
+    <div class="mt-24 md:mt-32">
       <CTASection
-        kicker="Mehr sehen"
-        title="Werkzeuge zeigen Möglichkeiten. Projekte zeigen Umsetzung."
+        title="Wo ich die Werkzeuge einsetze"
         body="Schau dir an, wie diese Kenntnisse in echten Projekten eingesetzt werden."
         primaryHref="/projekte/"
         primaryLabel="Projekte ansehen"

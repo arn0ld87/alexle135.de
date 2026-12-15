@@ -58,78 +58,66 @@ const qwenPlan = [
     "mainEntity": { "@id": "https://alex-schneider.dev/#person" }
   }}
 >
-  <main class="v2-shell py-20 md:py-28 lg:py-36">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="AI at alex-schneider.dev"
       title="AI is not a feature here. It is the workbench."
       lead="I am a one-person shop building self-hosted AI tooling: a code knowledge graph, a multi-agent simulation platform and the infrastructure underneath. Everything on this page exists, runs, and was built on hardware I can touch."
       aside="One page instead of a company deck: what I build with AI, what it runs on, and where cloud inference fits in. Updated July 2026."
     />
 
-    <div class="mt-16 space-y-16">
+    <div class="mt-8 space-y-24 md:space-y-32">
       <section class="space-y-10" aria-labelledby="use-cases-heading">
-        <div class="space-y-5">
-          <p class="ds-kicker">Use Cases</p>
-          <h2 id="use-cases-heading" class="max-w-4xl ds-display-l text-[color:var(--ink)]">
-            Three systems, all built because I needed them.
-          </h2>
-        </div>
+        <h2 id="use-cases-heading" class="max-w-4xl ds-display-l text-[color:var(--ink)]">
+          Three systems, all built because I needed them.
+        </h2>
 
-        <div class="space-y-8">
-          {useCases.map((p, index) => (
-            <article class="grid gap-6 border-t border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pt-8 first:border-t-0 first:pt-0 lg:grid-cols-[4.5rem_minmax(0,1fr)] lg:gap-10">
-              <p class="font-mono text-[0.82rem] leading-6 tracking-[0.18em] text-[color:var(--muted)]">{String(index + 1).padStart(2, '0')}</p>
-              <div class="space-y-4">
-                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h3 class="ds-display-m text-[color:var(--ink)]">{p.name}</h3>
-                  <span class="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-[color:var(--accent-strong)]">{p.role}</span>
-                </div>
-                <p class="max-w-[68ch] text-base leading-8 text-[color:var(--ink)]">{p.text}</p>
-                <p class="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-[color:var(--muted)]">Status: {p.status}</p>
+        <div class="space-y-12">
+          {useCases.map((p) => (
+            <article class="space-y-4">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h3 class="ds-display-m text-[color:var(--ink)]">{p.name}</h3>
+                <span class="ds-fact">{p.role}</span>
               </div>
+              <p class="max-w-[68ch] text-[color:var(--ink)]">{p.text}</p>
+              <p class="ds-fact">Status: {p.status}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section class="grid gap-8 border-y border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] py-10 md:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.75fr)] lg:items-start" aria-labelledby="stack-heading">
+      <section class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-24" aria-labelledby="stack-heading">
         <div class="space-y-5">
-          <p class="ds-kicker">Stack</p>
           <h2 id="stack-heading" class="ds-display-l text-[color:var(--ink)]">
             Local-first, for budget reasons as much as for principle.
           </h2>
-          <p class="text-base leading-8 text-[color:var(--ink)]">
+          <p class="max-w-[65ch] text-[color:var(--ink)]">
             The whole setup runs on a MacBook Air M3, a CachyOS desktop and two Ubuntu servers. That constraint shaped the architecture: small models where they are good enough, graphs instead of brute-force context, and orchestration that stays on my own machines.
           </p>
         </div>
-        <ul class="space-y-3 border-l border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pl-4 text-sm leading-7 text-[color:var(--ink)] lg:pl-6">
+        <ul class="space-y-3 text-[color:var(--muted)] lg:pt-3">
           {stack.map((item) => (
-            <li class="border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-3">{item}</li>
+            <li>{item}</li>
           ))}
         </ul>
       </section>
 
-      <section class="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.75fr)] lg:items-start" aria-labelledby="qwen-heading">
+      <section class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-24" aria-labelledby="qwen-heading">
         <div class="space-y-5">
-          <p class="ds-kicker">Why Qwen</p>
           <h2 id="qwen-heading" class="ds-display-l text-[color:var(--ink)]">
             Qwen was in this stack long before any application form.
           </h2>
-          <p class="text-base leading-8 text-[color:var(--ink)]">
+          <p class="max-w-[65ch] text-[color:var(--ink)]">
             I picked qwen3-embedding in 2025 because it was the best embedding model I could run on my own hardware, and it still powers the semantic search in code-review-graph today. The bottleneck now is scale: a laptop and two small servers only get you so far with embedding batches and agent loops. The plan is to move the heavy parts to Qwen models on Alibaba Cloud and keep the orchestration self-hosted.
           </p>
         </div>
-        <ul class="space-y-4 border-l border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pl-4 font-mono text-[0.78rem] uppercase tracking-[0.12em] text-[color:var(--muted)] lg:pl-6">
+        <ul class="space-y-3 text-[color:var(--muted)] lg:pt-3">
           {qwenPlan.map((item) => (
-            <li class="border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-4">
-              <span class="text-[color:var(--accent-strong)]">$</span> {item}
-            </li>
+            <li>{item}</li>
           ))}
         </ul>
       </section>
 
       <CTASection
-        kicker="Contact"
         title="Questions about any of this? Ask me directly."
         body="I answer faster and more honestly than a slide deck would. Project write-ups and the blog go deeper on every system mentioned here."
         primaryHref="/kontakt/"

@@ -98,9 +98,9 @@ export default function AITutorWidget() {
             <div className="flex justify-start">
               <div className="bg-[color:color-mix(in_srgb,var(--ink)_4%,var(--paper))] px-4 py-3">
                 <div className="flex gap-1">
-                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-bounce"></span>
+                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-pulse [animation-delay:-0.3s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-pulse [animation-delay:-0.15s]"></span>
+                  <span className="w-1.5 h-1.5 bg-[color:var(--muted)] rounded-full animate-pulse"></span>
                 </div>
               </div>
             </div>

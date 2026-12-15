@@ -1,47 +1,44 @@
 /* ============================================================
    alex-schneider.dev: Design-System "Systemwerk"
 
-   Tokens beider Ansichten (Papier auf :root, Bauplan auf
-   :root[data-variant='bauplan']), Shell, Typografie, Komponentenklassen
+   Tokens (dunkle Palette auf :root), Shell, Typografie, Komponentenklassen
    und Primitive der Unterseiten. Tailwind v4 besitzt die globalen
    Themevariablen --text-*, --leading-*, --tracking-*, --radius-* und
    --shadow-*; Tokens mit diesen Präfixen tragen deshalb ein ds-Präfix
    (--ds-radius-*, --ds-shadow-*, --ds-text-*). Die @font-face-Blöcke und
    die Schriftstapel stehen in v2-theme.css. docs/DESIGN_SYSTEM.md
    beschreibt das System; ein Test hält die Token-Tabelle der Doku
-   deckungsgleich mit den beiden Token-Blöcken unten.
+   deckungsgleich mit dem Token-Block unten.
    ============================================================ */
 :root {
-  /* --- Systemwerk (Phase 2): Basis-Tokens, Variante Papier (Standard). ---
-     Die einzige Quelle aller Farbwerte beider Varianten. Die Variante
-     Bauplan überschreibt dieselben Namen am Wurzelelement (Attribut
-     data-variant), nie auf body: ein Override auf body erreicht nur Nachfahren
-     von body, nicht das Wurzelelement selbst (D-39). --- */
-  --paper: #eeeee6;
-  --ink: #252620;
-  --muted: #66685f;
-  --line: #c7c9bf;
-  --accent: #db4a26;
-  --panel: #20231e;
-  --panel-text: #eeeee6;
+  /* --- Systemwerk: Basis-Tokens, dunkel und technisch. ---
+     Die einzige Quelle aller Farbwerte. Das kühle Eisblau (--accent) steht nur
+     für Aktion, Link und Fokus, nie als Schmuck. Die Namen stammen aus der
+     früheren Papier-Palette und bleiben, damit die Unterseiten mitziehen. --- */
+  color-scheme: dark;
+  --paper: #08090a;
+  --ink: #eceeef;
+  --muted: #a9b0b6;
+  --line: #2a2e32;
+  --accent: #b9dcee;
+  --panel: #121416;
+  --panel-text: #eceeef;
 
   /* --- Abgeleitete Tokens (R-01, UI-SPEC "Token-Tabelle") --- */
-  --accent-strong: #b43716;
-  --accent-press: #9c2f13;
-  --marker-on-ink: #ed7650;
-  --panel-accent: #ed7650;
-  --panel-muted: #b8bcb0;
-  --panel-edge: #747a67;
-  --panel-rule: #55584e;
-  --danger: #a3281a;
-  --selection-bg: #e9c0b0;
-  --selection-text: #252620;
+  --accent-strong: #d9eef8;
+  --accent-press: #8fbdd4;
+  --marker-on-ink: #4a7d96;
+  --panel-accent: #b9dcee;
+  --panel-muted: #a9b0b6;
+  --panel-edge: #626b75;
+  --panel-rule: #2a2e32;
+  --danger: #ff9d8f;
+  --selection-bg: #b9dcee;
+  --selection-text: #08090a;
 
   /* --- Fluid display + heading scale ---
-     Kalibriert für Systemwerk (02-02): Hero 87px @1366, 104px Cap; Seiten-H1
-     64px, Section-H2 48px (Cap). Einzige Quelle für Display-Größen —
-     Seiten nutzen die .ds-display-*-Klassen statt eigener clamp()s.
-     Auf :root, damit jede Seite dieselbe Scale bekommt. --- */
+     Einzige Quelle für Display-Größen: Seiten nutzen die .ds-display-*-Klassen
+     statt eigener clamp()s. Auf :root, damit jede Seite dieselbe Scale bekommt. --- */
   --text-display-hero: clamp(2.5rem, 13vw, 5.5rem);
   --text-display-xl: clamp(2.5rem, 1.6rem + 2.8vw, 4rem);
   --text-display-l: clamp(2rem, 1.4rem + 2vw, 3rem);
@@ -55,29 +52,8 @@
   }
 }
 
-/* Variante Bauplan: setzt dieselben Basis-Tokens am Wurzelelement. */
-:root[data-variant='bauplan'] {
-  --paper: #123b66;
-  --ink: #e2ebee;
-  --muted: #aabfd1;
-  --line: #527592;
-  --accent: #eb9877;
-  --panel: #082b4b;
-  --panel-text: #e2ebee;
-  --accent-strong: #f2a98c;
-  --accent-press: #eb9877;
-  --marker-on-ink: #b8502a;
-  --panel-accent: #eb9877;
-  --panel-muted: #aabfd1;
-  --panel-edge: #6f94b3;
-  --panel-rule: #527592;
-  --danger: #ffb4a6;
-  --selection-bg: #eb9877;
-  --selection-text: #082b4b;
-}
-
 /* Syntaxfarben der Codeblöcke: Shiki-Theme css-variables (astro.config.mjs).
-   Alles zeigt auf Panel-Tokens und folgt damit der Variante; die Mischtöne sind
+   Alles zeigt auf Panel-Tokens; die Mischtöne sind
    Mischungen zweier Panel-Tokens, keine neuen Farbwerte. Jeder Ton besteht den
    Kontrast von 4,5:1 auf --panel (src/tests/contrast.test.ts). */
 :root {
@@ -95,7 +71,7 @@
 }
 
 /* ============================================================
-   SHELL — Seitenfläche, Texturen, Variantenwechsel (02-03, D-07, D-14)
+   SHELL — Seitenfläche (02-03, D-14)
    Alle Werte über var() und color-mix(): keine Hex-Kopien von Tokens.
    ============================================================ */
 html {
@@ -119,26 +95,7 @@ html {
   color: var(--selection-text);
 }
 
-/* Papierrauschen: nur Papier und nur ab 768 px, als background-image auf body
-   (kein fixierter Vollbild-Layer, Pitfall 8). Kachel 180 x 180 px, die Deckkraft
-   (.04) ist in der Kachel eingebacken; unter 768 px bleibt die Fläche flach. */
-@media (min-width: 768px) {
-  body {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.04' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-  }
-}
-
-/* Bauplan-Raster statt Rauschen: 24 x 24 px, in jeder Breite. */
-:root[data-variant='bauplan'] body {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Panel und Dialog setzen ihre Fläche deckend: weder Rauschen noch Raster scheinen
-   durch. Die Terminal-Insel setzt --terminal-bg selbst deckend. */
+/* Panel und Dialog setzen ihre Fläche deckend. Die Terminal-Insel setzt --terminal-bg selbst deckend. */
 [data-surface='panel'] {
   background-color: var(--panel);
   color: var(--panel-text);
@@ -149,41 +106,17 @@ dialog {
   color: var(--ink);
 }
 
-/* Variantenwechsel: html.variant-transition steht nur während des durch den
-   Nutzer ausgelösten Umschaltens (240 ms, gesetzt von variantToggle.ts), nie beim
-   ersten Laden. Unter prefers-reduced-motion wird die Klasse nicht gesetzt und
-   die Regel zusätzlich aufgehoben. */
-html.variant-transition,
-html.variant-transition *,
-html.variant-transition *::before,
-html.variant-transition *::after {
-  transition:
-    background-color 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-    color 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-    border-color 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.variant-transition,
-  html.variant-transition *,
-  html.variant-transition *::before,
-  html.variant-transition *::after {
-    transition: none !important;
-  }
-}
-
 /* ============================================================
    TOKENS — Abstände, Shell-Maße, Radien, Motion, Terminal- und Zustandsfarben
    Auf :root, damit Buttons, Felder und Karten des Design-Systems auf jeder
-   Seite gestaltet sind. Die Overrides auf :root[data-variant='bauplan'] (oben)
-   gewinnen über die höhere Spezifität. Die Farben der Seitenflächen stehen
-   ausschließlich im Block oben.
+   Seite gestaltet sind. Die Farben der Seitenflächen stehen ausschließlich im
+   Block oben.
    ============================================================ */
 :root {
   --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
 
   /* --- Terminal-Insel: die einzige dauerhaft dunkle Fläche außerhalb des
-     Panels, in beiden Ansichten gleich. Eigene Tokens, damit sie nicht den
+     Panels, wie die Seite dunkel. Eigene Tokens, damit sie nicht den
      Seitenfarben folgt. Gelesen von TerminalBand.tsx und dem Chrome der
      Code-Blöcke. --- */
   --terminal-bg: #14181a;
@@ -248,6 +181,8 @@ html.variant-transition *::after {
   --shell-max: 1240px;
   --shell-narrow: 760px;
   --shell-pad: clamp(1.25rem, 0.5rem + 3vw, 2.75rem);
+  /* Seitenrand der randlosen Abschnitte der Startseite (Hero, Agora, Linux-Krimi). */
+  --page-pad: clamp(1.25rem, 4.5vw, 5rem);
   --section-gap: clamp(3rem, 2rem + 1.5vw, 4rem);
 
   /* --- Radii (ds- prefix avoids Tailwind --radius-* clash) --- */
@@ -265,7 +200,7 @@ html.variant-transition *::after {
   /* --- Shadows (ds- prefix avoids Tailwind --shadow-* clash) ---
      Systemwerk: keine weichen Schatten. Die Stufen bleiben als wirkungsloser
      Schatten erhalten, weil sie in Listen mit weiteren Schatten stehen
-     ("none" ist dort ungültig). Auf Papier trägt die Haarlinie. --- */
+     ("none" ist dort ungültig). Die Haarlinie trägt. --- */
   --ds-shadow-xs: 0 0 transparent;
   --ds-shadow-sm: 0 0 transparent;
   --ds-shadow-md: 0 0 transparent;
@@ -283,6 +218,14 @@ html.variant-transition *::after {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-entry: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Startseite: Einblenden von Hero-Bild (wake), Hero-Text (rise) und Bildwechsel (swap). */
+  --dur-wake: 1100ms;
+  --dur-rise: 520ms;
+  --dur-swap: 200ms;
+
+  /* Startseite: kleine Rundung für Bedienelemente und Bildflächen; sonst bleibt alles eckig. */
+  --radius-ctrl: 3px;
+  --radius-media: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,6 +235,9 @@ html.variant-transition *::after {
     --dur-base: 0ms;
     --dur-slow: 0ms;
     --dur-reveal: 0ms;
+    --dur-wake: 0ms;
+    --dur-rise: 0ms;
+    --dur-swap: 0ms;
   }
 }
 
@@ -315,6 +261,7 @@ html.variant-transition *::after {
   padding-inline: var(--shell-pad);
 }
 
+/* Nur noch in der Spieloberfläche der Missions-Apps (siehe Unterseiten-Primitive unten). */
 .ds-kicker {
   display: inline-flex;
   align-items: center;
@@ -347,14 +294,14 @@ html.variant-transition *::after {
 /* ── DISPLAY-HEADINGS — zentrale Type-Scale ─────────────────────
    Ersetzt verstreute text-[clamp(...)]-Arbitraries. Größe, Zeilen-
    höhe und Tracking gehören zusammen und ändern sich nur hier.
-   hero, xl und l laufen in Heros Bold, m und s in Geist Sans Bold.
+   Alle Titel laufen in Archivo: Gewicht 500, die Breite 118 % tragen hero, xl, l und m.
    Alle Klassen brechen lange Komposita statt zu überlaufen. */
 .ds-display-hero,
 .ds-display-xl,
 .ds-display-l,
 .ds-display-m,
 .ds-display-s {
-  font-weight: 700;
+  font-weight: 500;
   text-wrap: balance;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -362,6 +309,7 @@ html.variant-transition *::after {
 
 .ds-display-hero {
   font-family: var(--font-display);
+  font-stretch: 118%;
   font-size: var(--text-display-hero);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -369,6 +317,7 @@ html.variant-transition *::after {
 
 .ds-display-xl {
   font-family: var(--font-display);
+  font-stretch: 118%;
   font-size: var(--text-display-xl);
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -376,6 +325,7 @@ html.variant-transition *::after {
 
 .ds-display-l {
   font-family: var(--font-display);
+  font-stretch: 118%;
   font-size: var(--text-display-l);
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -383,6 +333,7 @@ html.variant-transition *::after {
 
 .ds-display-m {
   font-family: var(--font-sans);
+  font-stretch: 118%;
   font-size: var(--text-display-m);
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -465,8 +416,7 @@ svg.ds-icon {
    ============================================================ */
 
 /* ── Button ─────────────────────────────────────────────────── */
-/* Systemwerk: eckig, flach, zwei Gewichte. Ruhezustand nie orange gefüllt (D-37);
-   --accent erscheint nur als Marker, Unterstrich, Fokusring und im Hover/Active. */
+/* Systemwerk: eckig, flach. Eisblau (--accent) steht für Aktion, Link und Fokus. */
 .axb {
   --axb-h: 44px;
   --axb-px: 24px;
@@ -484,14 +434,12 @@ svg.ds-icon {
   letter-spacing: -0.005em;
   line-height: 1;
   border: var(--border-hair) solid transparent;
-  border-radius: var(--ds-radius-sm);
+  border-radius: var(--radius-ctrl);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
   text-decoration: none;
   transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out),
     transform var(--dur-instant) var(--ease-out);
@@ -526,51 +474,33 @@ svg.ds-icon {
   width: 100%;
 }
 
-/* primary: Tinte auf Papier, Marker vor dem Label */
+/* primary: Eisblau mit dunkler Schrift, die einzige gefüllte Aktion */
 .axb[data-variant='primary'] {
-  background: var(--ink);
+  background: var(--accent);
   color: var(--paper);
 }
-.axb[data-variant='primary']::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--marker-on-ink);
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):hover {
     background: var(--accent-strong);
-  }
-  .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):hover::before {
-    background: var(--paper);
   }
 }
 .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):active {
   background: var(--accent-press);
 }
 
-/* primary auf dem Panel: invertiert */
+/* primary auf dem Panel: gleiche Fläche, Schrift in der Panelfarbe */
 [data-surface='panel'] .axb[data-variant='primary'] {
-  background: var(--panel-text);
+  background: var(--panel-accent);
   color: var(--panel);
 }
-[data-surface='panel'] .axb[data-variant='primary']::before {
-  background: var(--panel-accent);
-}
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   [data-surface='panel']
     .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):hover {
-    background: var(--panel-accent);
-  }
-  [data-surface='panel']
-    .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):hover::before {
-    background: var(--panel);
+    background: var(--accent-strong);
   }
 }
 [data-surface='panel'] .axb[data-variant='primary']:not([disabled], [aria-disabled='true']):active {
-  background: color-mix(in srgb, var(--panel-accent) 80%, var(--panel));
+  background: var(--accent-press);
 }
 
 /* secondary: transparent mit 1 px Tinte, Hover 2 px layout-neutral */
@@ -579,7 +509,7 @@ svg.ds-icon {
   color: var(--ink);
   border-color: var(--ink);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axb[data-variant='secondary']:not([disabled], [aria-disabled='true']):hover {
     box-shadow: inset 0 0 0 1px var(--ink);
   }
@@ -591,7 +521,7 @@ svg.ds-icon {
   color: var(--panel-text);
   border-color: var(--panel-text);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   [data-surface='panel']
     .axb[data-variant='secondary']:not([disabled], [aria-disabled='true']):hover {
     box-shadow: inset 0 0 0 1px var(--panel-text);
@@ -614,7 +544,7 @@ svg.ds-icon {
 .axb[data-variant='ghost'] svg {
   transition: transform var(--dur-fast) var(--ease-out);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axb[data-variant='ghost']:not([disabled], [aria-disabled='true']):hover {
     text-decoration-thickness: 2px;
   }
@@ -673,9 +603,7 @@ svg.ds-icon {
     bottom left,
     bottom right,
     bottom right;
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 .axb[data-variant='terminal']:hover {
   --tick-color: var(--accent);
@@ -690,7 +618,7 @@ svg.ds-icon {
   background: var(--danger);
   color: var(--paper);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axb[data-variant='danger']:not([disabled], [aria-disabled='true']):hover {
     background: color-mix(in srgb, var(--danger) 85%, var(--ink));
   }
@@ -783,9 +711,7 @@ a.axb[aria-disabled='true'] {
   cursor: pointer;
   flex: none;
   transition:
-    background var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
     transform var(--dur-instant) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
@@ -793,7 +719,7 @@ a.axb[aria-disabled='true'] {
   width: 1.15em;
   height: 1.15em;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axib:hover {
     background: color-mix(in srgb, var(--ink) 4%, var(--paper));
     color: var(--ink);
@@ -820,7 +746,7 @@ a.axb[aria-disabled='true'] {
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
   border-color: var(--line);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axib[data-variant='solid']:hover {
     background: color-mix(in srgb, var(--ink) 8%, transparent);
     border-color: var(--ink);
@@ -830,7 +756,7 @@ a.axb[aria-disabled='true'] {
   background: var(--ink);
   color: var(--paper);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .axib[data-variant='accent']:hover {
     background: var(--accent-strong);
     color: var(--paper);
@@ -844,11 +770,9 @@ a.axb[aria-disabled='true'] {
   gap: 6px;
   height: 22px;
   padding-inline: 9px;
-  font-family: var(--font-mono);
-  font-size: var(--ds-text-micro);
+  font-family: var(--font-sans);
+  font-size: var(--ds-text-label);
   font-weight: var(--weight-medium);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   border-radius: var(--ds-radius-xs);
   border: var(--border-hair) solid var(--line);
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
@@ -864,7 +788,7 @@ a.axb[aria-disabled='true'] {
   background: currentColor;
   flex: none;
 }
-/* Text in Tinte: Akzentfarbe auf der Akzenttönung erreicht nur 3,1:1 (Papier) und 4,3:1 (Bauplan).
+/* Text in Tinte: Akzentfarbe auf der Akzenttönung erreicht auf der Akzenttönung keine 4,5:1.
    Den Akzent tragen Rand und Tönung. */
 .axbadge[data-tone='accent'] {
   color: var(--ink);
@@ -909,10 +833,7 @@ a.axb[aria-disabled='true'] {
   appearance: none;
   -webkit-appearance: none;
   text-align: inherit;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    background var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 .axtag svg {
   width: 14px;
@@ -1018,11 +939,7 @@ a.axb[aria-disabled='true'] {
   border-radius: var(--ds-radius-lg);
   padding: var(--space-6);
   box-shadow: var(--inset-top);
-  transition:
-    border-color var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out),
-    background var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .axcard[data-variant='solid'] {
   background: var(--paper);
@@ -1090,9 +1007,7 @@ a.axb[aria-disabled='true'] {
     bottom left,
     bottom right,
     bottom right;
-  transition:
-    background var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 /* ── Input / textarea field ─────────────────────────────────── */
@@ -1101,12 +1016,10 @@ a.axb[aria-disabled='true'] {
   gap: 7px;
 }
 .axfield-label {
-  font-family: var(--font-mono);
-  font-size: var(--ds-text-label);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--ds-tracking-label);
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--ds-text-sm);
+  font-weight: 500;
+  color: var(--ink);
 }
 .axinput-wrap {
   position: relative;
@@ -1134,9 +1047,7 @@ a.axb[aria-disabled='true'] {
   background: var(--paper);
   border: var(--border-hair) solid var(--muted);
   border-radius: var(--ds-radius-md);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 .axinput::placeholder {
   color: var(--muted);
@@ -1185,12 +1096,10 @@ textarea.axinput {
   gap: 7px;
 }
 .axsel-label {
-  font-family: var(--font-mono);
-  font-size: var(--ds-text-label);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--ds-tracking-label);
-  text-transform: uppercase;
-  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--ds-text-sm);
+  font-weight: 500;
+  color: var(--ink);
 }
 .axsel-wrap {
   position: relative;
@@ -1210,9 +1119,7 @@ textarea.axinput {
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 .axsel:focus {
   outline: 2px solid var(--accent);
@@ -1259,9 +1166,7 @@ textarea.axinput {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   border: var(--border-hair) solid var(--line);
   border-radius: 999px;
-  transition:
-    background var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out);
+
 }
 .axswitch-thumb {
   position: absolute;
@@ -1273,9 +1178,7 @@ textarea.axinput {
   border-radius: 999px;
   background: var(--ink);
   box-shadow: var(--ds-shadow-xs);
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    background var(--dur-base) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 .axswitch input {
   position: absolute;
@@ -1328,9 +1231,7 @@ textarea.axinput {
   background: var(--paper);
   border: var(--border-hair) solid var(--ink);
   border-radius: var(--ds-radius-xs);
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+
 }
 .axcheck-box svg {
   position: absolute;
@@ -1385,7 +1286,7 @@ textarea.axinput {
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--ds-text-sm);
   font-weight: var(--weight-medium);
   letter-spacing: 0.02em;
@@ -1489,310 +1390,6 @@ textarea.axinput {
   color: var(--danger);
 }
 
-/* ============================================================
-   TerminalBand (Startseite, Plan 02-08, D-13, D-45)
-   Dunkle Terminal-Insel in beiden Varianten: Fläche --terminal-bg, nicht --panel.
-   data-surface="panel" liefert nur die Panel-Schreibweise für Button und Fokus;
-   die Fläche setzt .term-band deckend selbst. Farben nur über Tokens.
-   ============================================================ */
-.term-section {
-  padding-block: var(--section-gap);
-}
-
-.term-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
-  padding: var(--space-5);
-  border: 1px solid var(--panel-rule);
-  border-radius: 0;
-}
-
-.term-band[data-surface='panel'] {
-  background-color: var(--terminal-bg);
-  color: var(--terminal-fg);
-}
-
-@media (min-width: 560px) {
-  .term-band {
-    padding: clamp(1.75rem, 4vw, 3.5rem);
-  }
-}
-
-@media (min-width: 820px) {
-  .term-band {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.term-band__copy {
-  min-width: 0;
-}
-
-.term-band__kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  color: var(--panel-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.term-band__kicker::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--panel-accent);
-}
-
-.term-band__title {
-  margin: 0 0 var(--space-4);
-  color: var(--panel-text);
-}
-
-.term-band__lead {
-  max-width: 42ch;
-  margin: 0 0 var(--space-6);
-  color: var(--panel-muted);
-  font-size: var(--ds-text-body);
-  line-height: 1.55;
-}
-
-.term-window {
-  min-width: 0;
-  border: 1px solid var(--panel-rule);
-  background: color-mix(in srgb, var(--terminal-fg) 5%, var(--terminal-bg));
-}
-
-.term-window__bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--panel-rule);
-}
-
-.term-window__dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  background: var(--terminal-fg-muted);
-}
-
-.term-window__dot[data-active] {
-  background: var(--terminal-accent);
-}
-
-.term-window__title {
-  margin-left: var(--space-2);
-  min-width: 0;
-  color: var(--terminal-fg-muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-
-.term-window__body {
-  padding: 16px 16px 20px;
-  color: var(--terminal-fg);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.85;
-  overflow-wrap: anywhere;
-}
-
-.term-window__user,
-.term-window__ok {
-  color: var(--terminal-accent);
-}
-
-.term-window__sep {
-  color: var(--terminal-fg-muted);
-}
-
-/* Pager-Figur (#422): leichtes Wippen, solange eine Nachricht eintippt. */
-@keyframes pager-figur-spricht {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-1px) rotate(-1.5deg);
-  }
-  75% {
-    transform: translateY(-0.5px) rotate(1.2deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pager-figur[data-spricht] {
-    transform-origin: 50% 90%;
-    animation: pager-figur-spricht 0.9s ease-in-out infinite;
-  }
-}
-
-/* Punkt am Knopf „Verlauf“ der Spieloberfläche (#170): pulst dreimal für eine neue Nachricht. */
-@keyframes lk-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(232, 85, 47, 0.55);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(232, 85, 47, 0);
-  }
-}
-
-@keyframes term-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.term-caret {
-  color: var(--terminal-accent);
-  animation: term-blink 1.1s step-end infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .term-caret {
-    animation: none;
-  }
-}
-
-/* ============================================================
-   Kontakt-Panel (Startseite, Plan 02-08, D-13)
-   Fläche --panel über data-surface="panel"; nur Panel-Tokens. Die Linie zum Footer
-   liefert dessen border-top in --panel-rule.
-   ============================================================ */
-.contact-section {
-  padding-block: var(--space-9);
-}
-
-@media (min-width: 1024px) {
-  .contact-section {
-    padding-block: var(--space-10);
-  }
-}
-
-.contact-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-}
-
-@media (min-width: 820px) {
-  .contact-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-  }
-}
-
-.contact-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  color: var(--panel-text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  line-height: 1.5;
-}
-
-.contact-kicker::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--panel-accent);
-}
-
-.contact-title {
-  margin: 0 0 var(--space-4);
-  color: var(--panel-text);
-}
-
-.contact-accent {
-  color: var(--panel-accent);
-}
-
-.contact-lead {
-  max-width: 38ch;
-  margin: 0;
-  color: var(--panel-muted);
-  font-size: var(--ds-text-body);
-  line-height: 1.55;
-}
-
-.contact-form {
-  display: grid;
-  gap: var(--space-4);
-}
-
-/* Honeypot: optisch versteckt, für Bots ausfüllbar, für Menschen leer. */
-.contact-honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.contact-error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--panel-text);
-  font-size: var(--ds-text-sm);
-  line-height: 1.5;
-}
-
-.contact-error::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 0.45em;
-  background: var(--panel-accent);
-}
-
-.contact-success {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  min-height: 220px;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  border: 1px solid var(--panel-edge);
-  text-align: center;
-}
-
-.contact-check {
-  display: inline-flex;
-  width: 52px;
-  height: 52px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--panel-accent);
-  color: var(--panel-accent);
-}
-
-.contact-success-title {
-  color: var(--panel-text);
-}
-
-.contact-success-sub {
-  color: var(--panel-muted);
-  font-size: var(--ds-text-sm);
-}
-
 /* Eingabefelder auf dem Panel: Fläche transparent, Rahmen --panel-edge, Fehler mit Marker
    in --panel-accent und Text in --panel-text (--danger ist auf dem Panel nicht freigegeben). */
 [data-surface='panel'] .axfield-label {
@@ -1829,61 +1426,278 @@ textarea.axinput {
 }
 
 /* ============================================================
-   Unterseiten-Primitive (02-10, D-14)
-   Seitenkopf, Linienraster, Zeile, Karte und Panel der Unterseiten.
-   Nur Tokens, keine Hexwerte. Hover wirkt nur bei (hover: hover);
-   keine Information ist allein per Hover erreichbar.
+   Unterseiten-Primitive
+   Seitenkopf, Textlink, Metazeile, Zeilenlisten für Projekte und Logbuch.
+   Nur Tokens, keine Hexwerte.
+   Hover wirkt nur bei (hover: hover) and (pointer: fine), Übergänge nur über
+   transform, opacity und color; keine Information hängt allein am Hover.
    ============================================================ */
 
-/* Seitenkopf: Kicker, H1, Einleitung. Oben --section-gap, unten 64 px, untere Kante 1 px. */
+/* Seitenkopf: große Archivo-Überschrift, kurzer Vorspann, viel Schwarz. Ohne Bild
+   steht er im Seitenraster (v2-shell), mit Bild (.ds-pagehead--pic) liegt das Bild
+   rechts hinter dem Text und blendet nach links aus; unter 768 px steht es oben
+   und blendet nach unten aus. */
 .ds-pagehead {
   position: relative;
-  padding-top: var(--section-gap);
-  padding-bottom: var(--space-9);
-  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+  padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .ds-pagehead__title {
-  max-width: 64rem;
+  max-width: 16ch;
+  hyphens: manual;
+  font-size: clamp(2.15rem, 1rem + 4.2vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
+.ds-pagehead__title--long {
+  max-width: 24ch;
+  font-size: clamp(2.25rem, 1rem + 3vw, 3.75rem);
+  line-height: 1.04;
+}
+
 .ds-pagehead__lead {
-  max-width: 60ch;
-  font-size: var(--ds-text-body);
-  line-height: var(--ds-leading-normal);
+  max-width: 46ch;
+  margin-top: 1.6rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem);
+  line-height: 1.5;
+  text-wrap: pretty;
   color: var(--ink);
 }
 
 .ds-pagehead__aside {
-  max-width: 34ch;
-  font-size: var(--ds-text-sm);
+  max-width: 46ch;
+  margin-top: 1rem;
+  font-size: var(--ds-text-body);
   line-height: var(--ds-leading-normal);
+  text-wrap: pretty;
   color: var(--muted);
 }
 
-/* Linienraster: vier gleiche Spalten, getrennt durch Haarlinien, ab 768 px. Reiner
-   Hintergrund ohne zusätzliche Elemente; unter 768 px bleibt nur die waagerechte Linie
-   des Seitenkopfes. Im Bauplan scheint zusätzlich das Raster von body durch. */
+.ds-pagehead--pic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  padding-top: 0;
+}
+
+.ds-pagehead__pic {
+  position: relative;
+  z-index: -1;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, var(--ink) 55%, transparent);
+}
+
+.ds-pagehead__pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.ds-pagehead--pic .ds-pagehead__text {
+  margin-top: -3rem;
+}
+
 @media (min-width: 768px) {
-  .ds-linegrid {
-    --ds-hair: color-mix(in srgb, var(--line) 60%, transparent);
-    background-image:
-      linear-gradient(var(--ds-hair), var(--ds-hair)),
-      linear-gradient(var(--ds-hair), var(--ds-hair)),
-      linear-gradient(var(--ds-hair), var(--ds-hair));
-    background-repeat: no-repeat;
-    background-size: 1px 100%;
-    background-position:
-      25% 0,
-      50% 0,
-      75% 0;
+  .ds-pagehead--pic {
+    min-height: min(34rem, 80svh);
+    padding-top: clamp(5rem, 9vw, 8rem);
+  }
+
+  .ds-pagehead__pic {
+    position: absolute;
+    inset: 0 0 0 50%;
+    aspect-ratio: auto;
+    mask-image: linear-gradient(90deg, transparent 18%, var(--ink) 62%);
+  }
+
+  .ds-pagehead--pic .ds-pagehead__text {
+    margin-top: 0;
   }
 }
 
-/* Listenzeile: 1 px oben, die letzte Zeile auch unten, Innenabstand 24 px. Der Inhalt
-   (.ds-row__content) rückt bei Hover und Fokus um 8 px nach rechts, der Titel
-   (.ds-row__title) wird --accent-strong. Zeilen ohne diese Klassen bleiben ruhig. */
+/* Link im Fließtext oder als Ausstieg: Tinte mit Eisblau als Unterstrich. */
+.ds-textlink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+.ds-textlink:focus-visible,
+.ds-work a:focus-visible,
+.ds-post:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-textlink:hover {
+    color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Metazeile: normale Schrift, gedämpft, Ziffern gleich breit. */
+.ds-fact {
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ds-fact--ink {
+  color: var(--ink);
+}
+
+/* Feldbeschriftung: normale Schrift, keine Versalien. */
+.ds-label {
+  display: block;
+  font-size: var(--ds-text-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Projekte: Reihen mit großem Screenshot und Text daneben, abwechselnd breit. */
+.ds-works {
+  display: grid;
+  gap: clamp(4rem, 9vw, 8rem);
+}
+
+.ds-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem clamp(2rem, 5vw, 6rem);
+  align-items: center;
+}
+
+.ds-work__pic {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  /* Kante für dunkle Screenshots: liegt über dem Bild, verschiebt nichts. */
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.ds-work__pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(42rem, 85svh);
+  object-fit: cover;
+  object-position: top;
+}
+
+.ds-work__title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ds-work__text > * + * {
+  margin-top: 1rem;
+}
+
+.ds-work__text p {
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-work__title a:hover {
+    color: var(--accent);
+  }
+}
+
+@media (min-width: 900px) {
+  .ds-work {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+
+  .ds-work:nth-child(even) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+
+  .ds-work:nth-child(even) .ds-work__pic {
+    order: 2;
+  }
+}
+
+/* Logbuch: ruhige Liste, Datum links, Titel und eine Zeile Zusammenfassung rechts. */
+.ds-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.ds-post {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem 1.5rem;
+  align-items: baseline;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ds-post__title {
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.ds-post__sum {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 70ch;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ds-post:hover .ds-post__title {
+    color: var(--accent);
+  }
+}
+
+@media (min-width: 768px) {
+  .ds-post {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .ds-post__body {
+    min-width: 0;
+  }
+
+  .ds-post__sum {
+    -webkit-line-clamp: 1;
+  }
+
+  .ds-post--wide {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .ds-post--wide .ds-post__sum {
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* Listenzeile der Unterseiten: Haarlinie oben, die letzte Zeile auch unten. */
 .ds-row {
   padding-block: var(--space-5);
   border-top: 1px solid var(--line);
@@ -1894,61 +1708,14 @@ textarea.axinput {
   border-bottom: 1px solid var(--line);
 }
 
-.ds-row__content {
-  color: inherit;
-  text-decoration: none;
-  transition: transform var(--dur-base) var(--ease-out);
-}
-
-.ds-row__content:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
-.ds-row__title {
-  color: var(--ink);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .ds-row:hover .ds-row__content,
-  .ds-row:focus-within .ds-row__content {
-    transform: translateX(8px);
-  }
-
-  .ds-row:hover .ds-row__title,
-  .ds-row:focus-within .ds-row__title {
-    color: var(--accent-strong);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-row:hover .ds-row__content,
-  .ds-row:focus-within .ds-row__content {
-    transform: none;
-  }
-}
-
-/* Flache Karte: 1 px Linie, Papierfläche, 24 px Innenabstand, eckig, ohne Schatten.
-   Karten sind nie Panels. */
+/* Hinweisfläche ohne Rahmen: Haarlinie oben, kein Kasten. */
 .ds-card {
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background-color: var(--paper);
-  box-shadow: none;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--line);
   color: var(--ink);
-  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
-  .ds-card:hover,
-  .ds-card:focus-within {
-    border-color: var(--ink);
-  }
-}
-
-/* Dunkles Panel: nur Footer, CTA-Abschluss, Agora-Karte und Code-Blöcke. Das Attribut
+/* Dunkles Panel: nur noch für die Design-System-Seite und Code-Blöcke. Das Attribut
    data-surface="panel" gehört dazu, weil Buttons, Felder und der Druck darauf lesen. */
 .ds-panel {
   border: 1px solid var(--panel-edge);
@@ -1964,13 +1731,14 @@ textarea.axinput {
   text-underline-offset: 4px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .ds-panel a:not(.axb):hover {
     text-decoration-thickness: 2px;
   }
 }
 
-/* Marker des Kickers auf dem Panel */
+/* Kicker und Metazeile in Versalien: nur noch in der Spieloberfläche der Missions-Apps
+   (Titelkarte, Ermittlungsakte, Windows-Missionen). Öffentliche Seiten nutzen sie nicht. */
 [data-surface='panel'] .ds-kicker {
   color: var(--panel-muted);
 }
@@ -1979,7 +1747,6 @@ textarea.axinput {
   background: var(--panel-accent);
 }
 
-/* Meta-Zeile und Tag der Unterseiten: Geist Mono 12 px, Versalien, --muted. */
 .ds-meta {
   font-family: var(--font-mono);
   font-size: var(--ds-text-label);
@@ -1990,19 +1757,6 @@ textarea.axinput {
 }
 
 .ds-meta--ink {
-  color: var(--ink);
-}
-
-.ds-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: var(--ds-text-label);
-  line-height: var(--ds-leading-normal);
-  letter-spacing: var(--ds-tracking-label);
-  text-transform: uppercase;
   color: var(--ink);
 }
 
@@ -2026,34 +1780,32 @@ textarea.axinput {
 
 /* ============================================================
    Druck (02-10, UI-SPEC "Sonderfälle")
-   Am Dateiende, damit die Regeln die Bauplan-Overrides oben übersteuern.
-   Papier-Palette auch bei gewählter Bauplanansicht (Werte aus RAHMEN Abschnitt 2),
-   Panels als Umriss, Canvas, Texturen und Bauplan-Schalter aus. Die Selektoren stehen
-   eingerückt: der Kontrasttest liest nur die Blöcke am Zeilenanfang.
+   Der Druck nimmt eine helle Palette auf weißem Grund, Panels als Umriss, Canvas aus.
+   Die Selektoren stehen eingerückt: der Kontrasttest liest nur die Blöcke am Zeilenanfang.
    ============================================================ */
 @media print {
-  :root[data-variant='bauplan'] {
+  :root {
+    color-scheme: light;
     --paper: #eeeee6;
     --ink: #252620;
     --muted: #66685f;
     --line: #c7c9bf;
-    --accent: #db4a26;
+    --accent: #1f5f80;
     --panel: #20231e;
     --panel-text: #eeeee6;
-    --accent-strong: #b43716;
-    --accent-press: #9c2f13;
-    --marker-on-ink: #ed7650;
-    --panel-accent: #ed7650;
-    --panel-muted: #b8bcb0;
+    --accent-strong: #1f5f80;
+    --accent-press: #1f5f80;
+    --marker-on-ink: #4a7d96;
+    --panel-accent: #1f5f80;
+    --panel-muted: #66685f;
     --panel-edge: #747a67;
     --panel-rule: #55584e;
     --danger: #a3281a;
-    --selection-bg: #e9c0b0;
+    --selection-bg: #c9dfe9;
     --selection-text: #252620;
   }
 
-  body,
-  :root[data-variant='bauplan'] body {
+  body {
     background-image: none;
   }
 
@@ -2072,8 +1824,7 @@ textarea.axinput {
     color: var(--ink);
   }
 
-  canvas,
-  .bauplan-toggle {
+  canvas {
     display: none;
   }
 }

@@ -157,7 +157,6 @@ const skills = defineCollection({
     items: z.array(
       z.object({
         name: z.string(),
-        percentage: z.number(),
         category: z.string(),
       })
     ),

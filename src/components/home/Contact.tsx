@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowRight, Mail } from 'lucide-react';
 import { Button, Input } from '../ds';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -7,7 +6,8 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
 /**
  * Homepage contact section. Posts JSON to the real, CSRF/rate-limit/honeypot
  * protected `/api/contact` endpoint — the hidden `website` field is the
- * honeypot and must stay present and empty for humans.
+ * honeypot and must stay present and empty for humans. Only the looks live in
+ * `src/styles/home.css`; behaviour, fields and messages are unchanged.
  */
 export function Contact() {
   const [status, setStatus] = React.useState<Status>('idle');
@@ -59,107 +59,76 @@ export function Contact() {
   }
 
   return (
-    <section id="kontakt" className="contact-section" data-surface="panel">
-      <div className="ds-shell">
-        <div className="contact-grid">
-          <div>
-            <p className="contact-kicker">04 / KONTAKT</p>
-            <h2 className="ds-display-xl contact-title">
-              Schreib mir eine <span className="contact-accent">Nachricht</span>
-            </h2>
-            <p className="contact-lead">
-              Infrastruktur, Automatisierung oder ein KI-Tooling-Projekt? Eine kurze Nachricht
-              genügt. Ich antworte in der Regel werktags innerhalb eines Tages.
-            </p>
+    <section id="kontakt" className="contact-section">
+      <div>
+        <h2 className="home-h2">Schreib mir</h2>
+        <p className="contact-lead">
+          Frage zu einem Beitrag, Fehler gefunden oder Lust auf ein Projekt: Die Nachricht landet
+          direkt bei mir.
+        </p>
+      </div>
+      <div className="contact-panel">
+        {status === 'sent' ? (
+          <div className="contact-success" ref={successRef} tabIndex={-1} role="status">
+            <div className="contact-success-title">Nachricht gesendet</div>
+            <div className="contact-success-sub">
+              Antwort folgt in der Regel innerhalb eines Tages.
+            </div>
           </div>
-          <div className="contact-panel">
-            {status === 'sent' ? (
-              <div className="contact-success" ref={successRef} tabIndex={-1} role="status">
-                <span className="contact-check">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="26"
-                    height="26"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                </span>
-                <div className="ds-display-s contact-success-title">Nachricht gesendet</div>
-                <div className="contact-success-sub">
-                  Antwort folgt in der Regel innerhalb eines Tages.
-                </div>
-              </div>
-            ) : (
-              <form
-                action="/api/contact"
-                method="post"
-                onSubmit={handleSubmit}
-                className="contact-form"
-                aria-busy={status === 'sending'}
-              >
-                <Input
-                  label="Name"
-                  name="name"
-                  placeholder="Dein Name"
-                  required
-                  minLength={1}
-                  maxLength={120}
-                  autoComplete="name"
-                />
-                <Input
-                  label="E-Mail"
-                  name="email"
-                  type="email"
-                  placeholder="du@beispiel.de"
-                  required
-                  maxLength={254}
-                  autoComplete="email"
-                  icon={<Mail size={17} />}
-                />
-                <Input
-                  label="Nachricht"
-                  name="message"
-                  multiline
-                  placeholder="Worum geht es?"
-                  required
-                  minLength={10}
-                  maxLength={5000}
-                />
-                {/* Honeypot — visually hidden, not announced to screen readers. */}
-                <input
-                  type="text"
-                  name="website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="contact-honeypot"
-                />
-                {status === 'error' && error && (
-                  <p role="alert" className="contact-error">
-                    {error}
-                  </p>
-                )}
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  block
-                  loading={status === 'sending'}
-                  iconRight={<ArrowRight size={18} />}
-                >
-                  Senden
-                </Button>
-              </form>
+        ) : (
+          <form
+            action="/api/contact"
+            method="post"
+            onSubmit={handleSubmit}
+            className="contact-form"
+            aria-busy={status === 'sending'}
+          >
+            <Input
+              label="Name"
+              name="name"
+              placeholder="Dein Name"
+              required
+              minLength={1}
+              maxLength={120}
+              autoComplete="name"
+            />
+            <Input
+              label="E-Mail"
+              name="email"
+              type="email"
+              placeholder="du@beispiel.de"
+              required
+              maxLength={254}
+              autoComplete="email"
+            />
+            <Input
+              label="Nachricht"
+              name="message"
+              multiline
+              placeholder="Worum geht es?"
+              required
+              minLength={10}
+              maxLength={5000}
+            />
+            {/* Honeypot — visually hidden, not announced to screen readers. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="contact-honeypot"
+            />
+            {status === 'error' && error && (
+              <p role="alert" className="contact-error">
+                {error}
+              </p>
             )}
-          </div>
-        </div>
+            <Button type="submit" variant="primary" size="lg" loading={status === 'sending'}>
+              Nachricht senden
+            </Button>
+          </form>
+        )}
       </div>
     </section>
   );

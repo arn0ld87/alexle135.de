@@ -2,32 +2,88 @@
 // Rendered server-side but controlled client-side via localStorage
 ---
 
-<section
-  id="cookie-banner"
-  aria-label="Cookie-Einstellungen"
-  aria-live="polite"
-  class="fixed bottom-0 left-0 right-0 z-50 hidden border-t border-[color:var(--ink)] bg-[color:var(--paper)] px-4 py-4 sm:px-6"
->
-  <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p class="font-mono text-xs leading-relaxed text-[color:var(--ink)]">
-      Wir messen die Nutzung dieser Seite mit Google Analytics: ohne Zustimmung
-      nur cookielos und ohne Wiedererkennung, mit Zustimmung über Cookies.
-      Deine Daten werden nicht für Werbung genutzt.
-      <a
-        href="/legal/datenschutz/"
-        class="ml-1 underline decoration-[color:var(--accent)] decoration-1 underline-offset-4 hover:decoration-2"
-      >Datenschutzerklärung</a>
-    </p>
-    <div class="flex shrink-0 gap-3">
-      <button id="cookie-reject" type="button" class="axb" data-variant="secondary">
-        Ablehnen
-      </button>
-      <button id="cookie-accept" type="button" class="axb" data-variant="primary">
-        Akzeptieren
-      </button>
-    </div>
+<section id="cookie-banner" class="cookie" aria-label="Cookie-Einstellungen" aria-live="polite" hidden>
+  <p class="cookie__text">
+    Wir messen die Nutzung dieser Seite mit Google Analytics: ohne Zustimmung nur cookielos und ohne
+    Wiedererkennung, mit Zustimmung über Cookies. Deine Daten werden nicht für Werbung genutzt.
+    <a href="/legal/datenschutz/">Datenschutzerklärung</a>
+  </p>
+  <div class="cookie__btns">
+    <button id="cookie-reject" type="button" class="axb" data-variant="secondary">Ablehnen</button>
+    <button id="cookie-accept" type="button" class="axb" data-variant="primary">Akzeptieren</button>
   </div>
 </section>
+
+<style>
+  .cookie {
+    position: fixed;
+    z-index: 50;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    padding: 0.625rem var(--page-pad, 1rem);
+    font-family: var(--font-sans);
+  }
+
+  .cookie[hidden] {
+    display: none;
+  }
+
+  .cookie__text {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .cookie__text a {
+    margin-left: 0.25rem;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .cookie__btns {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 560px) {
+    .cookie {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cookie__btns > * {
+      flex: 1;
+    }
+  }
+
+  /* Ab 800 px ein kompaktes Feld unten rechts, das den Inhalt nicht verdeckt. */
+  @media (min-width: 800px) {
+    .cookie {
+      left: auto;
+      right: 1rem;
+      bottom: 1rem;
+      max-width: 26rem;
+      flex-direction: column;
+      align-items: stretch;
+      border: 1px solid var(--line);
+      padding: 1rem;
+    }
+
+    .cookie__btns > * {
+      flex: 1;
+    }
+  }
+</style>
 
 <script>
   const banner = document.getElementById('cookie-banner');
@@ -35,7 +91,7 @@
   const rejectBtn = document.getElementById('cookie-reject');
 
   function hideBanner() {
-    banner?.classList.add('hidden');
+    banner?.setAttribute('hidden', '');
   }
 
   function updateConsent(decision: 'granted' | 'denied') {
@@ -52,13 +108,13 @@
 
   // Nur anzeigen, wenn noch keine Entscheidung getroffen wurde
   if (!localStorage.getItem('cookie-consent')) {
-    banner?.classList.remove('hidden');
+    banner?.removeAttribute('hidden');
   }
 
   // Erneutes Öffnen über den Footer-Link „Cookie-Einstellungen“ (Widerruf/Zustimmung jederzeit).
   document.addEventListener('click', (event) => {
     if ((event.target as Element | null)?.closest('[data-open-cookie-settings]')) {
-      banner?.classList.remove('hidden');
+      banner?.removeAttribute('hidden');
     }
   });
 

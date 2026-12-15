@@ -105,7 +105,7 @@ const schemas = {
   <main>
   <article
     class:list={[
-      'mx-auto w-full px-6 py-20 md:px-10 md:py-28',
+      'mx-auto w-full px-6 py-16 md:px-10 md:py-24',
       isFeature ? 'feature-article max-w-[90rem]' : 'max-w-[var(--shell-narrow)]',
     ]}
     data-layout={post.data.layout}
@@ -113,45 +113,40 @@ const schemas = {
     
     <header
       class:list={[
-        'ds-pagehead mb-16 space-y-8',
+        'mb-16 space-y-6',
         isFeature && 'blog-feature-header',
       ]}
     >
-      <p class="ds-kicker">BLOG</p>
-
       <h1 class:list={[
-        'ds-display-l text-[color:var(--ink)]',
+        'ds-display-xl text-[color:var(--ink)]',
         isFeature && 'max-w-[14ch]',
       ]}>
         {post.data.title}
       </h1>
 
       <p class:list={[
-        'max-w-[60ch] text-[length:var(--ds-text-body)] leading-[1.55] text-[color:var(--ink)]',
+        'max-w-[46ch] text-[length:clamp(1.0625rem,1rem+0.4vw,1.3rem)] leading-[1.5] text-[color:var(--ink)]',
         isFeature && 'md:text-[length:1.25rem]',
       ]}>
         {post.data.summary}
       </p>
 
-      <div class="ds-meta flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p class="ds-fact">
         {formattedDate && <time datetime={post.data.publishedAt?.toISOString()}>{formattedDate}</time>}
-        <span class="text-[color:var(--accent-strong)]">/</span>
-        <span>{readingTime}</span>
-        <span class="text-[color:var(--accent-strong)]">/</span>
-        <span>{post.data.format || 'Article'}</span>
-      </div>
+        {formattedDate && ' · '}{readingTime} · {post.data.format || 'Article'}
+      </p>
 
-      {post.data.tags && (
-        <ul class="flex flex-wrap gap-3 pt-4">
+      {post.data.tags && post.data.tags.length > 0 && (
+        <ul class="ds-fact flex flex-wrap gap-x-4 gap-y-1">
           {post.data.tags.map((tag) => (
-             <li class="ds-tag">{tag}</li>
+            <li>{tag}</li>
           ))}
         </ul>
       )}
     </header>
 
     {isFeature && post.data.heroVideo && (
-      <figure class="feature-video mb-16 border border-[color:color-mix(in_srgb,var(--ink)_14%,transparent)] bg-[color:var(--paper)] p-2">
+      <figure class="feature-video mb-16">
         <video
           src={post.data.heroVideo}
           poster={(post.data.heroPoster ?? post.data.heroImage)?.src}
@@ -165,7 +160,7 @@ const schemas = {
         >
           <a href={post.data.heroVideo}>Produktdemo öffnen</a>
         </video>
-        <figcaption class="flex flex-wrap justify-between gap-2 px-2 py-3 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[color:var(--muted)]">
+        <figcaption class="ds-fact flex flex-wrap justify-between gap-2 py-3">
           <span>Produktdemo / Original-UI</span>
           <span>18 Sekunden / ohne Werberendering</span>
         </figcaption>
@@ -176,18 +171,11 @@ const schemas = {
 
     {post.data.tldr && (
       <section
-        class="mb-16 border-y border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] py-8 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-8"
+        class="mb-16 space-y-2"
         aria-labelledby="tldr-title"
         data-aeo="summary"
       >
-        <div class="pb-4 md:pb-0">
-          <p
-            id="tldr-title"
-            class="font-mono text-xs uppercase tracking-[0.2em] text-[color:var(--accent-strong)]"
-          >
-            TL;DR
-          </p>
-        </div>
+        <p id="tldr-title" class="font-semibold text-[color:var(--ink)]">TL;DR</p>
         <p class="max-w-[65ch] text-lg leading-8 text-[color:var(--ink)]">
           {post.data.tldr}
         </p>
@@ -195,7 +183,7 @@ const schemas = {
     )}
 
     {post.data.heroImage && (!isFeature || !post.data.heroVideo) && (
-      <figure class="mb-16 border border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] p-2">
+      <figure class="mb-16">
          <Picture
            src={post.data.heroImage}
            formats={['avif', 'webp']}
@@ -203,7 +191,7 @@ const schemas = {
            widths={[640, 960, 1440]}
            sizes="(min-width: 1280px) 1200px, 100vw"
            alt={post.data.heroImageAlt ?? post.data.title}
-           class="w-full h-auto aspect-video object-cover grayscale-[20%] contrast-125"
+           class="w-full h-auto aspect-video object-cover rounded-[var(--radius-media)]"
            pictureAttributes={{ class: 'block' }}
            loading="eager"
            fetchpriority="high"
@@ -212,22 +200,19 @@ const schemas = {
       </figure>
     )}
 
-    <div class:list={['v2-prose', isFeature && 'feature-prose']}>
+    <div class:list={['v2-prose', isFeature ? 'feature-prose' : 'max-w-[36em]']}>
       <Content />
     </div>
 
     {post.data.faq && post.data.faq.length > 0 && (
-      <section class="mt-20 space-y-8 border-t border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pt-12" aria-labelledby="faq-title">
-        <div class="space-y-4">
-          <p class="ds-kicker">FAQ</p>
-          <h2 id="faq-title" class="ds-display-l text-[color:var(--ink)]">
-            Häufige Fragen
-          </h2>
-        </div>
+      <section class="mt-20 space-y-8" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="ds-display-m text-[color:var(--ink)]">
+          Häufige Fragen
+        </h2>
         <dl class="space-y-6">
           {post.data.faq.map((item) => (
-            <div class="border-t border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pt-6 first:border-t-0 first:pt-0">
-              <dt class="ds-display-s text-[color:var(--ink)]">
+            <div class="border-t border-[color:var(--line)] pt-6 first:border-t-0 first:pt-0">
+              <dt class="ds-display-s text-[color:var(--ink)] max-w-[40ch]">
                 {item.question}
               </dt>
               <dd class="mt-3 max-w-[65ch] text-base leading-8 text-[color:var(--ink)]">
@@ -241,11 +226,8 @@ const schemas = {
 
     <RelatedPosts posts={relatedPosts} />
 
-    <footer class="mt-20 border-t border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] pt-12">
-      <a href="/blog/" class="group inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em] text-[color:var(--muted)] hover:text-[color:var(--accent-strong)] transition-colors">
-        <span class="text-[color:var(--accent-strong)] group-hover:-translate-x-1 transition-transform">←</span>
-        Blog
-      </a>
+    <footer class="mt-20">
+      <a href="/blog/" class="ds-textlink">← Blog</a>
     </footer>
     </div>
   </article>
@@ -289,17 +271,7 @@ const schemas = {
 
 <style is:global>
   .feature-article .blog-feature-header {
-    position: relative;
     padding-top: clamp(1rem, 3vw, 2.5rem);
-  }
-
-  .feature-article .blog-feature-header::before {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: clamp(4rem, 10vw, 9rem);
-    height: 1px;
-    background: var(--accent);
-    content: '';
   }
 
   .feature-article .feature-prose .feature-wide {
@@ -317,8 +289,7 @@ const schemas = {
 
   .feature-article .feature-prose .feature-wide img {
     height: auto;
-    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    filter: saturate(0.88) contrast(1.04);
+    border-radius: var(--radius-media);
   }
 
   .feature-article .feature-prose .feature-wide figcaption {
@@ -327,15 +298,12 @@ const schemas = {
     gap: 1rem;
     margin-top: 0.85rem;
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    line-height: 1.7;
-    text-transform: uppercase;
+    font-size: var(--ds-text-sm);
+    line-height: 1.6;
   }
 
   .feature-article .feature-prose .feature-wide figcaption::before {
-    color: var(--accent-strong);
+    color: var(--muted);
     content: 'Abb.';
   }
 
@@ -372,10 +340,7 @@ const schemas = {
   .feature-article .feature-prose .feature-fact span {
     margin-top: 0.5rem;
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--ds-text-sm);
   }
 
   @media (max-width: 720px) {

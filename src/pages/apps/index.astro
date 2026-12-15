@@ -5,7 +5,6 @@ import CTASection from '../../components/site/CTASection.astro';
 
 const apps = [
   {
-    index: '01',
     title: 'Ein Linux-Krimi · Fall Kehrwoche',
     description:
       'Echtes Alpine Linux im Browser, ohne Konto. Alex ist im Urlaub, auf seinem Server räumt jemand auf. Du bist sein Azubi und löst den Fall.',
@@ -14,7 +13,6 @@ const apps = [
     proof: 'Staffel 1 „Fall Kehrwoche“, Episoden 0–8',
   },
   {
-    index: '02',
     title: 'Windows Terminal-Missionen',
     description: 'Lerne Windows CMD und PowerShell mit interaktiven Terminal-Simulationen.',
     href: '/projekte/windows-terminal-missionen/',
@@ -22,7 +20,6 @@ const apps = [
     proof: 'CMD, PowerShell, Diskpart und Scheduled Tasks',
   },
   {
-    index: '03',
     title: 'Docker Compose Builder',
     description: 'Klick dir deinen Docker-Stack zusammen. Fertige YAML zum Kopieren.',
     href: '/projekte/compose-builder/',
@@ -30,7 +27,6 @@ const apps = [
     proof: 'Service-Auswahl, YAML-Generator, Copy & Paste',
   },
   {
-    index: '04',
     title: 'ROI-Rechner',
     description: 'Berechne, wie viel Zeit und Geld du mit Automatisierung sparst.',
     href: '/apps/roi-rechner/',
@@ -38,7 +34,6 @@ const apps = [
     proof: 'Zeitersparnis, Kostenanalyse, ROI-Berechnung',
   },
   {
-    index: '05',
     title: 'IHK Radar',
     description: 'FISI-Prüfungstracker. Behalte den Überblick über alle Themen.',
     href: '/apps/ihk-radar/',
@@ -52,40 +47,35 @@ const apps = [
   title="Tools & Apps"
   description="Interaktive Tools für Docker, DevOps und Produktivität - direkt im Browser nutzbar."
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="Tools & Apps"
       title="DevOps & Produktivitäts-Tools"
       lead="Interaktive Tools für Docker, Automatisierung und Prüfungsvorbereitung - direkt im Browser."
       aside="Alle Tools laufen komplett im Browser. Kein Account, kein Setup."
     />
 
     <!-- App-Liste -->
-    <section class="mt-16">
-      {apps.map((app) => (
-        <a href={app.href} class="ds-row group grid gap-4 md:grid-cols-[3rem_1fr_minmax(12rem,0.4fr)] md:items-start">
-          <span class="ds-meta tabular-nums">{app.index}</span>
-
-          <div class="space-y-2">
-            <h2 class="ds-display-m text-[color:var(--ink)] group-hover:text-[color:var(--accent-strong)] transition-colors">{app.title}</h2>
-            <p class="max-w-2xl text-sm leading-7 text-[color:var(--muted)]">{app.description}</p>
-            <p class="ds-meta">{app.proof}</p>
-          </div>
-
-          <div class="md:text-right">
-            <span class="ds-meta">{app.stack}</span>
-            <span class="mt-3 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[color:var(--accent-strong)] opacity-0 group-hover:opacity-100 transition-opacity">
-              Öffnen <span aria-hidden="true">&rarr;</span>
-            </span>
-          </div>
-        </a>
-      ))}
+    <section class="mt-8 md:mt-12" aria-labelledby="apps-liste">
+      <h2 id="apps-liste" class="sr-only">Alle Tools</h2>
+      <ul class="ds-posts">
+        {apps.map((app) => (
+          <li>
+            <a href={app.href} class="ds-post ds-post--wide">
+              <span class="ds-post__title">{app.title}</span>
+              <span class="ds-post__body block">
+                <span class="block max-w-[62ch] text-[color:var(--muted)]">{app.description}</span>
+                <span class="ds-fact mt-2 block">{app.proof}</span>
+                <span class="ds-fact block">{app.stack}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <!-- CTA -->
-    <div class="mt-20">
+    <div class="mt-24 md:mt-32">
       <CTASection
-        kicker="Mehr sehen"
         title="Projekte, an denen man Arbeitsweise erkennt."
         body="Tools sind nur ein Teil. Hier findest du alle Projekte mit Hintergrund und technischem Kontext."
         primaryHref="/projekte/"

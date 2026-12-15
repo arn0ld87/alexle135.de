@@ -1,39 +1,50 @@
 ---
+interface Pic {
+  /** Dateiname ohne Endung unter /media/pages/, z. B. "projekte" (…-1000.webp und …-2000.webp). */
+  name: string;
+  width?: number;
+  height?: number;
+}
+
 interface Props {
-  kicker: string;
   title: string;
   lead: string;
   aside?: string;
-  accentDot?: boolean;
-  /** Wort im Titel, das als Outline gesetzt wird (höchstens eines je Seite, D-14). */
-  outlineWord?: string;
+  /** Bild rechts hinter dem Text (nur /projekte/, /blog/, 404). */
+  pic?: Pic;
 }
 
-const { kicker, title, lead, aside, accentDot = true, outlineWord } = Astro.props;
-
-const outlineAt = outlineWord ? title.indexOf(outlineWord) : -1;
+const { title, lead, aside, pic } = Astro.props;
+// Lange Titel setzen etwas kleiner, damit sie nicht über sechs Zeilen laufen.
+const long = title.length > 56;
 ---
 
-<header class="ds-pagehead ds-linegrid grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.7fr)] lg:items-end">
-  <div class="space-y-5">
-    <p class="ds-kicker" data-marker={accentDot ? undefined : 'none'}>{kicker}</p>
-    <h1 class="ds-pagehead__title ds-display-xl">
-      {outlineAt === -1 || !outlineWord ? (
-        title
-      ) : (
-        <Fragment>
-          {title.slice(0, outlineAt)}<span class="ds-outline">{outlineWord}</span>{title.slice(outlineAt + outlineWord.length)}
-        </Fragment>
-      )}
-    </h1>
-    <p class="ds-pagehead__lead">
-      {lead}
-    </p>
-  </div>
-
-  {aside && (
-    <p class="ds-pagehead__aside lg:justify-self-end">
-      {aside}
-    </p>
-  )}
-</header>
+{pic ? (
+  <header class="ds-pagehead ds-pagehead--pic">
+    <picture class="ds-pagehead__pic">
+      <img
+        src={`/media/pages/${pic.name}-1000.webp`}
+        srcset={`/media/pages/${pic.name}-1000.webp 1000w, /media/pages/${pic.name}-2000.webp 2000w`}
+        sizes="(min-width: 768px) 74vw, 100vw"
+        width={pic.width ?? 2000}
+        height={pic.height ?? 1125}
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <div class="v2-shell ds-pagehead__text">
+      <h1 class:list={['ds-pagehead__title ds-display-xl', long && 'ds-pagehead__title--long']}>{title}</h1>
+      <p class="ds-pagehead__lead">{lead}</p>
+      {aside && <p class="ds-pagehead__aside">{aside}</p>}
+      <slot />
+    </div>
+  </header>
+) : (
+  <header class="ds-pagehead">
+    <h1 class:list={['ds-pagehead__title ds-display-xl', long && 'ds-pagehead__title--long']}>{title}</h1>
+    <p class="ds-pagehead__lead">{lead}</p>
+    {aside && <p class="ds-pagehead__aside">{aside}</p>}
+    <slot />
+  </header>
+)}

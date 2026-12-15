@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./public/brand/as-logo-domain-on-dark.svg">
-  <img src="./public/brand/as-logo-domain.svg" alt="Alex Schneider – Systemintegration, Automatisierung und Infrastruktur" width="720"/>
+  <img src="./public/brand/as-logo-domain.svg" alt="Alex-Schneider.dev" width="720"/>
 </picture>
 
 # alex-schneider.dev
@@ -70,15 +70,9 @@ ausprobierbar, ohne dafür eine lokale Laborumgebung vorbereiten zu müssen.
 - Portfolio und Projektübersicht auf Basis von Astro Content Collections
 - Fachblog mit Zod-validiertem Frontmatter und dynamischen Open-Graph-Bildern
 - globale Suche per `Cmd/Ctrl+K`
-- Hero mit Bildmarke als drehendes ASCII-Zeichenbild mit sichtbarer Tiefe: das Standbild steht als
-  Text im HTML, die Drehung lädt `src/lib/ascii-mark/rotate.ts` erst nach dem Laden nach; ziehen
-  lässt sich die Marke mit Maus und Finger, auch bei reduzierter Bewegung
-- Abschnitt „Arbeiten“ der Startseite: Agora als Hauptprojekt mit anklickbarem Schema, darunter
-  höchstens sechs Projekte aus der Collection mit Kategorie-Filter und Vorschau-Dialog; ohne
-  JavaScript bleibt jede Zeile ein Link auf die Projektseite
-- Abschnitte „Ansatz“ und „Logbuch“ der Startseite: Das Logbuch zeigt die acht neuesten Beiträge als
-  Links, mit Tag-Chips, Suchfeld und Vorschau-Dialog; Filter und Suche laufen lokal im Browser
-  (kein Suchindex, keine Anfrage), ohne JavaScript bleibt es eine Linkliste
+- Startseite im dunklen, technischen Stil mit Hero-Bild (responsive WebP), Agora, Linux-Krimi,
+  kleineren Werkzeugen, Themen, Über mich, Blog und Kontakt; Inhalte aus den Content Collections,
+  jede Zeile ein echter Link, funktioniert ohne JavaScript
 - browserbasierte Linux- und Windows-Terminal-Missionen mit WebContainer
 - SSR-Admin-Bereich mit HttpOnly-Cookies und CSRF-Schutz
 - Kontaktformular mit Origin-Check, Honeypot und proxy-sicherem Rate-Limit

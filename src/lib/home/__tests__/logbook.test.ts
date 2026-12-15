@@ -1,12 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  matchesNote,
-  noteStatusLine,
-  normalizeText,
-  selectPosts,
-  topTags,
-  type NoteRow,
-} from '../logbook';
+import { selectPosts } from '../logbook';
 
 type Entry = Parameters<typeof selectPosts>[0][number];
 
@@ -21,18 +14,6 @@ function post(id: string, data: Partial<Entry['data']> = {}, body = 'Ein kurzer 
       tags: [],
       ...data,
     },
-  };
-}
-
-function row(tags: string[]): NoteRow {
-  return {
-    slug: 'x',
-    href: '/blog/x/',
-    title: 'X',
-    summary: 'X',
-    tags,
-    firstTag: tags[0],
-    readingTime: '1 Min.',
   };
 }
 
@@ -104,6 +85,19 @@ describe('selectPosts', () => {
     expect(late.date).toBe('31.12.26');
   });
 
+  it('schreibt das Datum aus: das Jahr nur beim ersten Beitrag und bei abweichendem Jahr', () => {
+    const rows = selectPosts([
+      post('a', { publishedAt: new Date('2026-12-07T00:00:00.000Z') }),
+      post('b', { publishedAt: new Date('2026-12-05T00:00:00.000Z') }),
+      post('c', { publishedAt: new Date('2025-11-28T00:00:00.000Z') }),
+    ]);
+    expect(rows.map((r) => r.dateLabel)).toEqual([
+      '7. Dezember 2026',
+      '5. Dezember',
+      '28. November 2025',
+    ]);
+  });
+
   it('setzt Einträge ohne Datum ans Ende, ohne Datumsangabe', () => {
     const rows = selectPosts([
       post('ohne', { publishedAt: undefined }),
@@ -111,6 +105,7 @@ describe('selectPosts', () => {
     ]);
     expect(rows.map((r) => r.slug)).toEqual(['mit', 'ohne']);
     expect(rows[1].date).toBeUndefined();
+    expect(rows[1].dateLabel).toBeUndefined();
     expect(rows[1].isoDate).toBeUndefined();
   });
 
@@ -150,101 +145,5 @@ describe('selectPosts', () => {
     expect(entries).toEqual(copy);
     rows[0].tags.push('x');
     expect(entries[0].data.tags).toEqual([]);
-  });
-});
-
-describe('topTags', () => {
-  it('liefert die Tags, die in mindestens zwei Zeilen vorkommen, nach Häufigkeit', () => {
-    const rows = [
-      row(['Docker', 'Linux']),
-      row(['Docker', 'Linux']),
-      row(['Docker']),
-      row(['Einzeln']),
-    ];
-    expect(topTags(rows)).toEqual(['Docker', 'Linux']);
-  });
-
-  it('sortiert bei Gleichstand alphabetisch mit deutscher Sortierung', () => {
-    const rows = [row(['Zeta', 'Ärger', 'Alpha']), row(['Zeta', 'Ärger', 'Alpha'])];
-    expect(topTags(rows)).toEqual(['Alpha', 'Ärger', 'Zeta']);
-  });
-
-  it('liefert höchstens max Tags', () => {
-    const tags = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-    const rows = [row(tags), row(tags)];
-    expect(topTags(rows)).toHaveLength(5);
-    expect(topTags(rows, 2)).toEqual(['a', 'b']);
-  });
-
-  it('zählt ein Tag je Zeile nur einmal', () => {
-    expect(topTags([row(['Docker', 'Docker'])])).toEqual([]);
-  });
-
-  it('ist leer, wenn kein Tag zweimal vorkommt', () => {
-    expect(topTags([row(['a']), row(['b']), row(['c'])])).toEqual([]);
-    expect(topTags([])).toEqual([]);
-    expect(topTags([row([]), row([])])).toEqual([]);
-  });
-});
-
-describe('noteStatusLine', () => {
-  it.each([
-    [8, 8, '8 Notizen'],
-    [1, 1, '1 Notiz'],
-    [3, 8, '3 von 8 Notizen'],
-    [1, 8, '1 von 8 Notizen'],
-    [0, 8, '0 von 8 Notizen'],
-  ])('(%i, %i) ergibt „%s“', (visible, total, expected) => {
-    expect(noteStatusLine(visible, total)).toBe(expected);
-  });
-});
-
-describe('normalizeText', () => {
-  it('macht klein, entfernt Akzente und trimmt', () => {
-    expect(normalizeText('ÜBER Docker ')).toBe('uber docker');
-  });
-
-  it('behandelt „Café“ und „cafe“ gleich', () => {
-    expect(normalizeText('Café')).toBe(normalizeText('cafe'));
-  });
-
-  it('fasst Leerraum zusammen', () => {
-    expect(normalizeText('  a \n\t b  ')).toBe('a b');
-  });
-
-  it('lässt Sonderzeichen unverändert', () => {
-    expect(normalizeText('C++ (.*) [a-')).toBe('c++ (.*) [a-');
-  });
-});
-
-describe('matchesNote', () => {
-  it('trifft bei leerem oder nur aus Leerzeichen bestehendem Suchtext immer', () => {
-    expect(matchesNote('docker compose', '')).toBe(true);
-    expect(matchesNote('docker compose', '   ')).toBe(true);
-    expect(matchesNote('', '')).toBe(true);
-  });
-
-  it('vergleicht ohne Beachtung von Groß- und Kleinschreibung', () => {
-    expect(matchesNote('docker compose', 'DOCKER')).toBe(true);
-    expect(matchesNote('Docker Compose', 'compose')).toBe(true);
-    expect(matchesNote('docker compose', 'kubernetes')).toBe(false);
-  });
-
-  it('vergleicht ohne Beachtung von Akzenten und Umlaut-Strichen', () => {
-    expect(matchesNote('über mich', 'uber')).toBe(true);
-    expect(matchesNote('uber mich', 'ÜBER')).toBe(true);
-  });
-
-  it.each(['c++', '(', '.*', '[a-'])(
-    'vergleicht den Suchtext „%s“ wörtlich, ohne Fehler',
-    (query) => {
-      expect(() => matchesNote('nichts davon', query)).not.toThrow();
-      expect(matchesNote('nichts davon', query)).toBe(false);
-      expect(matchesNote(`vorher ${query} nachher`, query)).toBe(true);
-    }
-  );
-
-  it('behandelt „.*“ nicht als Platzhalter', () => {
-    expect(matchesNote('abc', '.*')).toBe(false);
   });
 });

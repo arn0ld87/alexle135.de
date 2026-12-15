@@ -6,15 +6,13 @@ import CTASection from '../components/site/CTASection.astro';
 
 const services = [
   {
-    index: '01',
     eyebrow: 'Infrastruktur aufbauen',
     title: 'Linux-, Server- und Container-Setups mit sauberem Grundriss.',
     when: 'Wenn neue Systeme aufgesetzt oder bestehende Umgebungen endlich aus dem Schraubstock improvisierter Einzellösungen befreit werden müssen.',
     action: 'Ich richte Server, Container, Reverse Proxies, Netzwerkgrundlagen und Deployments so ein, dass Betrieb und Übergabe nachvollziehbar bleiben.',
-    result: 'Weniger Bastelzustand, klarere Struktur und ein Setup, das nicht nur heute, sondern auch nach der nächsten Änderung noch funktioniert.',
+    result: 'Weniger Bastelzustand, klarere Struktur und ein Setup, das auch nach der nächsten Änderung noch funktioniert.',
   },
   {
-    index: '02',
     eyebrow: 'Abläufe automatisieren',
     title: 'Wiederkehrende Arbeit in klare technische Workflows übersetzen.',
     when: 'Wenn Deployments, Content-Prozesse, interne Freigaben oder kleine Datenflüsse jeden Tag zu viel Handarbeit brauchen.',
@@ -22,7 +20,6 @@ const services = [
     result: 'Weniger Klickerei, weniger Fehlerquellen und deutlich mehr Ruhe im Tagesgeschäft.',
   },
   {
-    index: '03',
     eyebrow: 'Bestehendes stabilisieren',
     title: 'Gewachsene Technik wieder kontrollierbar machen.',
     when: 'Wenn ein Setup zwar läuft, aber niemand mehr sauber sagen kann, wo Risiken liegen oder was beim nächsten Problem zuerst angefasst werden muss.',
@@ -30,7 +27,6 @@ const services = [
     result: 'Schnellere Fehlersuche, klarere Verantwortlichkeiten und weniger Technik, die nur aus Gewohnheit überlebt.',
   },
   {
-    index: '04',
     eyebrow: 'KI sinnvoll integrieren',
     title: 'KI als Prozessbaustein statt als Dekorationsobjekt.',
     when: 'Wenn Inhalte, Anfragen, Tickets oder Voranalysen vorbereitet werden sollen und ein klassischer Ablauf dafür zu träge ist.',
@@ -43,13 +39,13 @@ const useCases = [
   'Ein interner Dienst soll sauber auf einem Server laufen, statt halb manuell gepflegt zu werden.',
   'Ein manueller Ablauf frisst jede Woche Zeit und verdient endlich einen klaren Workflow.',
   'Ein kleines Dashboard oder Tool soll einen nervigen Prozess vereinfachen.',
-  'Ein bestehendes Setup ist gewachsen, aber nicht mehr sauber dokumentiert oder überblickbar.',
+  'Ein bestehendes Setup ist gewachsen, aber nicht mehr dokumentiert oder überblickbar.',
 ] as const;
 
 const audiences = [
   'Ausbildungsbetriebe und kleine Teams, die einen praktisch denkenden Azubi oder Junior-Dev suchen',
   'Side-Projects und Solo-Operatoren mit einem konkreten technischen Problem',
-  'Teams, die pragmatische Umsetzung und offene Doku mehr schätzen als Agenturtheater',
+  'Teams, die offene Dokumentation wollen',
 ] as const;
 
 const relatedHubs = [
@@ -98,92 +94,77 @@ const relatedHubs = [
     }
   }}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="Kooperationsbereiche / Systemintegration & Automation"
-      title="Kernbereiche – woran ich arbeite und wo wir zusammen etwas bauen könnten."
-      lead="Kein Agentur-Katalog, sondern die vier Felder, in denen ich mich in meiner Ausbildung und in eigenen Projekten bewege. Für Ausbildungsplätze, Kooperationen und kleine Side-Projects."
-      aside="Aufbau bewusst schlicht: Problem, Ansatz, Ergebnis. Reicht völlig."
+      title="Was ich kann"
+      lead="Die vier Felder, in denen ich mich in meiner Ausbildung und in eigenen Projekten bewege. Für Ausbildungsplätze, Kooperationen und kleine Side-Projects."
+      aside="Jedes Feld ist nach Problem, Ansatz und Ergebnis aufgebaut."
     />
 
-    <section class="grid gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.7fr)] lg:items-start">
-      <div class="space-y-5">
-        <p class="ds-kicker">Für wen?</p>
-        <h2 class="ds-display-l text-[color:var(--ink)]">
-          Für Teams, die Technik nicht nur planen, sondern auch betreiben müssen.
-        </h2>
-      </div>
-      <ul class="space-y-3 border-l border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pl-4 text-sm leading-7 text-[color:var(--ink)] lg:pl-6">
+    <section class="grid gap-8 py-12 md:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-24">
+      <h2 class="ds-display-l text-[color:var(--ink)]">
+        Für Teams, die Technik planen und auch betreiben müssen.
+      </h2>
+      <ul class="space-y-3 text-[color:var(--muted)] lg:pt-3">
         {audiences.map((audience) => (
-          <li class="border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-3">{audience}</li>
+          <li>{audience}</li>
         ))}
       </ul>
     </section>
 
     <section aria-labelledby="services-title" class="pt-4 md:pt-8">
-      <div class="space-y-5 pb-12 md:pb-16">
-        <p class="ds-kicker">Leistungsblöcke</p>
-        <h2 id="services-title" class="ds-display-xl text-[color:var(--ink)]">
-          Vier typische Einsatzfelder. Direkt beschrieben.
-        </h2>
-      </div>
+      <h2 id="services-title" class="ds-display-l pb-12 text-[color:var(--ink)] md:pb-16">
+        Vier Einsatzfelder
+      </h2>
       {services.map((service) => <ServiceEntry {...service} />)}
     </section>
 
-    <section class="grid gap-8 border-y border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.75fr)] lg:items-start mt-16 md:mt-20">
-      <div class="space-y-5">
-        <p class="ds-kicker">Typische Einsatzfälle</p>
-        <h2 class="ds-display-l text-[color:var(--ink)]">
-          Daran merkt man meist ziemlich schnell, ob ich helfen kann.
-        </h2>
-      </div>
-      <ul class="space-y-4 text-sm leading-7 text-[color:var(--ink)]">
+    <section class="mt-24 grid gap-8 md:mt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-24">
+      <h2 class="ds-display-l text-[color:var(--ink)]">
+        Daran merkt man meist ziemlich schnell, ob ich helfen kann.
+      </h2>
+      <ul class="space-y-4 text-[color:var(--muted)] lg:pt-3">
         {useCases.map((item) => (
-          <li class="border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-4 font-mono text-[0.8rem] uppercase tracking-[0.12em] text-[color:var(--muted)]">
-            <span class="text-[color:var(--accent-strong)]">$</span> {item}
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mt-24 grid gap-8 md:mt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-24">
+      <h2 class="ds-display-l text-[color:var(--ink)]">
+        Erst verständlich. Dann belastbar. Dann erst größer.
+      </h2>
+      <div class="max-w-[52ch] space-y-5 lg:pt-3">
+        <p class="text-[color:var(--ink)]">Ich bevorzuge Lösungen, die jemand nach mir lesen, warten und weiterentwickeln kann. Beeindruckende Komplexität ist wertlos, wenn sie Betrieb und Übergabe sabotiert.</p>
+        <p class="text-[color:var(--muted)]">Dokumentation, sinnvolle Defaults und ehrliche Scope-Grenzen gehören deshalb zum Angebot dazu. Alles andere ist nur teurer Lärm.</p>
+      </div>
+    </section>
+
+    <section class="mt-24 md:mt-32" aria-labelledby="mehr-kontext">
+      <h2 id="mehr-kontext" class="ds-display-l max-w-4xl text-[color:var(--ink)]">
+        Die Leistungsfelder werden klarer, wenn man die Tools, Agentenideen und Skills daneben sieht.
+      </h2>
+      <ul class="ds-posts mt-10">
+        {relatedHubs.map((hub) => (
+          <li>
+            <a href={hub.href} class="ds-post ds-post--wide">
+              <span class="ds-post__title">{hub.label}</span>
+              <span class="ds-post__sum">{hub.text}</span>
+            </a>
           </li>
         ))}
       </ul>
     </section>
 
-    <section class="grid gap-8 py-16 md:py-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.65fr)] lg:items-start">
-      <div class="space-y-5">
-        <p class="ds-kicker">Arbeitsweise</p>
-        <h2 class="ds-display-l text-[color:var(--ink)]">
-          Erst verständlich. Dann belastbar. Dann erst größer.
-        </h2>
-      </div>
-      <div class="space-y-5 border-l border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pl-4 lg:pl-6">
-        <p class="text-sm leading-7 text-[color:var(--ink)]">Ich bevorzuge Lösungen, die jemand nach mir lesen, warten und weiterentwickeln kann. Beeindruckende Komplexität ist wertlos, wenn sie Betrieb und Übergabe sabotiert.</p>
-        <p class="text-sm leading-7 text-[color:var(--muted)]">Dokumentation, sinnvolle Defaults und ehrliche Scope-Grenzen gehören deshalb zum Angebot dazu. Alles andere ist nur teurer Lärm.</p>
-      </div>
-    </section>
-
-    <section class="grid gap-8 border-y border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)] lg:items-start">
-      <div class="space-y-5">
-        <p class="ds-kicker">Mehr Kontext</p>
-        <h2 class="ds-display-l text-[color:var(--ink)]">
-          Die Leistungsfelder werden klarer, wenn man die Tools, Agentenideen und Skills daneben sieht.
-        </h2>
-      </div>
-      <div class="space-y-4">
-        {relatedHubs.map((hub) => (
-          <a href={hub.href} class="block border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-4 transition-colors hover:text-[color:var(--accent-strong)]">
-            <span class="ds-kicker">{hub.label}</span>
-            <p class="mt-2 text-sm leading-7 text-[color:var(--ink)]">{hub.text}</p>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <CTASection
-      kicker="Kontakt"
-      title="Wenn eines dieser Felder zu dir passt, freue ich mich über eine Nachricht."
-      body="Ob Ausbildungsstelle, kleines Kooperationsprojekt oder technischer Austausch: Schreib mir kurz, was der Kontext ist. Ich antworte ehrlich, ob und wie ich helfen kann."
-      primaryHref="/kontakt/"
-      primaryLabel="In Kontakt kommen"
-      secondaryHref="/projekte/"
-      secondaryLabel="Projekte ansehen"
-    />
+    <div class="mt-24 md:mt-32">
+      <CTASection
+        title="Wenn eines dieser Felder zu dir passt, freue ich mich über eine Nachricht."
+        body="Ob Ausbildungsstelle, kleines Kooperationsprojekt oder technischer Austausch: Schreib mir kurz, was der Kontext ist. Ich antworte ehrlich, ob und wie ich helfen kann."
+        primaryHref="/kontakt/"
+        primaryLabel="In Kontakt kommen"
+        secondaryHref="/projekte/"
+        secondaryLabel="Projekte ansehen"
+      />
+    </div>
   </main>
 </V2Layout>

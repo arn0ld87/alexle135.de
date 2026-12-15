@@ -1,0 +1,123 @@
+---
+/**
+ * Abschnitt „Blog“: die fünf neuesten
+ * veröffentlichten Beiträge, der erste groß. Auswahl und Datumsangabe in
+ * src/lib/home/logbook.ts. Jede Zeile ist ein Link ohne JavaScript.
+ */
+import type { NoteRow } from '../../lib/home/logbook';
+
+interface Props {
+  rows: readonly NoteRow[];
+  /** Anzahl aller veröffentlichten Beiträge für den Link zur Übersicht. */
+  total: number;
+}
+
+const { rows, total } = Astro.props;
+---
+
+{
+  rows.length > 0 && (
+    <section class="log" id="blog" aria-labelledby="blog-title">
+      <h2 id="blog-title" class="home-h2">
+        Blog
+      </h2>
+      <ol>
+        {rows.map((row) => (
+          <li>
+            <a href={row.href}>
+              {row.dateLabel && <time datetime={row.isoDate}>{row.dateLabel}</time>}
+              <span>{row.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="home-go all" href="/blog/">
+        Alle {total} Beiträge
+      </a>
+    </section>
+  )
+}
+
+<style>
+  .log {
+    padding: clamp(5rem, 11vw, 10rem) var(--page-pad);
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+    column-gap: clamp(2rem, 5vw, 6rem);
+    margin-top: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  li:first-child {
+    grid-row: 1 / -1;
+  }
+
+  li:nth-child(n + 2) {
+    grid-column: 2;
+  }
+
+  a:not(.all) {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1.5rem;
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+    padding: 1.05rem 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+
+  li:first-child a {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    border: 0;
+    padding-bottom: 2.6rem;
+  }
+
+  li:first-child span {
+    max-width: 22ch;
+    font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+    font-weight: 500;
+    font-stretch: 118%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .all {
+    margin-top: 2rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover span {
+      color: var(--accent);
+    }
+  }
+
+  a:focus-visible span {
+    color: var(--accent);
+  }
+
+  @media (max-width: 800px) {
+    ol {
+      display: block;
+    }
+
+    a:not(.all) {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

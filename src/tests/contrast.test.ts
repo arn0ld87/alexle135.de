@@ -3,15 +3,13 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Kontrastnachweis der Systemwerk-Paletten (Phase 2, D-36, D-37).
-// Die Werte stammen aus src/styles/systemwerk.css, der einzigen Quelle beider
-// Varianten (Papier auf :root, Bauplan auf :root[data-variant='bauplan']).
+// Kontrastnachweis der Systemwerk-Palette (D-36, D-37).
+// Die Werte stammen aus src/styles/systemwerk.css, der einzigen Quelle (dunkle
+// Palette auf :root; der Druck setzt eingerückt eine helle Palette).
 // Der Vergleich läuft bewusst ohne Rundung: ein Verhältnis von 4,49 besteht
 // die Schwelle 4,5 nicht, auch wenn toFixed(1) "4.5" ausgäbe.
 const here = dirname(fileURLToPath(import.meta.url));
 const cssPath = resolve(here, '..', 'styles', 'systemwerk.css');
-
-export type Variant = 'papier' | 'bauplan';
 
 export const TOKENS = [
   '--paper',
@@ -69,24 +67,17 @@ function blockOf(css: string, selectorPattern: RegExp): string {
 }
 
 const ROOT_BLOCK = /^:root\s*\{([^}]*)\}/m;
-const BAUPLAN_BLOCK = /^:root\[data-variant='bauplan'\]\s*\{([^}]*)\}/m;
 
-/** Hexwerte einer Variante aus systemwerk.css; Bauplan erbt nicht gesetzte Tokens aus Papier. */
-export function readTokens(variant: Variant): Record<string, string> {
+/** Hexwerte der Palette aus systemwerk.css, dazu die Terminal-Tokens. */
+export function readTokens(): Record<string, string> {
   const css = readFileSync(cssPath, 'utf8');
-  const papier = declarations(blockOf(css, ROOT_BLOCK));
+  const palette = declarations(blockOf(css, ROOT_BLOCK));
   const terminal = declarations(
     TERMINAL_TOKENS.map(
       (name) => new RegExp(`${name}\\s*:\\s*#[0-9a-fA-F]{6}\\s*;`).exec(css)?.[0] ?? ''
     ).join('\n')
   );
-  const base = { ...papier, ...terminal };
-  if (variant === 'papier') return base;
-  return { ...base, ...declarations(blockOf(css, BAUPLAN_BLOCK)) };
-}
-
-function ownBauplanTokens(): Record<string, string> {
-  return declarations(blockOf(readFileSync(cssPath, 'utf8'), BAUPLAN_BLOCK));
+  return { ...palette, ...terminal };
 }
 
 const meets = (fg: string, bg: string, threshold: number) => contrastRatio(fg, bg) >= threshold;
@@ -111,46 +102,26 @@ const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ['--selection-text', '--selection-bg', 4.5],
 ];
 
-// Werte laut Ausführungsrahmen, Abschnitt 2.
-const EXPECTED: Record<Variant, Record<(typeof TOKENS)[number], string>> = {
-  papier: {
-    '--paper': '#eeeee6',
-    '--ink': '#252620',
-    '--muted': '#66685f',
-    '--line': '#c7c9bf',
-    '--accent': '#db4a26',
-    '--panel': '#20231e',
-    '--panel-text': '#eeeee6',
-    '--accent-strong': '#b43716',
-    '--accent-press': '#9c2f13',
-    '--marker-on-ink': '#ed7650',
-    '--panel-accent': '#ed7650',
-    '--panel-muted': '#b8bcb0',
-    '--panel-edge': '#747a67',
-    '--panel-rule': '#55584e',
-    '--danger': '#a3281a',
-    '--selection-bg': '#e9c0b0',
-    '--selection-text': '#252620',
-  },
-  bauplan: {
-    '--paper': '#123b66',
-    '--ink': '#e2ebee',
-    '--muted': '#aabfd1',
-    '--line': '#527592',
-    '--accent': '#eb9877',
-    '--panel': '#082b4b',
-    '--panel-text': '#e2ebee',
-    '--accent-strong': '#f2a98c',
-    '--accent-press': '#eb9877',
-    '--marker-on-ink': '#b8502a',
-    '--panel-accent': '#eb9877',
-    '--panel-muted': '#aabfd1',
-    '--panel-edge': '#6f94b3',
-    '--panel-rule': '#527592',
-    '--danger': '#ffb4a6',
-    '--selection-bg': '#eb9877',
-    '--selection-text': '#082b4b',
-  },
+// Grundwerte der Palette: Hintergrund, Stahl, Kante, Tinte,
+// gedämpfte Tinte und Eisblau; die abgeleiteten Töne sind darauf abgestimmt.
+const EXPECTED: Record<(typeof TOKENS)[number], string> = {
+  '--paper': '#08090a',
+  '--ink': '#eceeef',
+  '--muted': '#a9b0b6',
+  '--line': '#2a2e32',
+  '--accent': '#b9dcee',
+  '--panel': '#121416',
+  '--panel-text': '#eceeef',
+  '--accent-strong': '#d9eef8',
+  '--accent-press': '#8fbdd4',
+  '--marker-on-ink': '#4a7d96',
+  '--panel-accent': '#b9dcee',
+  '--panel-muted': '#a9b0b6',
+  '--panel-edge': '#626b75',
+  '--panel-rule': '#2a2e32',
+  '--danger': '#ff9d8f',
+  '--selection-bg': '#b9dcee',
+  '--selection-text': '#08090a',
 };
 
 describe('Kontrastberechnung (WCAG 2.x, ungerundet)', () => {
@@ -167,75 +138,62 @@ describe('Kontrastberechnung (WCAG 2.x, ungerundet)', () => {
   });
 
   it('das Verhältnis ist symmetrisch', () => {
-    expect(contrastRatio('#123b66', '#e2ebee')).toBeCloseTo(
-      contrastRatio('#e2ebee', '#123b66'),
+    expect(contrastRatio('#08090a', '#eceeef')).toBeCloseTo(
+      contrastRatio('#eceeef', '#08090a'),
       12
     );
   });
 });
 
-for (const variant of ['papier', 'bauplan'] as const) {
-  describe(`Variante ${variant}`, () => {
-    const tokens = readTokens(variant);
+describe('Palette', () => {
+  const tokens = readTokens();
 
-    for (const name of TOKENS) {
-      it(`${name} ist definiert und hat den Wert aus dem Rahmen`, () => {
-        expect(tokens[name], `Token ${name} fehlt in systemwerk.css`).toBeDefined();
-        expect(tokens[name]).toBe(EXPECTED[variant][name]);
-      });
-    }
-
-    for (const [fg, bg, threshold] of PAIRS) {
-      it(`${fg} auf ${bg} erreicht ${threshold}:1`, () => {
-        const ratio = contrastRatio(tokens[fg], tokens[bg]);
-        expect(ratio, `${fg} auf ${bg}: ${ratio.toFixed(3)}`).toBeGreaterThanOrEqual(threshold);
-      });
-    }
-
-    it('--terminal-fg auf --terminal-bg erreicht 4,5:1', () => {
-      expect(
-        contrastRatio(tokens['--terminal-fg'], tokens['--terminal-bg'])
-      ).toBeGreaterThanOrEqual(4.5);
+  for (const name of TOKENS) {
+    it(`${name} ist definiert und hat den Wert aus dem Entwurf`, () => {
+      expect(tokens[name], `Token ${name} fehlt in systemwerk.css`).toBeDefined();
+      expect(tokens[name]).toBe(EXPECTED[name]);
     });
+  }
+
+  for (const [fg, bg, threshold] of PAIRS) {
+    it(`${fg} auf ${bg} erreicht ${threshold}:1`, () => {
+      const ratio = contrastRatio(tokens[fg], tokens[bg]);
+      expect(ratio, `${fg} auf ${bg}: ${ratio.toFixed(3)}`).toBeGreaterThanOrEqual(threshold);
+    });
+  }
+
+  it('--terminal-fg auf --terminal-bg erreicht 4,5:1', () => {
+    expect(contrastRatio(tokens['--terminal-fg'], tokens['--terminal-bg'])).toBeGreaterThanOrEqual(
+      4.5
+    );
   });
-}
+});
 
 describe('Kennfarben und Sonderfälle', () => {
-  it('die vier Kennfarben der Papieransicht sind unverändert', () => {
-    const t = readTokens('papier');
+  it('die vier Kennfarben sind Hintergrund, Tinte, Eisblau und Stahl', () => {
+    const t = readTokens();
     expect([t['--paper'], t['--ink'], t['--accent'], t['--panel']]).toEqual([
-      '#eeeee6',
-      '#252620',
-      '#db4a26',
-      '#20231e',
+      '#08090a',
+      '#eceeef',
+      '#b9dcee',
+      '#121416',
     ]);
   });
 
-  it('--accent-strong ist #b43716 (Papier) und #f2a98c (Bauplan)', () => {
-    expect(readTokens('papier')['--accent-strong']).toBe('#b43716');
-    expect(readTokens('bauplan')['--accent-strong']).toBe('#f2a98c');
+  it('die Terminal-Insel bleibt unverändert dunkel', () => {
+    const t = readTokens();
+    expect(t['--terminal-bg']).toBe('#14181a');
+    expect(t['--terminal-fg']).toBe('#e7e4da');
   });
 
-  it('die Terminal-Insel ist in beiden Varianten gleich und unverändert dunkel', () => {
-    const p = readTokens('papier');
-    const b = readTokens('bauplan');
-    expect(p['--terminal-bg']).toBe('#14181a');
-    expect(p['--terminal-fg']).toBe('#e7e4da');
-    expect(b['--terminal-bg']).toBe(p['--terminal-bg']);
-    expect(b['--terminal-fg']).toBe(p['--terminal-fg']);
-    expect(ownBauplanTokens()['--terminal-bg']).toBeUndefined();
-  });
-
-  it('der Bauplan-Block überschreibt jedes der 17 Tokens selbst (keine Vererbung aus Papier)', () => {
-    const own = ownBauplanTokens();
-    for (const name of TOKENS) {
-      expect(own[name], `Bauplan-Block setzt ${name} nicht`).toBeDefined();
-    }
+  it('das Stylesheet kennt keine zweite Ansicht mehr', () => {
+    const css = readFileSync(cssPath, 'utf8');
+    expect(css).not.toMatch(/data-variant=.bauplan/);
   });
 
   it('die beiden dekorativen Paare sind ausgenommen und nur dokumentiert, nicht geprüft', () => {
-    // --line auf --paper (1,44 / 2,34) und --panel-rule auf --panel (2,19 / 2,96)
-    // sind Trennlinien ohne Informationsgehalt (UI-SPEC, Kontrastnachweis).
+    // --line auf --paper und --panel-rule auf --panel sind Trennlinien ohne
+    // Informationsgehalt (UI-SPEC, Kontrastnachweis).
     const excluded = PAIRS.filter(([fg]) => fg === '--line' || fg === '--panel-rule');
     expect(excluded).toHaveLength(0);
   });
@@ -243,7 +201,7 @@ describe('Kennfarben und Sonderfälle', () => {
 
 // Syntaxfarben der Codeblöcke: --astro-code-* (Shiki-Theme css-variables) in
 // systemwerk.css zeigen auf Panel-Tokens oder mischen zwei davon. Aufgelöst wird
-// pro Variante, das Mischen folgt color-mix(in srgb) von CSS.
+// gegen die Palette, das Mischen folgt color-mix(in srgb) von CSS.
 const SYNTAX_VARS = [
   '--astro-code-foreground',
   '--astro-code-token-comment',
@@ -296,23 +254,21 @@ function resolveSyntax(
   return mixHex(tokens[mix[1]], Number(mix[2]), tokens[mix[3]]);
 }
 
-for (const variant of ['papier', 'bauplan'] as const) {
-  describe(`Syntaxfarben der Codeblöcke, Variante ${variant}`, () => {
-    const tokens = readTokens(variant);
-    const decl = syntaxDeclarations();
+describe('Syntaxfarben der Codeblöcke', () => {
+  const tokens = readTokens();
+  const decl = syntaxDeclarations();
 
-    it('Fläche und Grundfarbe sind --panel und --panel-text', () => {
-      expect(decl['--astro-code-background']).toBe('var(--panel)');
-      expect(decl['--astro-code-foreground']).toBe('var(--panel-text)');
-    });
-
-    for (const name of SYNTAX_VARS) {
-      it(`${name} erreicht 4,5:1 auf --panel`, () => {
-        expect(decl[name], `${name} fehlt in systemwerk.css`).toBeDefined();
-        const color = resolveSyntax(decl[name], decl, tokens);
-        const ratio = contrastRatio(color, tokens['--panel']);
-        expect(ratio, `${name} (${color}): ${ratio.toFixed(3)}`).toBeGreaterThanOrEqual(4.5);
-      });
-    }
+  it('Fläche und Grundfarbe sind --panel und --panel-text', () => {
+    expect(decl['--astro-code-background']).toBe('var(--panel)');
+    expect(decl['--astro-code-foreground']).toBe('var(--panel-text)');
   });
-}
+
+  for (const name of SYNTAX_VARS) {
+    it(`${name} erreicht 4,5:1 auf --panel`, () => {
+      expect(decl[name], `${name} fehlt in systemwerk.css`).toBeDefined();
+      const color = resolveSyntax(decl[name], decl, tokens);
+      const ratio = contrastRatio(color, tokens['--panel']);
+      expect(ratio, `${name} (${color}): ${ratio.toFixed(3)}`).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});

@@ -38,7 +38,6 @@ vi.mock('@resvg/resvg-js', () => {
 });
 
 const here = dirname(fileURLToPath(import.meta.url));
-const systemwerkCss = resolve(here, '..', '..', 'styles', 'systemwerk.css');
 const layoutPath = resolve(here, '..', '..', 'layouts', 'V2Layout.astro');
 const ogPath = resolve(here, '..', 'og.ts');
 
@@ -71,90 +70,101 @@ describe('og.ts renderOgPng', () => {
   });
 
   describe('Fläche und Farben', () => {
-    it('zeichnet eine Vollfläche in Papier und enthält weder Verlauf noch Glow noch Filter', async () => {
+    it('zeichnet eine Vollfläche in Grund und enthält weder Verlauf noch Glow noch Filter', async () => {
       await renderOgPng({ title: 'Titel' });
       const svg = lastSvg();
       expect(svg).toContain('width="1200" height="630"');
-      expect(svg).toMatch(/<rect width="1200" height="630" fill="#eeeee6"\/>/);
+      expect(svg).toMatch(/<rect width="1200" height="630" fill="#07090b"\/>/);
       expect(svg).not.toMatch(/linearGradient|radialGradient|<filter|filter=|<circle/);
     });
 
-    it('setzt den Hintergrund von resvg auf Papier', async () => {
+    it('setzt den Hintergrund von resvg auf den Grund', async () => {
       await renderOgPng({ title: 'Titel' });
       const [, opts] = constructorCalls[0]! as [string, { background: string }];
-      expect(opts.background).toBe('#eeeee6');
+      expect(opts.background).toBe('#07090b');
     });
 
-    it('hält die fünf Farbkonstanten wertgleich mit dem Papier-Block von systemwerk.css', () => {
-      const css = readFileSync(systemwerkCss, 'utf8');
-      const block = /^:root\s*\{([^}]*)\}/m.exec(css)?.[1] ?? '';
-      const token = (name: string) =>
-        new RegExp(`${name}\\s*:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(block)?.[1]?.toLowerCase();
-      expect(PAPER).toBe(token('--paper'));
-      expect(INK).toBe(token('--ink'));
-      expect(MUTED).toBe(token('--muted'));
-      expect(LINE).toBe(token('--line'));
-      expect(ACCENT).toBe(token('--accent'));
+    it('führt die fünf Farbkonstanten der dunklen Karte', () => {
+      expect([PAPER, INK, MUTED, LINE, ACCENT]).toEqual([
+        '#07090b',
+        '#eef1f3',
+        '#a9b0b6',
+        '#2a2e32',
+        '#b9dcf0',
+      ]);
+    });
+
+    it('hält für Text und Nebentext mindestens 4,5:1 Kontrast zum Grund', () => {
+      const lum = (hex: string) => {
+        const [r, g, b] = [1, 3, 5].map((i) => {
+          const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        }) as [number, number, number];
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a: string, b: string) => {
+        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
+        return (hi + 0.05) / (lo + 0.05);
+      };
+      expect(contrast(INK, PAPER)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(MUTED, PAPER)).toBeGreaterThanOrEqual(4.5);
     });
   });
 
-  describe('Kicker, Monogramm, Linien', () => {
-    it('zeichnet den Standard-Kicker als Versalien neben einem Akzent-Quadrat bei (72, 72)', async () => {
+  describe('Bildmarke und Linie', () => {
+    it('zeichnet die Marke auf dem 16er-Raster bei (72, 72) in 64 px, Körper in Tinte, Querstrich in Akzent', async () => {
       await renderOgPng({ title: 'Some title' });
       const svg = lastSvg();
-      expect(svg).toMatch(/<rect x="72" y="72" width="16" height="16" fill="#db4a26"\/>/);
-      expect(svg).toMatch(
-        /<text x="104"[^>]*font-family="Geist Mono"[^>]*font-size="24"[^>]*fill="#66685f"[^>]*>ALEX-SCHNEIDER\.DEV<\/text>/
+      expect(svg).toContain('<g transform="translate(72 72) scale(4)">');
+      expect(svg).toContain(
+        '<path d="M0.7 13.87L6.1 2.13H9.9L15.3 13.87H11.68L10.84 11.94L9.78 9.46L8.78 7.05L8.25 5.65L7.99 4.88H7.85L7.45 6.03L7.04 7.07L6.04 9.46L4.99 11.94L4.17 13.87Z" fill="#eef1f3"/>'
       );
+      expect(svg).toContain('<path d="M4.99 11.94H10.84L9.78 9.46H6.04Z" fill="#b9dcf0"/>');
     });
 
-    it('setzt einen übergebenen Kicker in Versalien', async () => {
-      await renderOgPng({ title: 'Title', kicker: 'Blog' });
-      expect(lastSvg()).toContain('>BLOG</text>');
-    });
-
-    it('zeichnet das Monogramm a/s rechtsbündig bei x=1128, den Schrägstrich in Akzent', async () => {
-      await renderOgPng({ title: 'Titel' });
+    it('setzt die Art des Eintrags klein neben die Marke, nicht in Versalien', async () => {
+      await renderOgPng({ title: 'Title', kicker: 'BLOG' });
       const svg = lastSvg();
-      const mono =
-        /<text x="1128"[^>]*text-anchor="end"[^>]*font-size="56"[^>]*>(.*?)<\/text>/.exec(svg);
-      expect(mono).not.toBeNull();
-      expect(mono![0]).toContain('font-family="TeX Gyre Heros"');
-      expect(mono![0]).toContain('font-weight="700"');
-      expect(mono![1]).toBe(
-        '<tspan fill="#252620">a</tspan><tspan fill="#db4a26">/</tspan><tspan fill="#252620">s</tspan>'
-      );
-    });
-
-    it('zeichnet die Akzentlinie 96 x 6 bei (72, 168) und die Fußlinie 2 px bei y=534', async () => {
-      await renderOgPng({ title: 'Titel' });
-      const svg = lastSvg();
-      expect(svg).toMatch(/<rect x="72" y="168" width="96" height="6" fill="#db4a26"\/>/);
       expect(svg).toMatch(
-        /<line x1="72" y1="534" x2="1128" y2="534" stroke="#c7c9bf" stroke-width="2"\/>/
+        /<text x="160" y="114"[^>]*font-family="Archivo OG Wide"[^>]*font-size="28"[^>]*fill="#a9b0b6"[^>]*>Blog<\/text>/
+      );
+      expect(svg).not.toContain('>BLOG</text>');
+    });
+
+    it('lässt ohne Art des Eintrags nur die Marke stehen und zeichnet keinen Akzentbalken', async () => {
+      await renderOgPng({ title: 'Title' });
+      const svg = lastSvg();
+      expect(svg).not.toMatch(/<text x="160"/);
+      expect(svg).not.toMatch(/<rect x="72" y="168"/);
+    });
+
+    it('zeichnet die Fußlinie 2 px bei y=534 in Linienfarbe', async () => {
+      await renderOgPng({ title: 'Titel' });
+      expect(lastSvg()).toMatch(
+        /<line x1="72" y1="534" x2="1128" y2="534" stroke="#2a2e32" stroke-width="2"\/>/
       );
     });
   });
 
   describe('Titel und Größenleiter', () => {
-    it('setzt den Titel in Heros Bold, Tinte, links bei x=72, erste Grundlinie y=280', async () => {
+    it('setzt den Titel in Archivo (breit), Tinte, links bei x=72, erste Grundlinie y=280', async () => {
       await renderOgPng({ title: 'Kurzer Titel' });
       const svg = lastSvg();
       expect(svg).toMatch(
-        /<text x="72" y="280"[^>]*font-family="TeX Gyre Heros"[^>]*font-weight="700"[^>]*font-size="80"[^>]*fill="#252620"[^>]*>Kurzer Titel<\/text>/
+        /<text x="72" y="280"[^>]*font-family="Archivo OG Wide"[^>]*font-size="80"[^>]*fill="#eef1f3"[^>]*>Kurzer Titel<\/text>/
       );
       expect(svg).not.toContain('…');
     });
 
     it('nutzt 80 px bei höchstens zwei Zeilen', async () => {
-      await renderOgPng({ title: `${word(20, 'a')} ${word(20, 'b')}` });
+      await renderOgPng({ title: `${word(18, 'a')} ${word(18, 'b')}` });
       expect(textsWithSize(lastSvg(), 80)).toHaveLength(2);
       expect(textsWithSize(lastSvg(), 72)).toHaveLength(0);
       expect(textsWithSize(lastSvg(), 64)).toHaveLength(0);
     });
 
     it('nutzt 72 px bei drei Zeilen', async () => {
-      await renderOgPng({ title: `${word(20, 'a')} ${word(20, 'b')} ${word(20, 'c')}` });
+      await renderOgPng({ title: `${word(18, 'a')} ${word(18, 'b')} ${word(18, 'c')}` });
       expect(textsWithSize(lastSvg(), 72)).toHaveLength(3);
       expect(textsWithSize(lastSvg(), 80)).toHaveLength(0);
       expect(lastSvg()).not.toContain('…');
@@ -171,7 +181,7 @@ describe('og.ts renderOgPng', () => {
     });
 
     it('setzt den Zeilenabstand auf das 1,05-Fache der Schriftgröße', async () => {
-      await renderOgPng({ title: `${word(20, 'a')} ${word(20, 'b')}` });
+      await renderOgPng({ title: `${word(18, 'a')} ${word(18, 'b')}` });
       expect(lastSvg()).toMatch(/<text x="72" y="364"/);
     });
 
@@ -211,7 +221,7 @@ describe('og.ts renderOgPng', () => {
     it('maskiert auch Kicker und Meta', async () => {
       await renderOgPng({ title: 'T', kicker: 'A & B', meta: '<tag>' });
       const svg = lastSvg();
-      expect(svg).toContain('>A &amp; B</text>');
+      expect(svg).toContain('>A &amp; b</text>');
       expect(svg).toContain('&lt;tag&gt;');
     });
 
@@ -226,7 +236,7 @@ describe('og.ts renderOgPng', () => {
         .join(' ');
       expect(titleText).toBe(title);
       const all = Array.from(doc.getElementsByTagName('text')).map((n) => n.textContent);
-      expect(all).toContain('GRÖSSE & <MASS>');
+      expect(all).toContain('Größe & <maß>');
       expect(all).toContain('Ä & <Ö> "Ü"');
     });
 
@@ -243,10 +253,10 @@ describe('og.ts renderOgPng', () => {
       await renderOgPng({ title: 'Title', meta: '12.03.2026 · 8 MIN.' });
       const svg = lastSvg();
       expect(svg).toMatch(
-        /<text x="72" y="582"[^>]*font-family="Geist Mono"[^>]*font-size="24"[^>]*fill="#252620"[^>]*>alex-schneider\.dev<\/text>/
+        /<text x="72" y="582"[^>]*font-family="Geist Mono"[^>]*font-size="24"[^>]*fill="#eef1f3"[^>]*>alex-schneider\.dev<\/text>/
       );
       expect(svg).toMatch(
-        /<text x="1128" y="582"[^>]*text-anchor="end"[^>]*font-family="Geist Mono"[^>]*fill="#66685f"[^>]*>12\.03\.2026 · 8 MIN\.<\/text>/
+        /<text x="1128" y="582"[^>]*text-anchor="end"[^>]*font-family="Archivo OG Wide"[^>]*fill="#a9b0b6"[^>]*>12\.03\.2026 · 8 MIN\.<\/text>/
       );
     });
 
@@ -264,15 +274,15 @@ describe('og.ts renderOgPng', () => {
   });
 
   describe('Schriften', () => {
-    it('übergibt Heros Bold und Geist Mono als gebündelte Dateien an resvg', async () => {
+    it('übergibt Archivo (breit) und Geist Mono als gebündelte Dateien an resvg', async () => {
       await renderOgPng({ title: 'Title' });
       const [, opts] = constructorCalls[0]! as [string, { font: Record<string, unknown> }];
       expect(opts.font.loadSystemFonts).toBe(false);
       const files = opts.font.fontFiles as string[];
       expect(files).toHaveLength(2);
-      expect(files[0]!.endsWith('texgyreheros-bold.otf')).toBe(true);
+      expect(files[0]!.endsWith('ArchivoOG-Wide.ttf')).toBe(true);
       expect(files[1]!.endsWith('GeistMono-Regular.ttf')).toBe(true);
-      expect(opts.font.defaultFontFamily).toBe('TeX Gyre Heros');
+      expect(opts.font.defaultFontFamily).toBe('Archivo OG Wide');
     });
   });
 });
@@ -287,15 +297,25 @@ describe('og.ts renderOgBannerPng', () => {
     expect(buf.toString()).toBe('fake-png-bytes');
     const svg = lastSvg();
     expect(svg).toContain('width="1200" height="630"');
-    expect(svg).toMatch(/<rect width="1200" height="630" fill="#eeeee6"\/>/);
-    expect(svg).toContain('>SYSTEMINTEGRATION / DEVOPS / KI</text>');
-    expect(textsWithSize(svg, 112)).toEqual(['Alexander', 'Schneider']);
+    expect(svg).toMatch(/<rect width="1200" height="630" fill="#07090b"\/>/);
+    expect(svg).toContain('<path d="M4.99 11.94H10.84L9.78 9.46H6.04Z" fill="#b9dcf0"/>');
+    expect(textsWithSize(svg, 80)).toEqual(['Alexander', 'Schneider']);
     expect(svg).toMatch(
-      /<text x="72"[^>]*font-family="Geist Mono"[^>]*font-size="28"[^>]*fill="#66685f"[^>]*>Systemintegration, DevOps und KI<\/text>/
+      /<text x="72"[^>]*font-family="Archivo OG Wide"[^>]*font-size="32"[^>]*fill="#a9b0b6"[^>]*>Server, Agenten und ein Krimi<\/text>/
     );
     expect(svg).toContain('>alex-schneider.dev</text>');
-    expect(svg).toMatch(/<text x="1128" y="582"[^>]*>Leipzig<\/text>/);
-    expect(svg).not.toMatch(/linearGradient|radialGradient|<filter/);
+    expect(svg).not.toMatch(/linearGradient|<filter/);
+  });
+
+  it('legt das Foto rechts unter einen Verlauf, der links in den Grund ausläuft', async () => {
+    await renderOgBannerPng('data:image/jpeg;base64,AAAA');
+    const svg = lastSvg();
+    expect(svg).toMatch(/<image href="data:image\/jpeg;base64,AAAA" x="290"/);
+    // Der einzige Verlauf geht von Grund (deckend) zu Grund (durchsichtig), ohne Fremdfarbe.
+    const stops = [...svg.matchAll(/<stop [^>]*stop-color="([^"]+)"/g)].map((m) => m[1]);
+    expect(stops).toEqual(['#07090b', '#07090b']);
+    expect(svg.indexOf('<image')).toBeLessThan(svg.indexOf('fill="url(#fade)"'));
+    expect(svg.indexOf('fill="url(#fade)"')).toBeLessThan(svg.indexOf('>Alexander<'));
   });
 
   it('nutzt dieselben Schriftoptionen wie das Kartenbild', async () => {
@@ -304,8 +324,8 @@ describe('og.ts renderOgBannerPng', () => {
       string,
       { background: string; font: Record<string, unknown> },
     ];
-    expect(opts.background).toBe('#eeeee6');
-    expect(opts.font.defaultFontFamily).toBe('TeX Gyre Heros');
+    expect(opts.background).toBe('#07090b');
+    expect(opts.font.defaultFontFamily).toBe('Archivo OG Wide');
   });
 });
 
@@ -328,7 +348,7 @@ describe('og.ts ohne gebündelte Schriften', () => {
   it('bevorzugt dist/client/fonts/og vor public/fonts/og', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const both = loadFontFiles(() => true, '/app');
-    expect(both[0]).toBe('/app/dist/client/fonts/og/texgyreheros-bold.otf');
+    expect(both[0]).toBe('/app/dist/client/fonts/og/ArchivoOG-Wide.ttf');
     const onlyPublic = loadFontFiles((p) => p.includes('/public/fonts/og/'), '/app');
     expect(onlyPublic[1]).toBe('/app/public/fonts/og/GeistMono-Regular.ttf');
     expect(warn).not.toHaveBeenCalled();
@@ -336,15 +356,15 @@ describe('og.ts ohne gebündelte Schriften', () => {
 
   it('verlangt beide Dateien eines Verzeichnisses', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(loadFontFiles((p) => p.endsWith('.otf'), '/app')).toEqual([]);
+    expect(loadFontFiles((p) => p.includes('Mono'), '/app')).toEqual([]);
   });
 });
 
 describe('Versionsparameter der OG-Bild-Adressen (D-47)', () => {
   const layout = readFileSync(layoutPath, 'utf8');
 
-  it('hat die Version sw1', () => {
-    expect(OG_IMAGE_VERSION).toBe('sw1');
+  it('hat die Version sw2', () => {
+    expect(OG_IMAGE_VERSION).toBe('sw2');
   });
 
   it('setzt den Parameter v im Layout aus der Konstante', () => {

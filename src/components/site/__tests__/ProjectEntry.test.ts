@@ -22,9 +22,10 @@ describe('ProjectEntry: „Mein Teil“ statt „proves“', () => {
     expect(source).not.toContain('proofLine');
   });
 
-  it('beschriftet die Karte auf Deutsch', () => {
-    expect(template).toContain('Projekteintrag');
-    expect(template).toContain('Ansehen');
+  it('beschriftet den Eintrag auf Deutsch, ohne Laufnummer und Kicker', () => {
+    expect(template).toContain('Projekt ansehen');
+    expect(template).not.toContain('ds-kicker');
+    expect(template).not.toContain('{number}');
     for (const englisch of ['Case entry', 'View project', 'Tech stack']) {
       expect(template).not.toContain(englisch);
     }

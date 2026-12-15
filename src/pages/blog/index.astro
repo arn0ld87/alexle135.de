@@ -44,74 +44,66 @@ const blogSchema = {
   description="Mein Logbuch zu Linux, Docker, systemd, CI/CD und der FISI-Umschulung: Tutorials, Feldnotizen und technische Entscheidungen aus meiner Praxis."
   schema={blogSchema}
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main>
     <PageIntro
-      kicker="Logbuch"
-      title="Notizen zu Architektur, Betrieb und Automatisierung."
-      lead="Texte aus Projekten, Experimenten und echter Systempraxis. Nicht als Füllmaterial, sondern als dokumentierte Arbeit."
-      aside="Der Blog bleibt bewusst schlicht. Der Inhalt soll die Arbeit machen."
+      title="Blog"
+      lead="Anleitungen und Notizen zu Linux, Containern, Netzwerk und KI-Werkzeugen."
+      aside="Du kannst die Beiträge durchsuchen und nach Thema filtern."
+      pic={{ name: 'blog' }}
     />
 
-    <section class="grid gap-8 border-y border-[color:color-mix(in_srgb,var(--ink)_12%,transparent)] py-10 md:py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.7fr)] lg:items-start mt-12 md:mt-16">
-      <div class="space-y-5">
-        <p class="ds-kicker">Worum es hier geht</p>
-        <h2 class="ds-display-l text-[color:var(--ink)]">
-          Hier steht, wie ich arbeite. Nicht nur, was ich behaupte.
+    <div class="v2-shell pb-20 md:pb-28">
+      <section aria-labelledby="blog-liste">
+        <h2 id="blog-liste" class="sr-only">Alle Einträge</h2>
+        <ul class="ds-posts">
+          {posts.map((post) => {
+            const formattedDate = post.data.publishedAt
+              ? new Intl.DateTimeFormat('de-DE', {
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                }).format(new Date(post.data.publishedAt))
+              : 'Draft';
+
+            return (
+              <BlogEntry
+                date={formattedDate}
+                dateTime={post.data.publishedAt?.toISOString()}
+                title={post.data.title}
+                href={`/blog/${post.id}/`}
+                summary={post.data.summary}
+                readingTime={post.data.readingTime || getReadingTime(post.body || '')}
+              />
+            );
+          })}
+        </ul>
+
+        {posts.length === 0 && (
+          <p class="pt-8 text-[color:var(--muted)]">Keine Einträge gefunden.</p>
+        )}
+      </section>
+
+      <section class="mt-24 grid gap-8 md:mt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-24" aria-labelledby="blog-worum">
+        <h2 id="blog-worum" class="ds-display-l text-[color:var(--ink)]">
+          Hier steht, wie ich arbeite.
         </h2>
+        <div class="max-w-[52ch] space-y-4 text-[color:var(--ink)]">
+          <p>Die Einträge zeigen, wie ich Probleme zerlege, Entscheidungen begründe und Technik dokumentiere. Wer hier liest, soll danach besser verstehen, wie ich arbeite.</p>
+          <p>Für die Umschulung bündelt der <a href="/fisi/" class="ds-textlink">FISI-Lernpfad</a> die passenden Tutorials und Werkzeuge in einer kuratierten Reihenfolge.</p>
+          <p class="text-[color:var(--muted)]">Darum bleibt die Liste schlicht und direkt. Erst der Inhalt, dann der Rest.</p>
+        </div>
+      </section>
+
+      <div class="mt-24 md:mt-32">
+        <CTASection
+          title="Wenn dir die Art zu denken zusagt, passt die Zusammenarbeit oft auch."
+          body="Wer sich in der Dokumentation und Problemlogik wiederfindet, kann meistens auch mit der technischen Zusammenarbeit etwas anfangen. Dann lohnt sich eine kurze Nachricht."
+          primaryHref="/kontakt/"
+          primaryLabel="Kontakt aufnehmen"
+          secondaryHref="/projekte/"
+          secondaryLabel="Projekte ansehen"
+        />
       </div>
-      <div class="space-y-4 border-l border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pl-4 lg:pl-6 text-sm leading-7 text-[color:var(--ink)]">
-        <p>Die Einträge zeigen, wie ich Probleme zerlege, Entscheidungen begründe und Technik dokumentiere. Wer hier liest, soll danach besser verstehen, wie ich arbeite.</p>
-        <p>Für die Umschulung bündelt der <a href="/fisi/" class="text-[color:var(--accent-strong)] underline underline-offset-4">FISI-Lernpfad</a> die passenden Tutorials und Werkzeuge in einer kuratierten Reihenfolge.</p>
-        <p class="text-[color:var(--muted)]">Darum bleibt die Liste schlicht und direkt. Erst der Inhalt, dann der Rest.</p>
-      </div>
-    </section>
-
-    <div class="pt-10 md:pt-12">
-      <div class="hidden border-b border-[color:color-mix(in_srgb,var(--ink)_10%,transparent)] pb-4 md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_7rem_6rem] md:gap-6">
-        <p class="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[color:var(--muted)]">Date</p>
-        <p class="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[color:var(--muted)]">Entry</p>
-        <p class="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[color:var(--muted)]">Format</p>
-        <p class="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[color:var(--muted)]">Read</p>
-      </div>
-
-      {posts.map((post) => {
-        const formattedDate = post.data.publishedAt
-          ? new Intl.DateTimeFormat('de-DE', {
-              year: 'numeric',
-              month: '2-digit',
-              day: '2-digit',
-            }).format(new Date(post.data.publishedAt))
-          : 'Draft';
-
-        return (
-          <BlogEntry
-            date={formattedDate}
-            dateTime={post.data.publishedAt?.toISOString()}
-            title={post.data.title}
-            href={`/blog/${post.id}/`}
-            summary={post.data.summary}
-            format={post.data.format || 'Article'}
-            readingTime={post.data.readingTime || getReadingTime(post.body || '')}
-            snippet={post.data.snippet || post.data.summary}
-          />
-        );
-      })}
-
-      {posts.length === 0 && (
-        <p class="pt-8 font-mono text-sm text-[color:var(--muted)]">System: Keine Einträge gefunden.</p>
-      )}
     </div>
-
-    <section class="pt-20 md:pt-28">
-      <CTASection
-        kicker="Mehr als Content"
-        title="Wenn dir die Art zu denken zusagt, passt die Zusammenarbeit oft auch."
-        body="Wer sich in der Dokumentation und Problemlogik wiederfindet, kann meistens auch mit der technischen Zusammenarbeit etwas anfangen. Dann lohnt sich eine kurze Nachricht."
-        primaryHref="/kontakt/"
-        primaryLabel="Kontakt aufnehmen"
-        secondaryHref="/projekte/"
-        secondaryLabel="Projekte ansehen"
-      />
-    </section>
   </main>
 </V2Layout>

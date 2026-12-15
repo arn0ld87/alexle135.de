@@ -1,9 +1,9 @@
 /**
  * SVG → PNG renderer for dynamic Open-Graph images (Systemwerk-Look, D-24).
  *
- * Papierfläche, Tinte, Akzent und die beiden Schriften des Designsystems; kein
- * Verlauf, kein Glow, kein Filter. Das Layout steht in docs/DESIGN_SYSTEM.md
- * (Abschnitt "OG-Bilder") und in der UI-SPEC der Phase 2.
+ * Dunkler Grund, Tinte, Akzent und die Schrift Archivo (statische, breite Instanz);
+ * die Karten kommen ohne Verlauf, Glow und Filter aus. Das Layout steht in
+ * docs/DESIGN_SYSTEM.md (Abschnitt "OG-Bilder").
  *
  * Renders via resvg with fonts loaded explicitly from bundled files. resvg's
  * font loader cannot parse woff2, and the minimal Alpine production container
@@ -12,8 +12,8 @@
  * files makes rendering deterministic in dev and prod alike.
  *
  * Diese Datei bleibt ohne relative Importe und ohne Sprachmittel, die sich nicht
- * durch reines Entfernen der Typen ausführen lassen: Das Banner-Werkzeug der
- * Phase 2 lädt sie direkt mit Node (`--experimental-strip-types`).
+ * durch reines Entfernen der Typen ausführen lassen: Ein Banner-Werkzeug kann sie
+ * direkt mit Node laden (`--experimental-strip-types`).
  */
 
 import { Resvg } from '@resvg/resvg-js';
@@ -32,19 +32,27 @@ const MARGIN = 72;
 const RIGHT = WIDTH - MARGIN;
 const TITLE_WIDTH = WIDTH - 2 * MARGIN;
 
-// Farben: wertgleich mit dem Papier-Block in src/styles/systemwerk.css (Test hält sie gleich).
-export const PAPER = '#eeeee6';
-export const INK = '#252620';
-export const MUTED = '#66685f';
-export const LINE = '#c7c9bf';
-export const ACCENT = '#db4a26';
+// Farben: dunkler Grund und Tinte der Karten. Nebentext (--muted) und Linie (--line)
+// folgen systemwerk.css; MUTED hat auf PAPER einen Kontrast von über 8:1.
+export const PAPER = '#07090b';
+export const INK = '#eef1f3';
+export const MUTED = '#a9b0b6';
+export const LINE = '#2a2e32';
+export const ACCENT = '#b9dcf0';
 
 // Family names as embedded in the bundled font files (name table id 1).
-const DISPLAY_FAMILY = 'TeX Gyre Heros';
+// ArchivoOG-Wide.ttf ist eine statische Instanz von Archivo (wdth 115, wght 560).
+const DISPLAY_FAMILY = 'Archivo OG Wide';
 const MONO_FAMILY = 'Geist Mono';
 
+// Kurzzeichen „A“ (wie public/brand/as-mark.svg, 16 Einheiten): Körper in Tinte, Querstrich in Akzent.
+const MARK_BODY =
+  'M0.7 13.87L6.1 2.13H9.9L15.3 13.87H11.68L10.84 11.94L9.78 9.46L8.78 7.05L8.25 5.65L7.99 4.88H7.85L7.45 6.03L7.04 7.07L6.04 9.46L4.99 11.94L4.17 13.87Z';
+const MARK_BAR = 'M4.99 11.94H10.84L9.78 9.46H6.04Z';
+const MARK_SCALE = 4;
+const MARK_SIZE = 16 * MARK_SCALE;
+
 const FALLBACK_TITLE = 'alex-schneider.dev';
-const DEFAULT_KICKER = 'alex-schneider.dev';
 const MAX_TITLE_CHARS = 300;
 const MAX_KICKER_CHARS = 40;
 const MAX_META_CHARS = 52;
@@ -67,7 +75,7 @@ export function loadFontFiles(
   exists: (path: string) => boolean = existsSync,
   cwd: string = process.cwd()
 ): string[] {
-  const files = ['texgyreheros-bold.otf', 'GeistMono-Regular.ttf'];
+  const files = ['ArchivoOG-Wide.ttf', 'GeistMono-Regular.ttf'];
   const dirs = [join(cwd, 'dist/client/fonts/og'), join(cwd, 'public/fonts/og')];
   for (const dir of dirs) {
     const paths = files.map((f) => join(dir, f));
@@ -77,7 +85,7 @@ export function loadFontFiles(
   // gibt es keine, was wieder text-lose OG-Bilder ergäbe. Sichtbar loggen, damit
   // ein fehlgeschlagenes Asset-Copy beim Deploy sofort auffällt.
   console.warn(
-    '[og] Keine gebündelten Fonts (texgyreheros-bold.otf, GeistMono-Regular.ttf) unter public/fonts/og bzw. dist/client/fonts/og gefunden — Fallback auf System-Fonts. In minimalen Containern (Alpine) bleibt OG-Text dann leer.'
+    '[og] Keine gebündelten Fonts (ArchivoOG-Wide.ttf, GeistMono-Regular.ttf) unter public/fonts/og bzw. dist/client/fonts/og gefunden — Fallback auf System-Fonts. In minimalen Containern (Alpine) bleibt OG-Text dann leer.'
   );
   return [];
 }
@@ -133,27 +141,64 @@ function clip(text: string, max: number): string {
   return cut(text, max - 1).trimEnd() + '…';
 }
 
-// Vorschubbreiten der Display-Schrift in Tausendstel Em. TeX Gyre Heros Bold folgt den
-// Metriken von Helvetica Bold; die Tabelle ist nach Breite gruppiert. Zeichen ohne Eintrag:
-// Versalien 722, übrige lateinische Zeichen 580, ostasiatische Schriftzeichen und Emoji 1000.
+// Vorschubbreiten der Display-Schrift in Tausendstel Em, gemessen an ArchivoOG-Wide.ttf
+// (auf 4 gerundet) und nach Breite gruppiert. Zeichen ohne Eintrag: Versalien 800, übrige
+// lateinische Zeichen 660, ostasiatische Schriftzeichen und Emoji 1000.
 const ADVANCE_GROUPS: ReadonlyArray<readonly [number, string]> = [
-  [238, "'"],
-  [278, ' ,./\\Iijl'],
-  [333, '!():;-[]ft`'],
-  [389, '*r{}'],
-  [474, '"'],
-  [500, 'z„“”‘’'],
-  [556, '0123456789#$_Jaceksvxy–'],
-  [584, '+<=>~^'],
-  [611, '?bdghnopquFLTZß'],
-  [667, 'EPSVXY'],
-  [722, '&ABCDHKNRU'],
-  [778, 'GOQw'],
-  [833, 'M'],
-  [889, 'm%'],
-  [944, 'W'],
-  [975, '@'],
-  [1000, '…—'],
+  [224, "'"],
+  [244, '`'],
+  [264, 'ijl'],
+  [276, ' |‘’'],
+  [300, ',.'],
+  [304, '!/\\'],
+  [312, ':;'],
+  [316, 'I'],
+  [324, '[]'],
+  [352, '(){}'],
+  [372, 'f'],
+  [384, '-·'],
+  [388, 't'],
+  [400, 'r'],
+  [420, '"*'],
+  [480, '„“”'],
+  [576, '_z–'],
+  [596, 'vy'],
+  [608, '$s'],
+  [620, 'kx'],
+  [624, '1'],
+  [640, '7'],
+  [648, '?JLc'],
+  [656, 'hnuü'],
+  [660, 'aä'],
+  [664, '4e'],
+  [668, 'bdgpq'],
+  [676, '#'],
+  [680, '02oö'],
+  [684, '+3569<=>^~'],
+  [692, '8'],
+  [704, 'ß'],
+  [716, 'F'],
+  [732, 'T'],
+  [752, 'Z'],
+  [776, 'S'],
+  [780, 'PVY'],
+  [788, 'E'],
+  [816, 'BK'],
+  [820, 'X'],
+  [824, 'AÄ'],
+  [836, '&R'],
+  [852, 'D'],
+  [856, 'CUÜ'],
+  [872, 'HNw'],
+  [920, '…'],
+  [924, 'OQÖ'],
+  [928, 'G'],
+  [1000, 'M'],
+  [1016, 'm'],
+  [1036, '%'],
+  [1088, 'W'],
+  [1152, '—'],
+  [1164, '@'],
 ];
 
 const ADVANCE = new Map<string, number>();
@@ -169,7 +214,7 @@ function advance(ch: string): number {
   // Umlaute und Akzente: Breite des Grundbuchstabens.
   const base = ch.normalize('NFD')[0]!;
   if (base !== ch && ADVANCE.has(base)) return ADVANCE.get(base)!;
-  return ch !== ch.toLowerCase() ? 722 : 580;
+  return ch !== ch.toLowerCase() ? 800 : 660;
 }
 
 /** Breite eines Titeltexts in px bei der Schriftgröße `size` (inklusive Laufweite). */
@@ -218,7 +263,13 @@ function wrapAll(text: string, size: number): string[] {
 function ellipsize(line: string, size: number): string {
   const chars = Array.from(line);
   while (chars.length > 0 && !fits(`${chars.join('').trimEnd()}…`, size)) chars.pop();
-  return `${chars.join('').trimEnd()}…`;
+  const kept = chars.join('');
+  // Am letzten Leerzeichen oder Bindestrich kürzen, nicht mitten im Wort. Eine Zeile aus
+  // einem einzigen langen Wort behält den harten Schnitt.
+  const inWord =
+    kept.length < line.length && /[\s-]/.test(kept) && !/^[\s-]/.test(line.slice(kept.length));
+  const whole = inWord ? kept.replace(/[^\s-]*$/, '') : kept;
+  return `${whole.replace(/[\s-]+$/, '')}…`;
 }
 
 /**
@@ -247,55 +298,77 @@ function num(value: number): string {
 }
 
 type Card = {
-  kicker: string;
+  /** Art des Eintrags ("Blog", "Projekt"), klein neben der Bildmarke. */
+  kind?: string;
   titleLines: string[];
   titleSize: number;
-  /** Mono-Zeile unter dem Titel; nur das Standard-Banner nutzt sie. */
+  /** Zeile unter dem Titel; nur das Standard-Banner nutzt sie. */
   subline?: string;
   footerRight?: string;
+  /** Foto-URI (data:) für das Standard-Banner; es läuft links in PAPER aus. */
+  photo?: string;
 };
 
+// Das Foto des Banners ist 16:9 und wird auf Bildhöhe skaliert, rechts angeschnitten.
+const PHOTO_X = 290;
+const PHOTO_WIDTH = Math.round((HEIGHT * 16) / 9);
+const FADE_SOLID_X = 470;
+const FADE_END_X = 860;
+
 function buildCard(card: Card): string {
-  const { kicker, titleLines, titleSize, subline, footerRight } = card;
+  const { kind, titleLines, titleSize, subline, footerRight, photo } = card;
   const lineStep = titleSize * TITLE_LINE_HEIGHT;
-  const tracking = num(-0.02 * titleSize);
+  const tracking = num(TITLE_TRACKING_EM * titleSize);
 
   const titleSvg = titleLines
     .map(
       (line, i) =>
-        `<text x="${MARGIN}" y="${num(TITLE_FIRST_BASELINE + i * lineStep)}" font-family="${DISPLAY_FAMILY}" font-weight="700" font-size="${titleSize}" letter-spacing="${tracking}" fill="${INK}">${escapeXml(line)}</text>`
+        `<text x="${MARGIN}" y="${num(TITLE_FIRST_BASELINE + i * lineStep)}" font-family="${DISPLAY_FAMILY}" font-size="${titleSize}" letter-spacing="${tracking}" fill="${INK}">${escapeXml(line)}</text>`
     )
     .join('\n  ');
 
   const lastBaseline = TITLE_FIRST_BASELINE + (titleLines.length - 1) * lineStep;
   const sublineSvg = subline
-    ? `<text x="${MARGIN}" y="${num(lastBaseline + 76)}" font-family="${MONO_FAMILY}" font-size="28" fill="${MUTED}">${escapeXml(subline)}</text>`
+    ? `<text x="${MARGIN}" y="${num(lastBaseline + 72)}" font-family="${DISPLAY_FAMILY}" font-size="32" fill="${MUTED}">${escapeXml(subline)}</text>`
+    : '';
+
+  const kindSvg = kind
+    ? `<text x="${MARGIN + MARK_SIZE + 24}" y="${MARGIN + 42}" font-family="${DISPLAY_FAMILY}" font-size="28" fill="${MUTED}">${escapeXml(kind)}</text>`
     : '';
 
   const metaSvg = footerRight
-    ? `<text x="${RIGHT}" y="582" text-anchor="end" font-family="${MONO_FAMILY}" font-size="24" fill="${MUTED}">${escapeXml(footerRight)}</text>`
+    ? `<text x="${RIGHT}" y="582" text-anchor="end" font-family="${DISPLAY_FAMILY}" font-size="24" fill="${MUTED}">${escapeXml(footerRight)}</text>`
     : '';
+
+  const photoSvg = photo
+    ? `<image href="${photo}" x="${PHOTO_X}" y="0" width="${PHOTO_WIDTH}" height="${HEIGHT}" preserveAspectRatio="xMidYMid slice"/>
+  <defs><linearGradient id="fade" x1="${FADE_SOLID_X}" y1="0" x2="${FADE_END_X}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${PAPER}"/><stop offset="1" stop-color="${PAPER}" stop-opacity="0"/></linearGradient></defs>
+  <rect width="${FADE_END_X}" height="${HEIGHT}" fill="url(#fade)"/>`
+    : '';
+
+  // Auf dem Banner steht die Fußzeile ohne Linie, damit sie nicht über das Foto läuft.
+  const ruleSvg = photo
+    ? ''
+    : `<line x1="${MARGIN}" y1="534" x2="${RIGHT}" y2="534" stroke="${LINE}" stroke-width="2"/>`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${PAPER}"/>
+  ${photoSvg}
 
-  <!-- kicker -->
-  <rect x="${MARGIN}" y="${MARGIN}" width="16" height="16" fill="${ACCENT}"/>
-  <text x="${MARGIN + 32}" y="89" font-family="${MONO_FAMILY}" font-size="24" letter-spacing="1.92" fill="${MUTED}">${escapeXml(kicker)}</text>
-
-  <!-- monogram -->
-  <text x="${RIGHT}" y="112" text-anchor="end" font-family="${DISPLAY_FAMILY}" font-weight="700" font-size="56"><tspan fill="${INK}">a</tspan><tspan fill="${ACCENT}">/</tspan><tspan fill="${INK}">s</tspan></text>
-
-  <!-- accent rule -->
-  <rect x="${MARGIN}" y="168" width="96" height="6" fill="${ACCENT}"/>
+  <!-- mark -->
+  <g transform="translate(${MARGIN} ${MARGIN}) scale(${MARK_SCALE})">
+    <path d="${MARK_BODY}" fill="${INK}"/>
+    <path d="${MARK_BAR}" fill="${ACCENT}"/>
+  </g>
+  ${kindSvg}
 
   <!-- title -->
   ${titleSvg}
   ${sublineSvg}
 
   <!-- footer -->
-  <line x1="${MARGIN}" y1="534" x2="${RIGHT}" y2="534" stroke="${LINE}" stroke-width="2"/>
+  ${ruleSvg}
   <text x="${MARGIN}" y="582" font-family="${MONO_FAMILY}" font-size="24" fill="${INK}">alex-schneider.dev</text>
   ${metaSvg}
 </svg>`;
@@ -310,12 +383,18 @@ function renderCard(card: Card): Buffer {
   return resvg.render().asPng();
 }
 
+/** "BLOG" → "Blog": die Art des Eintrags steht klein neben der Marke, nicht in Versalien. */
+function kindLabel(text: string): string {
+  const [first = '', ...rest] = Array.from(text.toLowerCase());
+  return first.toUpperCase() + rest.join('');
+}
+
 export async function renderOgPng({ title, kicker, meta }: OgCardInput): Promise<Buffer> {
   const { lines, size } = fitTitle(title);
-  const cleanKicker = clip(cleanText(kicker ?? ''), MAX_KICKER_CHARS) || DEFAULT_KICKER;
+  const kind = kindLabel(clip(cleanText(kicker ?? ''), MAX_KICKER_CHARS));
   const cleanMeta = clip(cleanText(meta ?? ''), MAX_META_CHARS);
   return renderCard({
-    kicker: cleanKicker.toUpperCase(),
+    kind: kind || undefined,
     titleLines: lines,
     titleSize: size,
     footerRight: cleanMeta || undefined,
@@ -323,16 +402,16 @@ export async function renderOgPng({ title, kicker, meta }: OgCardInput): Promise
 }
 
 /**
- * Standard-Banner (`public/media/alexle135-og-banner.png`): dieselben Bausteine mit festem
- * Text. Erzeugt wird die Datei einmalig mit
- * `.planning/phases/02-systemwerk-umsetzen-und-mobile-performance/tools/render-og-banner.mjs`.
+ * Standard-Banner (`public/media/alexle135-og-banner.png`): Marke, Name und Leitsatz auf
+ * dem Hero-Foto, das links in PAPER ausläuft. `photo` ist das Foto als data-URI (JPEG oder
+ * PNG; resvg liest dort kein WebP zuverlässig); ohne Foto entsteht die reine Textfläche.
+ * Erzeugt wird die Datei einmalig mit einem kleinen Skript, das diese Funktion aufruft.
  */
-export async function renderOgBannerPng(): Promise<Buffer> {
+export async function renderOgBannerPng(photo?: string): Promise<Buffer> {
   return renderCard({
-    kicker: 'SYSTEMINTEGRATION / DEVOPS / KI',
     titleLines: ['Alexander', 'Schneider'],
-    titleSize: 112,
-    subline: 'Systemintegration, DevOps und KI',
-    footerRight: 'Leipzig',
+    titleSize: 80,
+    subline: 'Server, Agenten und ein Krimi',
+    photo,
   });
 }

@@ -8,29 +8,28 @@ import CTASection from '../../components/site/CTASection.astro';
   title="Automatisierungs-ROI-Rechner"
   description="Automatisierungs-ROI berechnen: Zeitersparnis, Jahreskosten und Amortisation in Tagen, mit nachvollziehbarer Formel und Einordnung."
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="Kalkulator"
       title="Automatisierungs-ROI-Rechner"
       lead="Finde raus, ob sich Automatisierung für dich lohnt."
     />
 
     <!-- Calculator -->
     <div class="mt-16 max-w-3xl">
-      <div class="ds-card md:p-8 space-y-6">
+      <div class="space-y-6">
         <div>
-          <label class="block ds-meta mb-2" for="task-name">Was willst du automatisieren?</label>
+          <label class="ds-label mb-2" for="task-name">Was willst du automatisieren?</label>
           <input
             type="text"
             id="task-name"
             placeholder="z.B. Server-Backups, Deployments, Reports..."
-            class="w-full border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] placeholder-[color:var(--muted)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-ui text-sm"
+            class="axinput"
           />
         </div>
 
         <div class="grid md:grid-cols-2 gap-6">
           <div>
-            <label class="block ds-meta mb-2" for="manual-time"
+            <label class="ds-label mb-2" for="manual-time"
               >Zeit pro Durchführung (manuell)</label
             >
             <div class="flex gap-2">
@@ -39,11 +38,11 @@ import CTASection from '../../components/site/CTASection.astro';
                 id="manual-time"
                 min="1"
                 value="30"
-                class="flex-1 border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-mono text-sm"
+                class="axinput min-w-0 flex-1"
               />
               <select
                 id="time-unit"
-                class="border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-ui text-sm"
+                class="axinput w-auto! shrink-0"
               >
                 <option value="1">Minuten</option>
                 <option value="60">Stunden</option>
@@ -52,29 +51,29 @@ import CTASection from '../../components/site/CTASection.astro';
           </div>
 
           <div>
-            <label class="block ds-meta mb-2" for="frequency">Wie oft pro Monat?</label>
+            <label class="ds-label mb-2" for="frequency">Wie oft pro Monat?</label>
             <input
               type="number"
               id="frequency"
               min="1"
               value="20"
-              class="w-full border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-mono text-sm"
+              class="axinput"
             />
           </div>
 
           <div>
-            <label class="block ds-meta mb-2" for="hourly-rate">Stundensatz</label>
+            <label class="ds-label mb-2" for="hourly-rate">Stundensatz</label>
             <input
               type="number"
               id="hourly-rate"
               min="1"
               value="50"
-              class="w-full border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-mono text-sm"
+              class="axinput"
             />
           </div>
 
           <div>
-            <label class="block ds-meta mb-2" for="setup-time"
+            <label class="ds-label mb-2" for="setup-time"
               >Einmaliger Setup-Aufwand (Stunden)</label
             >
             <input
@@ -82,7 +81,7 @@ import CTASection from '../../components/site/CTASection.astro';
               id="setup-time"
               min="0"
               value="4"
-              class="w-full border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-mono text-sm"
+              class="axinput"
             />
           </div>
         </div>
@@ -99,32 +98,32 @@ import CTASection from '../../components/site/CTASection.astro';
       <div id="results" class="mt-10 hidden">
         <h2 class="ds-display-m text-[color:var(--ink)] mb-6">Ergebnis</h2>
 
-        <div class="grid md:grid-cols-3 gap-4 mb-8">
-          <div class="ds-card text-center">
-            <p class="ds-meta mb-2">Zeitersparnis / Jahr</p>
-            <p id="time-saved" class="ds-display-m text-[color:var(--accent-strong)]">0h</p>
+        <div class="grid md:grid-cols-3 gap-8 mb-8">
+          <div class="ds-card">
+            <p class="ds-fact mb-2">Zeitersparnis / Jahr</p>
+            <p id="time-saved" class="ds-display-m text-[color:var(--ink)]">0h</p>
           </div>
 
-          <div class="ds-card text-center">
-            <p class="ds-meta mb-2">Ersparnis / Jahr</p>
+          <div class="ds-card">
+            <p class="ds-fact mb-2">Ersparnis / Jahr</p>
             <p id="money-saved" class="ds-display-m text-[color:var(--ink)]">0 &euro;</p>
           </div>
 
-          <div class="ds-card text-center">
-            <p class="ds-meta mb-2">ROI nach</p>
+          <div class="ds-card">
+            <p class="ds-fact mb-2">ROI nach</p>
             <p id="roi-time" class="ds-display-m text-[color:var(--ink)]">0 Tage</p>
           </div>
         </div>
 
         <div id="recommendation" class="ds-card">
           <h3 class="ds-display-s text-[color:var(--ink)] mb-2">Empfehlung</h3>
-          <p id="recommendation-text" class="text-sm leading-7 text-[color:var(--muted)]"></p>
+          <p id="recommendation-text" class="text-[color:var(--muted)]"></p>
         </div>
       </div>
     </div>
 
-    <section class="mt-20 max-w-3xl space-y-4 text-[color:var(--ink)] leading-relaxed" aria-labelledby="roi-formel">
-      <h2 id="roi-formel" class="ds-display-s">So rechnet der Rechner</h2>
+    <section class="mt-24 max-w-[65ch] space-y-4 text-[color:var(--ink)] md:mt-32" aria-labelledby="roi-formel">
+      <h2 id="roi-formel" class="ds-display-m">So rechnet der Rechner</h2>
       <p>
         Aus Zeit pro Durchführung und Häufigkeit pro Monat ergeben sich die Stunden pro Jahr (Minuten × Häufigkeit × 12 ÷ 60).
         Mit dem Stundensatz wird daraus die jährliche Ersparnis. Die Einrichtungskosten ergeben sich aus den Stunden für das Setup mal Stundensatz.
@@ -139,10 +138,9 @@ import CTASection from '../../components/site/CTASection.astro';
     </section>
 
     <!-- CTA -->
-    <div class="mt-20">
+    <div class="mt-24 md:mt-32">
       <CTASection
-        kicker="Next step"
-        title="Automatisierung ist kein Projekt. Es ist eine Haltung."
+        title="Rechne es für deinen Fall durch"
         body="Brauchst du Hilfe bei der Umsetzung? Lass uns klären, was bei dir den größten Hebel hat."
         primaryHref="/kontakt/"
         primaryLabel="Kontakt aufnehmen"

@@ -7,18 +7,15 @@ import PageIntro from '../../components/site/PageIntro.astro';
   title="Terminal Demo"
   description="Terminal-Missionen auf echtem Linux im Browser."
 >
-  <main class="v2-shell py-20 md:py-28">
+  <main class="v2-shell pb-20 md:pb-28">
     <PageIntro
-      kicker="Interactive Learning"
       title="Terminal Missionen"
       lead="Lerne Linux und Git an einem echten Alpine-Linux, das direkt in deinem Browser läuft. Jeder Lösungsweg zählt; geprüft wird das Ergebnis."
     />
 
     <!-- Die VM (v86) startet nur auf der Missionsroute: Nur dort erlaubt die CSP WASM. -->
-    <p class="mt-12">
-      <a
-        href="/projekte/terminal-missionen/app/"
-        class="inline-flex items-center justify-center px-6 py-3 bg-[var(--ink)] text-[var(--paper)] font-medium transition-colors hover:bg-[var(--accent-strong)]"
+    <p class="mt-4">
+      <a href="/projekte/terminal-missionen/app/" class="axb" data-variant="primary"
         >Zu den Terminal-Missionen</a
       >
     </p>
