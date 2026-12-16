@@ -6,7 +6,6 @@ import { isPublishedBlogPost } from '../utils/content';
 import { selectTools } from '../lib/home/tools';
 import { selectPosts } from '../lib/home/logbook';
 import Hero from '../components/home/Hero.astro';
-import Agora from '../components/home/Agora.astro';
 import LinuxKrimi from '../components/home/LinuxKrimi.astro';
 import Tools from '../components/home/Tools.astro';
 import Themes from '../components/home/Themes.astro';
@@ -17,11 +16,10 @@ import Contact from '../components/home/Contact';
 // Die Startseite bleibt SSR und löst keine Bildtransformation aus (D-41).
 import portrait from '../assets/portrait/alex-portrait.webp';
 
-// Agora und der Linux-Krimi (Staffel 2) stehen als eigene Abschnitte; ihre Texte, Bilder und
-// Links kommen aus dem Projekteintrag. Fehlt ein Eintrag, entfällt der Abschnitt.
-const agora = await getEntry('projects', 'agora');
+// Hauptprojekt ist der Linux-Krimi (Staffel 2); Text und Links kommen aus dem Projekteintrag.
+// Fehlt der Eintrag, entfällt der Abschnitt.
 const krimi = await getEntry('projects', 'linux-krimi-staffel-2');
-// Kleinere Werkzeuge: Auswahl und Reihenfolge in tools.ts, Inhalt aus der Collection.
+// Weitere Projekte: Auswahl und Reihenfolge in tools.ts, Inhalt aus der Collection.
 const toolRows = selectTools(await getCollection('projects'));
 // Blog: die fünf neuesten veröffentlichten Beiträge (logbook.ts). Dieselbe Prüfung wie die
 // Detailseite: ein Entwurf oder vordatierter Beitrag wird nicht beworben.
@@ -69,7 +67,6 @@ const blogRows = selectPosts(publishedPosts, 5);
 >
   <main class="home">
     <Hero />
-    {agora && <Agora project={agora} />}
     {krimi && <LinuxKrimi project={krimi} />}
     <Tools rows={toolRows} />
     <Themes />

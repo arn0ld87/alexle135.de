@@ -1,6 +1,6 @@
 ---
 /**
- * Abschnitt „Kleinere Werkzeuge“.
+ * Abschnitt „Weitere Projekte“.
  * Titel, Kurzfassung und Bild jeder Zeile stammen aus der Collection `projects` (tools.ts).
  */
 import type { ToolRow } from '../../lib/home/tools';
@@ -17,7 +17,7 @@ const { rows } = Astro.props;
   rows.length > 0 && (
     <RowList
       id="werkzeuge"
-      heading="Kleinere Werkzeuge"
+      heading="Weitere Projekte"
       rows={rows.map((row) => ({
         href: row.href,
         title: row.title,

@@ -282,8 +282,6 @@ test.describe('Startseite', () => {
         const offenders: string[] = [];
         document.querySelectorAll('body *').forEach((element) => {
           const rect = element.getBoundingClientRect();
-          // Das Bild im Agora-Ausschnitt ragt gewollt über seine Fläche (overflow: hidden).
-          if (element.closest('figure')) return;
           if (rect.width > 0 && rect.right > width + 0.5) {
             offenders.push(`${element.tagName.toLowerCase()}.${String(element.className)}`);
           }

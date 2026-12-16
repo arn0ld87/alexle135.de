@@ -28,7 +28,7 @@ Alles, was hier gezeigt wird, hat Alex selbst gebaut oder selbst ausprobiert, un
 
 ## Capabilities and Constraints
 
-- Startseite: Vorstellung, Agora als Hauptprojekt, Linux-Krimi, kleinere Werkzeuge, Themen, Über mich, fünf neueste Beiträge, Kontaktformular.
+- Startseite: Vorstellung, Linux-Krimi als Hauptprojekt, weitere Projekte, Themen, Über mich, fünf neueste Beiträge, Kontaktformular.
 - Jede Zeile in Werkzeuge, Themen und Blog bleibt ein echter Link und funktioniert ohne JavaScript.
 - Strikte CSP, Schriften und Bilder selbst gehostet, Bundle- und Bildbudget in der CI.
 - Keine Preise, keine Angebote, keine Conversion-Fiktion.

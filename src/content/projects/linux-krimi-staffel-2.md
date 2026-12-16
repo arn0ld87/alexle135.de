@@ -1,7 +1,7 @@
 ---
 title: 'Ein Linux-Krimi · Staffel 2 · Rechenwerk Ostwind'
 category: Web
-summary: 'Echtes Alpine Linux im Browser. Staffel 2: Du prüfst als Junior-Pentester die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit selbst gesicherten Belegen, wer es war. Episode 0 bis 3 sind spielbar.'
+summary: 'Du prüfst als Junior-Pentester die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit selbst gesicherten Belegen, wer es war. Alles in einem echten Alpine Linux. Im Browser laufen Episode 0 bis 3, als App für Mac und Windows die ganze Staffel.'
 tags:
   - Linux
   - Security
@@ -42,7 +42,19 @@ Staffel 2 des Linux-Krimis ist keine Aufgabenliste, sondern eine Ermittlung. Du 
 
 Wer Staffel 1 kennt, ist im Vorteil, gesperrt ist für Neue aber nichts. Alle Daten im Spiel sind erfunden, Firma, Personen, Logs und Zugangsdaten.
 
-[Staffel 2 „Rechenwerk Ostwind“ spielen →](/projekte/terminal-missionen/app/staffel-2/)
+[Staffel 2 „Rechenwerk Ostwind“ im Browser spielen →](/projekte/terminal-missionen/app/staffel-2/)
+
+## Download
+
+Die App heißt NACHTDIFF und enthält die ganze Staffel, Episode 0 bis 7. Sie läuft ohne Internet und ohne Konto.
+
+| System                     | Voraussetzung       | Download                                                                                                                            |
+| -------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Mac mit Apple Silicon      | macOS 15 oder neuer | [ZIP, etwa 192 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-arm64.zip) |
+| Mac mit Intel-Prozessor    | macOS 15 oder neuer | [ZIP, etwa 206 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-x64.zip)   |
+| Windows 10 und 11 (64 Bit) | keine Installation  | [ZIP, etwa 366 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-Windows-x64.zip) |
+
+Die Apps sind nicht signiert, deshalb warnen beide Systeme beim ersten Start. Wie du sie trotzdem öffnest, steht beim [Release auf GitHub](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest). Der Quellcode der Mac-App liegt im Repository [Linux-Krimi-Mac](https://github.com/arn0ld87/Linux-Krimi-Mac).
 
 ## Wie eine Episode abläuft
 
@@ -61,7 +73,7 @@ Dazu kommt der Einsatzrahmen. Er legt fest, was du anfassen darfst und was nicht
 | 2   | Der Prozess, der nicht stirbt | Etwas läuft, das niemand gestartet haben will, und kommt zurück; `ps`, `kill`, `crond`, `rc-service`     |
 | 3   | Die Lücke im Log              | Eine Zeitlinie aus Logs bauen, bis auffällt, was fehlt; `awk`, `cut`, `sort`, `uniq -c`                  |
 
-Episode 0 bis 3 sind spielbar. Staffel 2 hat sieben Episoden; die weiteren sind noch in Arbeit. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
+Episode 0 bis 3 laufen im Browser. Die Apps für Mac und Windows gehen weiter: Der falsche Anhang (4), Der letzte Export (5), Zwei Uhren (6) und Die Übergabe (7). Episode 0 erzählt dort einen anderen Fall als im Browser. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
 
 ## Was du dabei lernst
 
@@ -81,7 +93,9 @@ Browser (React, xterm.js, Ansichten)
 
 Geprüft wird der Zustand, nie der Befehl. Ob ein Beleg mit `grep`, `awk` oder von Hand entsteht, ist egal; gezählt wird sein Inhalt. Ansichten wie die Aktenwand zeigen nur echten VM-Zustand mit den Rechten des Spielerkontos und ändern nichts. Den Systemzustand ändert allein das Terminal.
 
-Es gibt kein Backend und kein Konto, der Fortschritt bleibt im Browser. Die Seite ist auf dem Desktop ausgelegt; auf Mobilgeräten ist sie spielbar, aber nicht dafür optimiert.
+Die Apps bringen ihre eigene virtuelle Maschine mit: auf dem Mac über Apples Virtualization.framework, unter Windows über QEMU.
+
+Es gibt kein Backend und kein Konto, der Fortschritt der Browser-Fassung bleibt im Browser. Die Seite ist auf dem Desktop ausgelegt; auf Mobilgeräten ist sie spielbar, aber nicht dafür optimiert.
 
 ## Mein Teil
 

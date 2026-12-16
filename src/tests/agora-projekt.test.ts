@@ -5,13 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { TOOL_IDS } from '../lib/home/tools';
 
 /**
- * Agora hat einen eigenen Projekteintrag (/projekte/agora/) und einen Blogbeitrag. Der Abschnitt
- * „Agora“ der Startseite liest Titel, Kurzfassung, Bild und Link aus dem Projekteintrag. Der Test
- * hält fest:
+ * Agora hat einen eigenen Projekteintrag (/projekte/agora/) und einen Blogbeitrag. Auf der
+ * Startseite ist Agora nur noch eine Zeile unter „Weitere Projekte“. Der Test hält fest:
  * (a) Der Eintrag existiert mit den Pflichtangaben und nennt die Herkunftskette.
  * (b) Der Blogbeitrag behält Format, Datum und Tags und die Hinweise zum Stand.
  * (c) Die Bilder der alten Oberfläche sind weg, die neuen Bilder bleiben klein.
- * (d) Die Startseite liest Agora aus dem Projekteintrag und führt es nicht zusätzlich bei den Werkzeugen.
+ * (d) Die Startseite führt Agora als letzte Zeile der weiteren Projekte, ohne eigenen Abschnitt.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -162,11 +161,11 @@ describe('Agora: Bilder', () => {
   });
 });
 
-describe('Startseite: Agora aus dem Projekteintrag', () => {
-  it('liest den Eintrag agora und führt ihn nicht bei den Werkzeugen', () => {
+describe('Startseite: Agora unter den weiteren Projekten', () => {
+  it('führt agora als letzte Zeile und nicht als eigenen Abschnitt', () => {
     const quelle = fs.readFileSync(join(SRC, 'pages', 'index.astro'), 'utf-8');
     const kopf = quelle.match(/^---([\s\S]*?)\n---/)?.[1] ?? '';
-    expect(kopf).toMatch(/getEntry\('projects',\s*'agora'\)/);
-    expect(TOOL_IDS).not.toContain('agora');
+    expect(kopf).not.toMatch(/getEntry\('projects',\s*'agora'\)/);
+    expect(TOOL_IDS.at(-1)).toBe('agora');
   });
 });

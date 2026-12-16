@@ -19,8 +19,8 @@ Seiten. Strukturierte Inhalte liegen in Astro Content Collections und werden in
 
 - `src/pages/` enthält öffentliche Seiten, Admin-Routen und API-Routen.
 - `src/components/v2/` enthält den aktiven öffentlichen UI-Stack.
-- `src/components/home/` enthält die Abschnitte der Startseite: Hero mit Bild, Agora, Linux-Krimi,
-  kleinere Werkzeuge, Themen, Über mich, Blog und Kontakt. Texte, Bilder und
+- `src/components/home/` enthält die Abschnitte der Startseite: Hero mit Bild, Linux-Krimi als
+  Hauptprojekt, weitere Projekte, Themen, Über mich, Blog und Kontakt. Texte, Bilder und
   Links kommen aus den Content Collections; jede Zeile ist ein echter Link und
   funktioniert ohne JavaScript, der Bildwechsel an den Listen läuft allein per
   CSS. Hero-Bild (`public/media/hero/`) und Themenbilder (`public/media/themes/`) liegen als fertige WebP-Breiten in `public/`, weil
