@@ -70,8 +70,8 @@ ausprobierbar, ohne dafür eine lokale Laborumgebung vorbereiten zu müssen.
 - Portfolio und Projektübersicht auf Basis von Astro Content Collections
 - Fachblog mit Zod-validiertem Frontmatter und dynamischen Open-Graph-Bildern
 - globale Suche per `Cmd/Ctrl+K`
-- Startseite im dunklen, technischen Stil mit Hero-Bild (responsive WebP), Agora, Linux-Krimi,
-  kleineren Werkzeugen, Themen, Über mich, Blog und Kontakt; Inhalte aus den Content Collections,
+- Startseite im dunklen, technischen Stil mit Hero-Bild (responsive WebP), Linux-Krimi als Hauptprojekt,
+  weiteren Projekten, Themen, Über mich, Blog und Kontakt; Inhalte aus den Content Collections,
   jede Zeile ein echter Link, funktioniert ohne JavaScript
 - browserbasierte Linux- und Windows-Terminal-Missionen mit WebContainer
 - SSR-Admin-Bereich mit HttpOnly-Cookies und CSRF-Schutz

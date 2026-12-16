@@ -181,7 +181,7 @@ dialog {
   --shell-max: 1240px;
   --shell-narrow: 760px;
   --shell-pad: clamp(1.25rem, 0.5rem + 3vw, 2.75rem);
-  /* Seitenrand der randlosen Abschnitte der Startseite (Hero, Agora, Linux-Krimi). */
+  /* Seitenrand der randlosen Abschnitte der Startseite (Hero, Linux-Krimi). */
   --page-pad: clamp(1.25rem, 4.5vw, 5rem);
   --section-gap: clamp(3rem, 2rem + 1.5vw, 4rem);
 

@@ -1,5 +1,5 @@
 /**
- * Auswahl der „kleineren Werkzeuge“ auf der Startseite.
+ * Auswahl der „weiteren Projekte“ auf der Startseite.
  *
  * Reine Funktion ohne DOM: Sie bekommt die Einträge der Collection `projects`
  * (`getCollection('projects')`) und liefert die Zeilen, die `Tools.astro` rendert. Titel,
@@ -13,6 +13,7 @@ export const TOOL_IDS = [
   'csharp-trainer',
   'windows-terminal-missionen',
   'ticket-routing',
+  'agora',
 ] as const;
 
 /** Form der Bildmetadaten aus `image()` im Schema, soweit die Zeile sie braucht. */
