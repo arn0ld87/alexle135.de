@@ -1,0 +1,124 @@
+---
+/**
+ * Hauptprojekt der Startseite: das FISI-Prüfwerkzeug zum Skill `abschlussarbeit`. Steht direkt
+ * unter dem Hero und trägt das Sprungziel `#projekte` der Hero-Aktion.
+ *
+ * Das Bild ist eine echte Aufnahme der Oberfläche (Ansicht „Prüfen“ mit dem fiktiven Probelauf
+ * 8021x, 1440 × 952 bei doppelter Dichte, auf 1240 Pixel verkleinert). Es liegt als feste Adresse
+ * in `public/media/fisi/`, weil `astro:assets` auf der SSR-Startseite keine Varianten erzeugt; eine
+ * Breite reicht, das Bildbudget der Startseite (homeRasterKb) zählt jede Adresse.
+ *
+ * Der Status bleibt ehrlich: Heute läuft das Werkzeug lokal mit Claude Code. Web-Version und
+ * Apps sind angekündigt, nicht verlinkt, solange es sie nicht gibt.
+ */
+const REPO = 'https://github.com/arn0ld87/FiSi_GUI';
+---
+
+<section class="fisi" id="projekte" aria-labelledby="fisi-title">
+  <div class="fisi__copy">
+    <p class="fisi__kicker">Neu · Beta</p>
+    <h2 id="fisi-title" class="home-h2">Prüfen, bevor die IHK&nbsp;prüft</h2>
+    <p class="home-text">
+      Mein Werkzeug für Prüflinge im Beruf Fachinformatiker Systemintegration, auch ohne Vorwissen.
+      Es führt Dich Schritt für Schritt vom Projektantrag bis zum Fachgespräch: Es rechnet den
+      Antrag nach, findet in der Dokumentation offene Platzhalter, Lücken in der Gliederung und zu
+      viele Seiten und übt mit Dir das Fachgespräch. Schreiben musst Du selbst.
+    </p>
+    <p class="home-text home-soft">
+      Es bescheinigt nichts. Ein Lauf ohne Befund heißt nur: kein Befund der geprüften Art.
+    </p>
+    <ul class="fisi__facts">
+      <li>Prüfskripte laufen ohne KI und ohne Netz</li>
+      <li>Zwölf Modi von Planung bis Export</li>
+      <li>Jeder Befund nennt Zeile, Regel und Herkunft</li>
+    </ul>
+    <div class="fisi__acts">
+      <a class="home-btn" href={REPO}>Zum Projekt auf GitHub</a>
+      <a class="home-go" href="/fisi/">Lernpfad für FISI-Umschüler</a>
+    </div>
+    <p class="fisi__next">
+      Heute lokal mit Claude Code. Als Nächstes: eine Web-Version mit eigenem API-Schlüssel und Apps
+      für Mac, Windows, Linux und iPhone.
+    </p>
+  </div>
+  <img
+    class="fisi__shot"
+    src="/media/fisi/pruefen-1240.webp"
+    width="1240"
+    height="820"
+    alt="Die Oberfläche in der Ansicht Prüfen: links der Weg zur Prüfung von Antrag bis Fachgespräch, in der Mitte 135 Befunde zur Projektdokumentation mit Zeilennummern, rechts die Datei mit markierten Zeilen"
+    loading="lazy"
+    decoding="async"
+  />
+</section>
+
+<style>
+  .fisi {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: center;
+    padding: clamp(5rem, 11vw, 10rem) var(--page-pad);
+  }
+
+  .fisi__kicker {
+    margin-bottom: 1rem;
+    color: var(--accent);
+    font-size: var(--ds-text-label);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .fisi__copy .home-text {
+    margin-top: 1.4rem;
+  }
+
+  .fisi__copy .home-soft {
+    margin-top: 0.8rem;
+  }
+
+  .fisi__facts {
+    display: grid;
+    gap: 0.45rem;
+    margin: 1.6rem 0 1.8rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.2rem;
+    font-size: var(--ds-text-sm);
+  }
+
+  .fisi__facts li {
+    padding-left: 1.1rem;
+    background: linear-gradient(var(--accent), var(--accent)) 0 0.62em / 0.45rem 1px no-repeat;
+  }
+
+  .fisi__acts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .fisi__acts .home-btn {
+    margin-bottom: 0.5rem;
+  }
+
+  .fisi__next {
+    max-width: 46ch;
+    margin-top: 1.6rem;
+    color: var(--muted);
+    font-size: var(--ds-text-sm);
+  }
+
+  .fisi__shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  @media (max-width: 800px) {
+    .fisi {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
