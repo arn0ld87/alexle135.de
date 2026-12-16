@@ -6,6 +6,7 @@ import { isPublishedBlogPost } from '../utils/content';
 import { selectTools } from '../lib/home/tools';
 import { selectPosts } from '../lib/home/logbook';
 import Hero from '../components/home/Hero.astro';
+import FisiTool from '../components/home/FisiTool.astro';
 import LinuxKrimi from '../components/home/LinuxKrimi.astro';
 import Tools from '../components/home/Tools.astro';
 import Themes from '../components/home/Themes.astro';
@@ -16,7 +17,7 @@ import Contact from '../components/home/Contact';
 // Die Startseite bleibt SSR und löst keine Bildtransformation aus (D-41).
 import portrait from '../assets/portrait/alex-portrait.webp';
 
-// Hauptprojekt ist der Linux-Krimi (Staffel 2); Text und Links kommen aus dem Projekteintrag.
+// Hauptprojekt ist das FISI-Prüfwerkzeug (FisiTool.astro), danach der Linux-Krimi (Staffel 2); Text und Links kommen aus dem Projekteintrag.
 // Fehlt der Eintrag, entfällt der Abschnitt.
 const krimi = await getEntry('projects', 'linux-krimi-staffel-2');
 // Weitere Projekte: Auswahl und Reihenfolge in tools.ts, Inhalt aus der Collection.
@@ -67,6 +68,7 @@ const blogRows = selectPosts(publishedPosts, 5);
 >
   <main class="home">
     <Hero />
+    <FisiTool />
     {krimi && <LinuxKrimi project={krimi} />}
     <Tools rows={toolRows} />
     <Themes />

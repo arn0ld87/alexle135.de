@@ -1,7 +1,7 @@
 ---
 /**
- * Hauptprojekt der Startseite: Linux-Krimi, Staffel 2. Steht direkt unter dem Hero und trägt das
- * Sprungziel `#projekte` der Hero-Aktion.
+ * Zweites Projekt der Startseite: Linux-Krimi, Staffel 2. Steht unter dem FISI-Prüfwerkzeug
+ * (FisiTool.astro), das das Sprungziel `#projekte` der Hero-Aktion trägt.
  *
  * Statt der Titelkarte, die einen veralteten Stand nennt, zeigt der Abschnitt ein echtes Bild des
  * Spiels: das Terminal mit Befehlen auf dem Server rw-srv01 (Aufnahme der Mac-App, Quelle
@@ -21,7 +21,7 @@ const { project } = Astro.props;
 const { summary, appUrl } = project.data;
 ---
 
-<section class="krimi" id="projekte" aria-labelledby="krimi-title">
+<section class="krimi" id="krimi" aria-labelledby="krimi-title">
   <div class="krimi__copy">
     <h2 id="krimi-title" class="home-h2">Ein Linux-Krimi</h2>
     <p class="home-text">{summary}</p>
