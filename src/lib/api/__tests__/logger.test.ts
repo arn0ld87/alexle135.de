@@ -115,7 +115,7 @@ describe('logRequestCompletion', () => {
 
     logRequestCompletion({
       requestId: 'req-5',
-      route: '/api/analyze',
+      route: '/api/contact',
       method: 'POST',
       status: 500,
       durationMs: 5,

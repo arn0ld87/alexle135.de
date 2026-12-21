@@ -248,7 +248,7 @@ jobs:
 
             if [ ! -f .env ]; then
               echo "ERROR: /home/alex/alexle-vsco-src/.env is missing."
-              echo "Set DATABASE_URL, BETTER_AUTH_SECRET, GEMINI_API_KEY etc. before next deploy."
+              echo "Set DATABASE_URL, BETTER_AUTH_SECRET etc. before next deploy."
               exit 1
             fi
 
@@ -258,15 +258,14 @@ jobs:
             . ./.env
             set +a
 
-            if [ -z "${DATABASE_URL:-}" ] || [ -z "${BETTER_AUTH_SECRET:-}" ] || [ -z "${GEMINI_API_KEY:-}" ]; then
-              echo "ERROR: DATABASE_URL / BETTER_AUTH_SECRET / GEMINI_API_KEY missing in .env — runtime would fail"
+            if [ -z "${DATABASE_URL:-}" ] || [ -z "${BETTER_AUTH_SECRET:-}" ]; then
+              echo "ERROR: DATABASE_URL / BETTER_AUTH_SECRET missing in .env — runtime would fail"
               exit 1
             fi
 
             echo "--- env check"
             echo "DATABASE_URL is set: ${#DATABASE_URL} chars"
             echo "BETTER_AUTH_SECRET is set: ${#BETTER_AUTH_SECRET} chars"
-            echo "GEMINI_API_KEY is set: ${#GEMINI_API_KEY} chars"
 
             # --- Rollback-Vorbereitung (#289) ---
             # Kurzer, unveränderlicher Tag pro Deploy (<sha12>), gebaut und

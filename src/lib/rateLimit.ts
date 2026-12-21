@@ -41,8 +41,6 @@ type BucketConfig = {
 const BUCKETS = {
   contact: { max: 3, windowMs: 10 * 60 * 1000 },
   login: { max: 10, windowMs: 15 * 60 * 1000 },
-  'ai-tutor': { max: 20, windowMs: 60 * 60 * 1000 },
-  analyze: { max: 10, windowMs: 60 * 60 * 1000 },
   'admin-api': { max: 60, windowMs: 60 * 1000 },
 } satisfies Record<string, BucketConfig>;
 
@@ -261,7 +259,7 @@ export class PostgresRateLimitStore implements RateLimitStore {
         // Schwelle = LÄNGSTES Bucket-Fenster, nicht config.windowMs: die
         // Tabelle enthält Einträge ALLER Buckets. Mit dem Fenster des gerade
         // aktiven Buckets (z. B. admin-api, 60 s) würden aktive Einträge
-        // langlebigerer Buckets (ai-tutor/analyze, 60 min) gelöscht und deren
+        // langlebigerer Buckets (login, 15 min) gelöscht und deren
         // Limits zurückgesetzt (Gemini-Finding, PR #277).
         void database
           .query('delete from rate_limit_hits where window_start < $1', [

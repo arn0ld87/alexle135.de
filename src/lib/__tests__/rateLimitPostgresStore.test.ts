@@ -112,10 +112,10 @@ describe('PostgresRateLimitStore', () => {
     );
     expect(cleanupCall).toBeDefined();
     // … darf aber nur Einträge löschen, die älter sind als das LÄNGSTE
-    // Bucket-Fenster (ai-tutor/analyze: 60 min). Mit now - 60_000 würden
+    // Bucket-Fenster (login: 15 min). Mit now - 60_000 würden
     // aktive Einträge langlebigerer Buckets aus der gemeinsamen Tabelle
     // entfernt und deren Limits zurückgesetzt (Gemini-Finding, PR #277).
-    const MAX_BUCKET_WINDOW_MS = 60 * 60 * 1000;
+    const MAX_BUCKET_WINDOW_MS = 15 * 60 * 1000;
     expect(cleanupCall![1]).toEqual([now - MAX_BUCKET_WINDOW_MS]);
   });
 

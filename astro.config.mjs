@@ -115,7 +115,6 @@ export default defineConfig({
       'micromark-util-subtokenize',
     ],
     define: {
-      // Removed GEMINI_API_KEY define to prevent client-side exposure
       // Build-Datum für die Betriebszeile im Footer (JJJJ-MM-TT, UTC). Die Konfiguration
       // läuft zur Build-Zeit, das Datum ist also das des Builds und nicht das des Requests.
       'import.meta.env.PUBLIC_BUILD_DATE': JSON.stringify(new Date().toISOString().slice(0, 10)),
