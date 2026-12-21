@@ -84,6 +84,51 @@ describe('middleware', () => {
     expect(response.headers.get('Content-Security-Policy')).not.toContain('supabase');
   });
 
+  it('serves Markdown for the homepage when the client asks for text/markdown', async () => {
+    const { context } = createContext('/', {}, { headers: { Accept: 'text/markdown' } });
+    const next = vi.fn();
+
+    const response = await onRequest(context as never, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+    expect(response.headers.get('Vary')).toBe('Accept');
+    expect(response.headers.get('Content-Signal')).toContain('ai-train=no');
+    expect(response.headers.get('Content-Security-Policy')).toContain("default-src 'self'");
+  });
+
+  it('keeps HTML for browsers on the homepage and adds Link and Vary headers', async () => {
+    const { context } = createContext(
+      '/',
+      {},
+      { headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } }
+    );
+    const next = vi
+      .fn()
+      .mockResolvedValue(
+        new Response('<html></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })
+      );
+
+    const response = await onRequest(context as never, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(response.headers.get('Content-Type')).toBe('text/html');
+    expect(response.headers.get('Vary')).toBe('Accept');
+    expect(response.headers.get('Link')).toContain('</llms.txt>; rel="describedby"');
+  });
+
+  it('does not negotiate Markdown on other public routes', async () => {
+    const { context } = createContext('/kontakt/', {}, { headers: { Accept: 'text/markdown' } });
+    const next = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    const response = await onRequest(context as never, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(response.headers.get('Link')).toBeNull();
+    expect(response.headers.get('Vary')).toBeNull();
+  });
+
   it.each(['/projekte/terminal-missionen/app/', '/projekte/windows-terminal-missionen/app/'])(
     'sets the mission CSP without isolation headers for %s',
     async (pathname) => {
