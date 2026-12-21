@@ -27,6 +27,15 @@ overrides:
   'joi@>=17.0.0 <17.13.8': '17.13.8'
   'zod@>=4.0.0 <4.6.6': '4.6.7'
   'undici@>=8.0.0 <8.12.2': '8.12.3'
+  'vite@>=8.3.0 <8.3.7': '8.3.8'
+
+# vite 8.3.8 pulls rolldown 1.2.19, whose optional WASI binding pins @emnapi/runtime 2.0.0-beta.2.
+# @astrojs/astro2tsx leaves the @emnapi/runtime peer of @napi-rs/wasm-runtime unresolved, so pnpm
+# would pick that beta and `astro check` crashes on exit. Pin the peer to the 1.x line used before.
+packageExtensions:
+  '@astrojs/astro2tsx@0.1.3':
+    dependencies:
+      '@emnapi/runtime': 1.11.3
 
 onlyBuiltDependencies:
   - esbuild
