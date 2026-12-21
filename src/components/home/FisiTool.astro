@@ -8,8 +8,6 @@
  * in `public/media/fisi/`, weil `astro:assets` auf der SSR-Startseite keine Varianten erzeugt; eine
  * Breite reicht, das Bildbudget der Startseite (homeRasterKb) zählt jede Adresse.
  *
- * Der Status bleibt ehrlich: Heute läuft das Werkzeug lokal mit Claude Code. Web-Version und
- * Apps sind angekündigt, nicht verlinkt, solange es sie nicht gibt.
  */
 const REPO = 'https://github.com/arn0ld87/FiSi_GUI';
 ---
@@ -33,12 +31,13 @@ const REPO = 'https://github.com/arn0ld87/FiSi_GUI';
       <li>Jeder Befund nennt Zeile, Regel und Herkunft</li>
     </ul>
     <div class="fisi__acts">
-      <a class="home-btn" href={REPO}>Zum Projekt auf GitHub</a>
+      <a class="home-btn" href="https://fisi.alex-schneider.dev/">Web-Beta öffnen</a>
+      <a class="home-go" href={REPO}>Zum Projekt auf GitHub</a>
       <a class="home-go" href="/fisi/">Lernpfad für FISI-Umschüler</a>
     </div>
     <p class="fisi__next">
-      Heute lokal mit Claude Code. Als Nächstes: eine Web-Version mit eigenem API-Schlüssel und Apps
-      für Mac, Windows, Linux und iPhone.
+      Den Antrag und die Dokumentation prüfst Du ohne KI direkt im Browser. Für die optionalen
+      KI-Funktionen brauchst Du einen eigenen API-Schlüssel.
     </p>
   </div>
   <img
