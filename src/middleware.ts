@@ -1,5 +1,11 @@
 import { defineMiddleware } from 'astro:middleware';
 import { appendSetCookieHeaders, getAdminSession } from './lib/adminSession';
+import {
+  HOMEPAGE_PATH,
+  decorateHomepageResponse,
+  markdownResponse,
+  prefersMarkdown,
+} from './lib/agentDiscovery';
 import { enforceLimit } from './lib/rateLimit';
 import { getSecurityHeaders } from './lib/security-headers';
 
@@ -57,6 +63,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     !pathname.startsWith('/api/auth');
 
   if (!isAdminApi && !isAdminPage) {
+    if (pathname === HOMEPAGE_PATH && (method === 'GET' || method === 'HEAD')) {
+      if (prefersMarkdown(context.request.headers.get('accept'))) {
+        return withSecurityHeaders(markdownResponse(method), pathname);
+      }
+      return withSecurityHeaders(decorateHomepageResponse(await next()), pathname);
+    }
     return withSecurityHeaders(await next(), pathname);
   }
 
