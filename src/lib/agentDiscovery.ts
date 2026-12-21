@@ -27,11 +27,14 @@ export const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=no';
 
 export const HOMEPAGE_MARKDOWN = llmsTxt;
 
-function mediaQuality(accept: string, mediaType: string): number {
-  let best = 0;
-  for (const part of accept.split(',')) {
+interface MediaRange {
+  type: string;
+  q: number;
+}
+
+function parseAccept(accept: string): MediaRange[] {
+  return accept.split(',').map((part) => {
     const [rawType, ...params] = part.trim().toLowerCase().split(';');
-    if (rawType.trim() !== mediaType) continue;
     let q = 1;
     for (const param of params) {
       const [key, value] = param.trim().split('=');
@@ -40,20 +43,40 @@ function mediaQuality(accept: string, mediaType: string): number {
         q = Number.isFinite(parsed) ? parsed : 0;
       }
     }
-    best = Math.max(best, q);
-  }
-  return best;
+    return { type: rawType.trim(), q };
+  });
+}
+
+/** Quality of an exactly listed media type; 0 if it is not listed. */
+function exactQuality(ranges: MediaRange[], mediaType: string): number {
+  const matches = ranges.filter((range) => range.type === mediaType);
+  return matches.length ? Math.max(...matches.map((range) => range.q)) : 0;
 }
 
 /**
- * True when the client explicitly asks for Markdown and does not prefer HTML.
- * Browsers send `text/html` (and only a wildcard for anything else), so they
- * keep getting HTML.
+ * Quality of a media type per RFC 9110 §12.5.1: the most specific matching
+ * range wins (`text/html` over `text/*` over `*\/*`).
+ */
+function effectiveQuality(ranges: MediaRange[], mediaType: string): number {
+  const [major] = mediaType.split('/');
+  for (const candidate of [mediaType, `${major}/*`, '*/*']) {
+    if (ranges.some((range) => range.type === candidate)) {
+      return exactQuality(ranges, candidate);
+    }
+  }
+  return 0;
+}
+
+/**
+ * True when the client explicitly asks for Markdown and does not prefer HTML,
+ * also not through a wildcard. Browsers send `text/html`, so they keep
+ * getting HTML.
  */
 export function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
-  const markdown = mediaQuality(accept, 'text/markdown');
-  return markdown > 0 && markdown >= mediaQuality(accept, 'text/html');
+  const ranges = parseAccept(accept);
+  const markdown = exactQuality(ranges, 'text/markdown');
+  return markdown > 0 && markdown >= effectiveQuality(ranges, 'text/html');
 }
 
 /** Adds `value` to the response's `Vary` header without dropping existing entries. */

@@ -16,6 +16,9 @@ describe('prefersMarkdown', () => {
     ['text/html;q=0.5, text/markdown', true],
     ['text/markdown;q=0.8, text/html;q=0.8', true],
     ['TEXT/MARKDOWN', true],
+    ['text/markdown, */*;q=0.8', true],
+    ['text/markdown, text/*;q=0.5', true],
+    ['text/markdown;q=0.9, text/*;q=1, text/html;q=0.1', true],
   ])('returns true for %s', (accept, expected) => {
     expect(prefersMarkdown(accept)).toBe(expected);
   });
@@ -27,6 +30,8 @@ describe('prefersMarkdown', () => {
     ['text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'],
     ['text/html, text/markdown;q=0.5'],
     ['text/markdown;q=0'],
+    ['text/markdown;q=0.1, text/*;q=1'],
+    ['text/markdown;q=0.1, */*;q=1'],
   ])('returns false for %s', (accept) => {
     expect(prefersMarkdown(accept)).toBe(false);
   });
