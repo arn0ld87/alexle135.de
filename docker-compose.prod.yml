@@ -53,7 +53,6 @@ services:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL muss gesetzt sein}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET muss gesetzt sein}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://alex-schneider.dev}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY muss gesetzt sein}
       CONTACT_IP_SALT: ${CONTACT_IP_SALT:-}
       # Traefik ist hier GARANTIERT der einzige Hop vor diesem Container (kein
       # zusätzlicher CDN/Proxy davor) — deshalb darf src/lib/rateLimit.ts dem

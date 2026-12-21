@@ -166,7 +166,6 @@ jobs:
       # Dummy-Secret nur für diesen Wegwerf-CI-Lauf — kein echtes Produktions-Secret.
       BETTER_AUTH_SECRET: ci-e2e-only-dummy-secret-not-used-in-prod-32chars
       BETTER_AUTH_URL: http://localhost:4321
-      GEMINI_API_KEY: ci-e2e-only-dummy-key-not-used-in-prod
       HOST: localhost
       PORT: '4321'
     steps:
@@ -311,7 +310,6 @@ jobs:
             -e DATABASE_URL=postgresql://test:test@localhost:5432/alexle135_docker \
             -e BETTER_AUTH_SECRET=ci-docker-only-dummy-secret-not-used-in-prod-32chars \
             -e BETTER_AUTH_URL=http://localhost:3000 \
-            -e GEMINI_API_KEY=ci-docker-only-dummy-key-not-used-in-prod \
             alexle135:ci
 
       - name: Auf Container-Health warten

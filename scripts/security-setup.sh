@@ -54,10 +54,6 @@ SMTP_FROM_EMAIL=REPLACE_WITH_GMAIL_ADDRESS
 SMTP_FROM_NAME=Alexander Schneider - alex-schneider.dev
 SMTP_TO_EMAIL=schneider@alex-schneider.dev
 
-# Gemini API for AI-Tutor
-# Neu generieren: https://aistudio.google.com/apikey
-GEMINI_API_KEY=REPLACE_WITH_FRESH_KEY_FROM_https://aistudio.google.com/apikey
-
 # CSRF Secret (wird automatisch generiert)
 CSRF_SECRET=WIRD_AUTOMATISCH_GENERIERT
 ENVEOF
@@ -109,7 +105,6 @@ echo ""
 echo "1. Neue API-Keys generieren (ALLE alten sind kompromittiert!):"
 echo "   - GitHub OAuth: https://github.com/settings/developers"
 echo "   - Gmail App-Passwort: https://myaccount.google.com/apppasswords"
-echo "   - Gemini API: https://aistudio.google.com/apikey"
 echo ""
 echo "2. Keys in /var/www/data/.env eintragen:"
 echo "   sudo nano /var/www/data/.env"

@@ -39,7 +39,7 @@ Die Entwicklungsumgebung läuft anschließend unter <http://localhost:4321>.
 Eine Vorlage für die benötigten Umgebungsvariablen liegt in `.env.example`.
 
 Für Datenbank-, Auth- und API-Funktionen werden je nach Aufgabe
-`DATABASE_URL`, `BETTER_AUTH_SECRET`, `GEMINI_API_KEY` und optional
+`DATABASE_URL`, `BETTER_AUTH_SECRET` und optional
 `CONTACT_IP_SALT` benötigt. Secrets gehören ausschließlich in lokale
 oder serverseitige Environment-Dateien und niemals ins Repository.
 Runtime-Secrets wie `DATABASE_URL` und `BETTER_AUTH_SECRET` werden nicht

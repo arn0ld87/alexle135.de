@@ -142,7 +142,7 @@ describe('rateLimit', () => {
       const req = makeRequest(null);
       for (let i = 0; i < 3; i++) await checkLimit(req, 'contact', '203.0.113.30');
       expect((await checkLimit(req, 'contact', '203.0.113.30')).ok).toBe(false);
-      expect((await checkLimit(req, 'ai-tutor', '203.0.113.30')).ok).toBe(true);
+      expect((await checkLimit(req, 'login', '203.0.113.30')).ok).toBe(true);
     });
 
     it('enforces the bucket under parallel requests (atomic consume)', async () => {

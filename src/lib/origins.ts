@@ -1,8 +1,8 @@
 // Single source of truth für die Origin-Allowlist schreibender Endpunkte.
 //
-// Hintergrund: Die Liste war bisher pro Route kopiert (contact, ai-tutor,
-// analyze, auth/login, auth/logout). Neue Konsumenten importieren hier, damit
-// eine Domain-Erweiterung nicht an fünf Stellen nachgezogen werden muss. Die
+// Hintergrund: Die Liste war bisher pro Route kopiert (contact,
+// auth/login, auth/logout). Neue Konsumenten importieren hier, damit
+// eine Domain-Erweiterung nicht an mehreren Stellen nachgezogen werden muss. Die
 // Migration der bestehenden Kopien ist bewusst nicht Teil dieses Fixes
 // (Audit-Befund F-12, eigener PR).
 
