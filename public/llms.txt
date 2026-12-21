@@ -5,8 +5,9 @@
 ## Kernseiten
 
 - [Startseite](https://alex-schneider.dev/) — Hero, Leistungsüberblick, aktuelle Blog-Artikel.
-- [Über mich](https://alex-schneider.dev/ueber-mich/) — Werdegang (Bundeswehr, Post, Handel, Selbstständigkeit, jetzt FISI), Homelab-Inventar (Contabo-VPS mit ~48 Docker-Containern, Tailscale, AdGuard, CachyOS), KI-Projekte Hermes und Agora.
-- [Projekte](https://alex-schneider.dev/projekte/) — Übersicht eigener Tools und Lernprodukte (Terminal-Missionen, IHK-Radar, ROI-Rechner, Docker-Compose-Builder).
+- [Über mich](https://alex-schneider.dev/ueber-mich/) — Werdegang (Bundeswehr, Post, Handel, Selbstständigkeit, jetzt FISI), Homelab-Inventar (ARM-VPS bei Netcup mit Docker-Diensten hinter Traefik, Tailscale, AdGuard, CachyOS), KI-Projekte Hermes und Agora.
+- [Ein Linux-Krimi · Staffel 2](https://alex-schneider.dev/projekte/linux-krimi-staffel-2/) — Hauptprojekt: Lernspiel in einem echten Alpine Linux. Als Junior-Pentester Spuren eines Eindringlings finden und mit gesicherten Belegen beweisen, wer es war. Episode 0 bis 3 im Browser, die ganze Staffel als App für Mac und Windows.
+- [Projekte](https://alex-schneider.dev/projekte/) — Übersicht eigener Tools und Lernprodukte (Linux-Krimi, Terminal-Missionen, IHK-Radar, ROI-Rechner, Docker-Compose-Builder).
 - [Blog](https://alex-schneider.dev/blog/) — Archiv mit technischen Tutorials und Feldnotizen.
 - [Kontakt](https://alex-schneider.dev/kontakt/) — Kontaktformular, E-Mail und Telefon.
 
@@ -19,7 +20,7 @@
 - [systemd-Timer als Cron-Alternative](https://alex-schneider.dev/blog/systemd-timer-cron-alternative-tutorial/) — OnCalendar-Syntax, systemctl list-timers.
 - [nala statt apt auf Debian/Ubuntu](https://alex-schneider.dev/blog/nala-apt-alternative-debian-ubuntu/) — parallele Downloads, History-Undo, bessere Ausgabe.
 - [Selfhosted ohne Google (2025)](https://alex-schneider.dev/blog/selfhosted-setup-2025-ohne-google/) — Ersatz-Stack für Google-Dienste auf eigenem Server.
-- [Ollama-Performance auf ARM Macs](https://alex-schneider.dev/blog/vibe-coding-gemini-3-google-ai-studio/) — Benchmark lokale vs. Cloud-Modelle.
+- [Vibe Coding Tutorial: Apps mit Google AI Studio](https://alex-schneider.dev/blog/vibe-coding-gemini-3-google-ai-studio/) — Apps mit Gemini 3 Pro bauen, vom Prompt bis zur fertigen Anwendung.
 
 ## Optional
 
