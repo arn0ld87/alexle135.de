@@ -139,19 +139,20 @@ Alle Primitive sind in `src/styles/systemwerk.css` definiert und lesen nur Token
 ## Bildmarke
 
 - Schriftzug: „Alex-Schneider.dev“ als Inline-SVG in `src/components/v2/Wordmark.astro`, gezeichnet aus Archivo (breit und kräftig, „.dev“ leichter). Die Buchstaben erben die Textfarbe (`currentColor`), der Bindestrich liest `--accent`. Er steht in der Kopfzeile und ist vor Hilfstechnik verborgen; der Link darum trägt den Namen im `aria-label`. Feste Dateien: `public/brand/as-logo-domain.svg` (heller Grund), `as-logo-domain-on-dark.svg`, `as-logo-name-mono.svg` und `as-logo-name-on-black.svg`.
-- Kurzzeichen: das „A“ aus derselben Schrift, der Querstrich in Eisblau. Quelle ist `public/brand/as-mark.svg`, dazu `as-mark-mono.svg`. Es dient nur dort, wo der Schriftzug zu klein würde: Favicon, App-Icons und Vorschaubilder.
+- Symbol: ein Bogen mit orangem Keil. Quelle ist `public/brand/as-mark.svg` (auf dunkler Fläche), dazu einfarbig `as-mark-mono.svg`. Es steht dort, wo der Schriftzug zu klein würde: Favicon, App-Icons und Vorschaubilder. Die Form wird nicht nachgezeichnet oder verändert.
+- Farben des Symbols: Keil `#ef622e`, Bogen `#eceeef` auf dunklem und `#273034` auf hellem Grund. Das Orange gehört nur zum Logo; der Akzent der Seite bleibt Eisblau.
 
 ## OG-Bilder
 
 Die Bilder für geteilte Links (`og:image`, `twitter:image`) entstehen serverseitig in `src/lib/og.ts` und folgen der dunklen Palette der Seite. Die Karten für Beiträge und Projekte haben keinen Verlauf, keinen Glow und keinen Filter; nur im Standard-Banner läuft das Foto links in den Grund aus.
 
-- Maße und Farben: 1200 × 630 px, Rand 72 px, Grund `#07090b`, Text `#eef1f3`, Nebentext `#a9b0b6`, Linie `#2a2e32`, Akzent `#b9dcf0`. Der Renderer führt sie als Konstanten, weil er keine CSS-Variablen liest; bei einer Änderung der Seitenpalette ziehen sie von Hand nach.
+- Maße und Farben: 1200 × 630 px, Rand 72 px, Grund `#07090b`, Text `#eef1f3`, Nebentext `#a9b0b6`, Linie `#2a2e32`, Logo `#eceeef` und `#ef622e`. Der Renderer führt sie als Konstanten, weil er keine CSS-Variablen liest; bei einer Änderung der Seitenpalette ziehen sie von Hand nach.
 - Schriften: Archivo (Instanz `ArchivoOG-Wide.ttf`) für Titel, Art und Meta, Geist Mono (`GeistMono-Regular.ttf`) nur für die Domain. Beide liegen unter `public/fonts/og/`. Fehlen sie, rendert er mit Systemschriften und schreibt eine Warnung; in einem Container ohne Systemschriften bliebe der Text dann leer.
-- Kopf: oben links die Bildmarke (64 px), daneben klein die Art „Blog“ oder „Projekt“.
+- Kopf: oben links das Symbol (64 px breit), daneben klein die Art „Blog“ oder „Projekt“.
 - Titel: Größenleiter 80 px bis zu zwei Zeilen, 72 px bei drei Zeilen, sonst 64 px; höchstens drei Zeilen. Ein längerer Titel endet an einer Wortgrenze mit „…“. Ein leerer Titel zeigt „alex-schneider.dev“.
 - Fußzeile: links „alex-schneider.dev“, rechts die Meta-Zeile, darüber eine Linie. Blog: Datum und Lesezeit als „TT.MM.JJJJ · n MIN.“. Projekt: die ersten drei Einträge des Stacks, getrennt durch „ / “. Fehlt eine Angabe, fehlt sie im Bild.
 - Inhalt: Ein OG-Bild zeigt nur, was im Eintrag steht, und die festen Bezeichner der Seite; keine Kennzahlen, Auszeichnungen oder Zustände. Die Abbildung von Eintrag auf Art und Meta steht in `src/lib/ogMeta.ts`.
-- Standard-Banner: `public/media/alexle135-og-banner.png` (1200 × 630 px) entsteht mit `renderOgBannerPng(photo)`: links Bildmarke, Name und „Server, Agenten und ein Krimi“, rechts das Hero-Foto, übergeben als data-URI (JPEG oder PNG). Auf dem Gegenstand im Foto steht kein Text. Der Pfad bleibt stabil, weil er in Social-Caches steht; bei Änderungen am Renderer wird die Datei neu erzeugt und überschrieben.
+- Standard-Banner: `public/media/alexle135-og-banner.png` (1200 × 630 px) entsteht mit `renderOgBannerPng(photo)`: links Symbol, Name und „Server, Agenten und ein Krimi“, rechts das Hero-Foto, übergeben als data-URI (JPEG oder PNG). Auf dem Gegenstand im Foto steht kein Text. Der Pfad bleibt stabil, weil er in Social-Caches steht; bei Änderungen am Renderer wird die Datei neu erzeugt und überschrieben.
 - Cache und Version: Die OG-Routen sind ein Jahr als `immutable` gecacht. Deshalb trägt jede Bild-Adresse der dynamischen Bilder und des Standard-Banners den Parameter `v` mit dem Wert aus `src/lib/ogVersion.ts`. Bei jeder sichtbaren Änderung am Renderer oder am Banner wird dieser Wert erhöht; ein eigenes Bild, das eine Seite übergibt, bleibt unversioniert.
 
 ## Bilder

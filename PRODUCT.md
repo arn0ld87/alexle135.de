@@ -36,7 +36,7 @@ Alles, was hier gezeigt wird, hat Alex selbst gebaut oder selbst ausprobiert, un
 ## Brand Commitments
 
 - Name: Alexander Schneider, Domain `alex-schneider.dev`.
-- Logo: Schriftzug „Alex-Schneider.dev“ (`src/components/v2/Wordmark.astro`), Kurzzeichen `public/brand/as-mark.svg`.
+- Logo: Schriftzug „Alex-Schneider.dev“ (`src/components/v2/Wordmark.astro`), Bildmarke `public/brand/as-mark.svg` (Bogen mit orangem Keil).
 - Ton: Ich-Form, direkt, ohne Schönfärberei. Deutsch, Du-Ansprache.
 - Vom Nutzer gesetzt (2026-12-15): asymmetrisches Editorial-/Swiss-Raster, markante Typografie, mutige Kontraste. Keine Lila-/Blau-Verläufe, keine verschachtelten Karten, kein SaaS-Template, keine Bilder mit 3D-/Plastik-Look.
 
