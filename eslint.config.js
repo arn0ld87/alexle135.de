@@ -17,7 +17,6 @@ export default [
       'projekte/**',
       'netlify/**',
       '_astro/**',
-      'src/components/terminal/**',
       'src/components/interactive/WebContainerTerminal.tsx',
     ],
   },

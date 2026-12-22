@@ -27,7 +27,7 @@ Seiten. Strukturierte Inhalte liegen in Astro Content Collections und werden in
   `astro:assets` auf der SSR-Startseite keine Varianten erzeugt. Das
   Kontaktformular (`Contact.tsx`) behält Versandweg, Honeypot und Fehlermeldungen.
   Die Startseite wird weiterhin pro Anfrage gerendert.
-- `src/content/` enthält Blogbeiträge, Projekte, Legal-Inhalte und strukturierte
+- `src/content/` enthält Blogbeiträge, Projekte und strukturierte
   JSON-Inhalte.
 - `src/lib/` bündelt Serverlogik für Auth, Datenbankzugriff, Rate-Limits,
   dynamische OG-Bilder und fachliche Hilfsfunktionen.
