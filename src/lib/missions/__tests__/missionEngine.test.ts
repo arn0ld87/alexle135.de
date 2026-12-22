@@ -1,15 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MissionEngine, formatClock, formatDuration, type MissionRunner } from '../missionEngine';
-import { createMissionStore } from '../missionStore';
+import {
+  MissionEngine,
+  formatClock,
+  formatDuration,
+  type EngineEvent,
+  type MissionRunner,
+} from '../missionEngine';
 import type { V86Mission } from '../missionTypes';
 
 const mission: V86Mission = {
   nr: '01',
   id: 'test-mission',
-  track: 'linux',
   title: 'Testmission',
-  difficulty: 'einstieg',
-  durationMin: 5,
   setup: 'SETUP',
   steps: [
     {
@@ -49,20 +51,13 @@ function fakeRunner(state: { a: boolean; b: boolean; flag?: string }) {
   return { runner, scripts };
 }
 
-function memoryStorage() {
-  const data = new Map<string, string>();
-  return {
-    getItem: (k: string) => data.get(k) ?? null,
-    setItem: (k: string, v: string) => void data.set(k, v),
-  };
-}
-
 async function started(state: { a: boolean; b: boolean; flag?: string }, now = () => 1_000) {
   const vm = fakeRunner(state);
-  const store = createMissionStore(memoryStorage());
-  const engine = new MissionEngine(mission, vm.runner, { store, now });
+  const events: EngineEvent[] = [];
+  const engine = new MissionEngine(mission, vm.runner, { now, onEvent: (e) => events.push(e) });
   await engine.start();
-  return { engine, store, ...vm };
+  const geloest = () => events.find((e) => e.type === 'vorfall-geloest');
+  return { engine, geloest, ...vm };
 }
 
 describe('MissionEngine', () => {
@@ -117,10 +112,10 @@ describe('MissionEngine', () => {
     expect((await engine.handle('hint')).text).toBe('Tipp 1/1: Tipp B1');
   });
 
-  it('gibt die Flagge erst im Zielzustand aus und speichert Zeit und Ergebnis', async () => {
+  it('gibt die Flagge erst im Zielzustand aus und meldet Zeit und Ergebnis', async () => {
     let t = 1_000;
     const state = { a: true, b: false };
-    const { engine, store, scripts } = await started(state, () => t);
+    const { engine, geloest, scripts } = await started(state, () => t);
     await engine.handle('check');
     expect((await engine.handle('flag')).exitCode).toBe(1);
 
@@ -131,7 +126,10 @@ describe('MissionEngine', () => {
       'Mission 01 geschafft · Flagge FLAG{zielzustand} · 01:35 · weiter mit `mission next`'
     );
     expect(await engine.handle('flag')).toEqual({ exitCode: 0, text: 'FLAG{zielzustand}' });
-    expect(store.get('test-mission')).toEqual({
+    expect(geloest()).toEqual({
+      type: 'vorfall-geloest',
+      missionId: 'test-mission',
+      hintsUsed: 0,
       flag: 'FLAG{zielzustand}',
       withSolution: false,
       durationMs: 95_000,
@@ -142,21 +140,21 @@ describe('MissionEngine', () => {
 
   it('markiert die Flagge nach solve als „mit Lösung“', async () => {
     const state = { a: true, b: true };
-    const { engine, store } = await started(state);
+    const { engine, geloest } = await started(state);
     expect((await engine.handle('solve')).text).toContain('mkdir projekt');
     await engine.handle('check');
     const reply = await engine.handle('check');
     expect(reply.text).toContain('(mit Lösung)');
-    expect(store.get('test-mission')?.withSolution).toBe(true);
+    expect(geloest()).toMatchObject({ withSolution: true });
   });
 
   it('verweigert eine Flagge, die nicht dem Format entspricht', async () => {
-    const { engine, store } = await started({ a: true, b: true, flag: 'kaputt' });
+    const { engine, geloest } = await started({ a: true, b: true, flag: 'kaputt' });
     await engine.handle('check');
     const reply = await engine.handle('check');
     expect(reply.exitCode).toBe(1);
     expect(engine.snapshot().finishedAt).toBeNull();
-    expect(store.get('test-mission')).toBeUndefined();
+    expect(geloest()).toBeUndefined();
   });
 
   it('entprellt die stille Prüfung: eine neue verdrängt die wartende', async () => {
@@ -250,7 +248,6 @@ describe('MissionEngine', () => {
 // Artefakt existiert, und nur einmal je Änderung (Fingerabdruck über den Agenten).
 const withTarget: V86Mission = {
   ...mission,
-  completionLink: { href: '/blog/agora/', label: 'Mehr zu Agora' },
   steps: [
     {
       ...mission.steps[0],
@@ -368,7 +365,7 @@ describe('MissionEngine: Fast-Meldung, Werkzeugkasten, Abschluss', () => {
     expect(text).toContain('date > heute.txt');
   });
 
-  it('liefert Schrittliste und Abschluss mit Link', async () => {
+  it('liefert Schrittliste und Abschluss', async () => {
     const state = { a: true, b: false, exists: true, fp: 'v1', diag: '' };
     const { engine } = await setup(state);
     expect(engine.snapshot().stepStates).toEqual(['aktuell', 'offen']);
@@ -377,7 +374,6 @@ describe('MissionEngine: Fast-Meldung, Werkzeugkasten, Abschluss', () => {
     state.b = true;
     const reply = await engine.handle('__prompt');
     expect(reply.text).toContain('Mission 01 geschafft · Flagge FLAG{zielzustand} · 00:00');
-    expect(reply.text).toContain('Mehr zu Agora: https://alex-schneider.dev/blog/agora/');
     expect(engine.snapshot().stepStates).toEqual(['erledigt', 'erledigt']);
   });
 

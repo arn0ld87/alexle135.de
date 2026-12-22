@@ -23,7 +23,7 @@ Lernspiel auf echtem Alpine Linux im Browser (v86) unter `/projekte/terminal-mis
 
 **Zielbild, noch nicht umgesetzt:** Mit _(geplant, #372)_ markierte Begriffe gibt es im Code noch nicht. Die Markierungen entfallen mit den Tickets #376 bis #379.
 
-- **Mission:** abgeschlossene Aufgabe mit Nummer (heute 01–08, geplant ab 00), Track (Linux, Git), Stufe (Einstieg, Fortgeschritten, Profi), `setup` und mehreren Schritten. Endet mit einer Flagge.
+- **Mission:** Aufgabe mit `setup` und mehreren Schritten, die mit einer Flagge endet. In der Linux-VM nur noch das interne Format der Engine (`V86Mission`), in das `vorfallAlsMission` jeden Vorfall übersetzt; die früheren Missionen 01–08 sind gelöscht. Als eigene Aufgaben mit Stufe und Dauer gibt es Missionen nur noch im Windows-Terminal. _Vermeiden:_ Mission für Episoden in sichtbaren Texten.
 - **Schritt:** Teilziel einer Mission mit Aufgabe, `verify`-Skript, gestuften Tipps, Lösung und optional Werkzeugkasten, Artefakt und Diagnose.
 - **Zustand statt Befehl:** Geprüft wird, was im Dateisystem oder Git-Repo steht, nie der getippte Befehl. Jeder Weg zum Ziel zählt.
 - **Artefakt** (`target`): Datei oder Pfad, an dem ein Schritt erkennbar ist. Nur wenn es existiert, darf die stille Prüfung einen Fehlschlag melden.
@@ -33,7 +33,7 @@ Lernspiel auf echtem Alpine Linux im Browser (v86) unter `/projekte/terminal-mis
 - **Werkzeugkasten** (`tools`): ein bis drei erklärte Befehle pro Schritt, nur in Einstiegsmissionen. Beispiele lösen die Aufgabe nie direkt.
 - **Glossar:** Erklärsätze für alle Befehle der Missionen in `scripts/mission-image/rootfs-overlay/usr/local/share/mission/glossar.tsv`; einzige Quelle für `erklaer <befehl>` in der VM und den Werkzeugkasten auf der Seite.
 - **Flagge:** `FLAG{…}`, entsteht nur im Zielzustand. „Mit Lösung“, wenn `mission solve` benutzt wurde.
-- **Staffel:** durchgehende Geschichte aus Episoden mit einem Fall als Titel, reine Daten in `src/data/staffeln/staffel-<n>.ts` (Typen in `src/lib/missions/staffelTypes.ts`). Staffel 1 „Fall Kehrwoche“ (#395) löst die Missionen 01–08 ab.
+- **Staffel:** durchgehende Geschichte aus Episoden mit einem Fall als Titel, reine Daten in `src/data/staffeln/staffel-<n>.ts` (Typen in `src/lib/missions/staffelTypes.ts`). Staffel 1 „Fall Kehrwoche“ (#395) hat die Missionen 01–08 abgelöst.
 - **Vorfall** (`vorfall`): Code-Name der Episode (Nummer 0–8): kaputter Ausgangszustand, Schritte mit Pager-Text, Zustandsprüfung und drei Tippstufen (Richtung → Befehl → Lösung), 3–5 Werkzeuge, Beweisstück, Szene. Die Engine führt ihn über `vorfallAlsMission` aus.
 - **Beweisstück:** Karte für die Akte mit festem Code; die Flagge eines Vorfalls ist `FLAG{code}`.
 - **Akte (Ermittlungsakte):** gelöste Vorfälle einer Staffel; erst die volle Akte schaltet das Finale frei. Stand mit Abzeichen und roten Prompts in localStorage (`staffeln:v1`, `staffelStore.ts`); aus dem alten Stand `missionen:v1` fallen nur die abgelösten Missionen 01–08, der Windows-Fortschritt bleibt.

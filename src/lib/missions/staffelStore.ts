@@ -16,7 +16,10 @@ export const STAFFEL_STORE_KEY = 'staffeln:v1';
 /** Staffel 2 hält je Episode nur den Abschluss in der Akte, keinen laufenden Stand. */
 export const STAFFEL2_ID = 'staffel-2';
 export const LEGACY_STORE_KEY = 'missionen:v1';
-/** Die Missionen 01–08, die Staffel 1 ersetzt. */
+/**
+ * Die gelöschten Missionen 01–08, die Staffel 1 ersetzt: feste Liste, nur noch für die Übernahme des
+ * alten Spielstands.
+ */
 export const ABGELOESTE_MISSIONEN = [
   'linux-basics-1',
   'linux-files-1',
