@@ -198,15 +198,8 @@ export class MissionEngine {
     if (this.finished) {
       return `${this.mission.title}: geschafft. Flagge: ${this.flag}`;
     }
-    const { title, description, tools } = this.step;
-    const lines = [`${this.mission.title} · ${this.stepLabel()}: ${title}`, description];
-    if (tools?.length) {
-      lines.push('', 'Werkzeugkasten:');
-      for (const tool of tools) {
-        lines.push(`  ${tool.befehl}  ${tool.erklaerung}`, `      Beispiel: ${tool.beispiel}`);
-      }
-    }
-    return lines.join('\n');
+    const { title, description } = this.step;
+    return `${this.mission.title} · ${this.stepLabel()}: ${title}\n${description}`;
   }
 
   private hint(): MissionReply {

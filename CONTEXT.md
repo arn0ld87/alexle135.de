@@ -24,13 +24,13 @@ Lernspiel auf echtem Alpine Linux im Browser (v86) unter `/projekte/terminal-mis
 **Zielbild, noch nicht umgesetzt:** Mit _(geplant, #372)_ markierte Begriffe gibt es im Code noch nicht. Die Markierungen entfallen mit den Tickets #376 bis #379.
 
 - **Mission:** Aufgabe mit `setup` und mehreren Schritten, die mit einer Flagge endet. In der Linux-VM nur noch das interne Format der Engine (`V86Mission`), in das `vorfallAlsMission` jeden Vorfall übersetzt; die früheren Missionen 01–08 sind gelöscht. Als eigene Aufgaben mit Stufe und Dauer gibt es Missionen nur noch im Windows-Terminal. _Vermeiden:_ Mission für Episoden in sichtbaren Texten.
-- **Schritt:** Teilziel einer Mission mit Aufgabe, `verify`-Skript, gestuften Tipps, Lösung und optional Werkzeugkasten, Artefakt und Diagnose.
+- **Schritt:** Teilziel einer Mission mit Aufgabe, `verify`-Skript, gestuften Tipps, Lösung und optional Artefakt und Diagnose.
 - **Zustand statt Befehl:** Geprüft wird, was im Dateisystem oder Git-Repo steht, nie der getippte Befehl. Jeder Weg zum Ziel zählt.
 - **Artefakt** (`target`): Datei oder Pfad, an dem ein Schritt erkennbar ist. Nur wenn es existiert, darf die stille Prüfung einen Fehlschlag melden.
 - **Stille Prüfung:** `mission __prompt` nach jedem Befehl (`PROMPT_COMMAND`). Meldet Erfolg immer, einen Fehlschlag nur als Fast-Meldung.
 - **Fast-Meldung:** einmalige Rückmeldung je Inhaltsänderung, wenn das Artefakt existiert, aber falsch ist; Text aus der Diagnose, sonst `failMessage`.
 - **Diagnose** (`diagnose`): Skript, das typische Fehler eines Schritts erkennt und eine konkrete Meldung liefert.
-- **Werkzeugkasten** (`tools`): ein bis drei erklärte Befehle pro Schritt, nur in Einstiegsmissionen. Beispiele lösen die Aufgabe nie direkt.
+- **Werkzeugkasten** (`werkzeuge`): drei bis fünf erklärte Befehle je Vorfall. Beispiele lösen die Aufgabe nie direkt.
 - **Glossar:** Erklärsätze für alle Befehle der Missionen in `scripts/mission-image/rootfs-overlay/usr/local/share/mission/glossar.tsv`; einzige Quelle für `erklaer <befehl>` in der VM und den Werkzeugkasten auf der Seite.
 - **Flagge:** `FLAG{…}`, entsteht nur im Zielzustand. „Mit Lösung“, wenn `mission solve` benutzt wurde.
 - **Staffel:** durchgehende Geschichte aus Episoden mit einem Fall als Titel, reine Daten in `src/data/staffeln/staffel-<n>.ts` (Typen in `src/lib/missions/staffelTypes.ts`). Staffel 1 „Fall Kehrwoche“ (#395) hat die Missionen 01–08 abgelöst.
@@ -57,7 +57,7 @@ Lernspiel auf echtem Alpine Linux im Browser (v86) unter `/projekte/terminal-mis
 - **Spielstand (Staffel 2):** gespeichert wird je Episode nur der Abschluss (gelöst, Dauer, Zeitpunkt, genutzte Tipps und Lösung, Vorwurfversuche) in `staffeln:v1` unter `staffel-2`, nie ein laufender Ermittlungsstand. Die VM startet bei jedem Laden frisch; Neuladen oder „Neu starten“ beginnt die laufende Episode von vorn. Ohne `?episode=` setzt die Seite mit der ersten ungelösten Episode fort; „Fortschritt von Staffel 2 löschen“ (mit Bestätigung) löscht nur diese Staffel.
 - **Spielstand-Code** _(geplant, Staffel 2)_: exportierter Stand einer Staffel zum Mitnehmen auf ein anderes Gerät, ohne Konto (ADR 0005).
 - **Abzeichen:** Auszeichnung nach Regel (ohne Tipp, schnell, nie Lösung, rote Prompts), je Staffel einmal.
-- **Gesamtlauf:** Summe der Zeiten aller Missionen ohne Mission 00 „Erster Tag“.
+- **Gesamtlauf:** Summe der Zeiten aller Episoden einer Staffel ohne Episode 0 „Erster Tag“.
 - **Agent:** `mission-agent` in der VM, läuft als root an der zweiten seriellen Schnittstelle und führt `setup`, `verify`, `diagnose` und `flag` unsichtbar aus.
 - **Azubi:** Benutzer `azubi` der Person am Terminal, Home `/home/azubi`, Host `alex-schneider` (FQDN `alex-schneider.dev`).
 - **Alex (Benutzer):** `alex` (UID 1001, meldet sich nie an) besitzt die Welt der Missionen (Notizen, Logs, Repos). Alle Inhalte sind fiktiv.

@@ -39,7 +39,7 @@ export function Button({
   // Ein <a> ohne href ist weder fokussierbar noch per Enter auslösbar; role hält die Semantik.
   const disabledLink = Boolean(href) && disabled;
   const target = disabledLink ? { role: 'link' } : href ? { href } : { type, disabled };
-  const passed = disabledLink
+  const forwardedProps = disabledLink
     ? Object.fromEntries(
         Object.entries(rest).filter(([key]) => key !== 'tabIndex' && !/^on[A-Z]/.test(key))
       )
@@ -52,7 +52,7 @@ export function Button({
     'data-loading': loading ? 'true' : undefined,
     'aria-disabled': disabled ? 'true' : undefined,
     ...target,
-    ...passed,
+    ...forwardedProps,
   };
   return (
     <Tag {...props}>

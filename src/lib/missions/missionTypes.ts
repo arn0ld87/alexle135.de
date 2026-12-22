@@ -28,8 +28,6 @@ export interface MissionStep {
   solution: string;
   /** Knappe Rückmeldung bei `mission check`, wenn der Zustand noch nicht stimmt. */
   failMessage?: string;
-  /** Werkzeugkasten (1–3 erklärte Befehle), nur in Einstiegsmissionen. */
-  tools?: MissionTool[];
   /**
    * Artefakt: Pfad (relativ zum Home), an dem der Schritt erkennbar ist. Nur wenn es existiert,
    * meldet die stille Prüfung einen Fehlschlag (Fast-Meldung), und nur einmal je Änderung.

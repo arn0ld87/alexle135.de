@@ -253,14 +253,6 @@ const withTarget: V86Mission = {
       ...mission.steps[0],
       target: 'antwort.txt',
       diagnose: 'DIAG_A',
-      tools: [
-        { befehl: 'whoami', erklaerung: 'Zeigt deinen Benutzernamen.', beispiel: 'whoami' },
-        {
-          befehl: '>',
-          erklaerung: 'Leitet die Ausgabe in eine Datei.',
-          beispiel: 'date > heute.txt',
-        },
-      ],
     },
     mission.steps[1],
   ],
@@ -297,7 +289,7 @@ function artefactRunner(state: {
   return { runner, scripts };
 }
 
-describe('MissionEngine: Fast-Meldung, Werkzeugkasten, Abschluss', () => {
+describe('MissionEngine: Fast-Meldung, Abschluss', () => {
   async function setup(
     state: Parameters<typeof artefactRunner>[0],
     onNext?: () => Promise<{ exitCode: number; text: string }>
@@ -355,14 +347,6 @@ describe('MissionEngine: Fast-Meldung, Werkzeugkasten, Abschluss', () => {
     state.exists = true;
     expect((await engine.handle('check')).text).toBe('projekt fehlt noch.');
     expect(await engine.handle('__prompt')).toEqual({ exitCode: 0, text: '' });
-  });
-
-  it('zeigt den Werkzeugkasten in mission status', async () => {
-    const { engine } = await setup({ a: false, exists: false, fp: '', diag: '' });
-    const { text } = await engine.handle('status');
-    expect(text).toContain('Werkzeugkasten');
-    expect(text).toContain('whoami');
-    expect(text).toContain('date > heute.txt');
   });
 
   it('liefert Schrittliste und Abschluss', async () => {
