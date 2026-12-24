@@ -3,12 +3,30 @@ import { Picture } from 'astro:assets';
 import V2Layout from '../layouts/V2Layout.astro';
 import CTASection from '../components/site/CTASection.astro';
 import PageIntro from '../components/site/PageIntro.astro';
+import Trailer from '../components/projects/Trailer.astro';
 import portrait from '../assets/portrait/alex-portrait.webp';
 import agoraFeed from '../assets/projects/agora-simulation-feed.webp';
 
 // Die Seite liest weder Anfragedaten noch eine Collection. Vorab gebaut entstehen die
 // Porträt-Varianten im Build (D-25) und nicht je neuem Besucher zur Laufzeit.
 export const prerender = true;
+
+const portraetVideo = {
+  src: '/media/ueber-mich/portraet-1080-2718a19a.mp4',
+  srcKlein: '/media/ueber-mich/portraet-720-4828eec2.mp4',
+  poster: '/media/ueber-mich/poster-dd974c85.jpg',
+  textfassung: [
+    'Alexander Schneider, Umschüler Fachinformatiker für Systemintegration, Leipzig.',
+    'Was ich baue, läuft auf meinen eigenen Servern.',
+    'Linux & Server: Ubuntu, Debian, Proxmox.',
+    'Container & DevOps: Docker, Traefik, GitHub Actions.',
+    'KI & Agenten: Python, Bash, Gemini-API.',
+    'FiSi GUI: Prüfen, bevor die IHK prüft. Prüft Antrag und Doku. Ohne KI, ohne Konto. Die Amortisation? Maschinell bewiesen.',
+    'Ein Linux-Krimi: Drei Verdächtige. Einer lügt. Echtes Alpine Linux, direkt im Browser.',
+    'Agora: Probe-Raum für Entscheidungen. Open-Source-Beta, als Maintainer weitergeführt. Der Bericht trennt, was gesichert ist und was nicht: belegt, vermutet, fehlend.',
+    'alex-schneider.dev, github.com/arn0ld87',
+  ],
+};
 
 const focusAreas = [
   'Linux-Administration und Container-Betrieb, meistens auf Debian/Ubuntu',
@@ -125,6 +143,8 @@ const searchFields = [
           title="Ich komme nicht aus der klassischen IT-Laufbahn. Das zwingt mich, Sachen wirklich zu verstehen."
           lead="Alexander Schneider, Leipzig. Aktuell mitten in der Umschulung zum Fachinformatiker Systemintegration. Nebenbei läuft ein Homelab, das eigentlich nie für Zuschauer gedacht war, und zwei, drei KI-Projekte, die mir selbst den Alltag interessanter machen."
         />
+
+        <Trailer {...portraetVideo} titel="Alexander Schneider" />
 
         <section class="space-y-6">
           <h2 class="max-w-4xl ds-display-l text-[color:var(--ink)]">
