@@ -6,6 +6,7 @@ import { isPublishedBlogPost } from '../utils/content';
 import { selectTools } from '../lib/home/tools';
 import { selectPosts } from '../lib/home/logbook';
 import Hero from '../components/home/Hero.astro';
+import LogoAnimation from '../components/site/LogoAnimation.astro';
 import FisiTool from '../components/home/FisiTool.astro';
 import LinuxKrimi from '../components/home/LinuxKrimi.astro';
 import Tools from '../components/home/Tools.astro';
@@ -75,5 +76,16 @@ const blogRows = selectPosts(publishedPosts, 5);
     <About />
     <Blog rows={blogRows} total={publishedPosts.length} />
     <Contact client:visible />
+    <div class="home-logo">
+      <LogoAnimation />
+    </div>
   </main>
 </V2Layout>
+
+<style>
+  .home-logo {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 var(--page-pad) clamp(2rem, 5vw, 4rem);
+  }
+</style>

@@ -8,6 +8,7 @@
  * das Stylesheet tatsächlich liefert, und kann nicht auseinanderlaufen.
  */
 import V2Layout from '../layouts/V2Layout.astro';
+import LogoAnimation from '../components/site/LogoAnimation.astro';
 import PageIntro from '../components/site/PageIntro.astro';
 import Showcase from '../components/ds/Showcase';
 
@@ -75,6 +76,15 @@ const spacingScale = [
       lead="Referenz der Tokens, der Typografie, der Primitive und der Komponenten. Alle Werte stehen in einem Stylesheet; diese Seite liest sie zur Laufzeit und zeigt sie in beiden Ansichten."
       aside="Systemwerk ist eckig und flach: Linien statt Schatten, Fläche statt Glas, ein Akzent statt einer zweiten Markenfarbe."
     />
+
+    <!-- Logo -->
+    <section class="mt-20">
+      <h2 class="ds-display-m mb-10">Logo in Bewegung</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        <LogoAnimation />
+        <LogoAnimation variante="hell" />
+      </div>
+    </section>
 
     <!-- Farben -->
     <section class="mt-20">

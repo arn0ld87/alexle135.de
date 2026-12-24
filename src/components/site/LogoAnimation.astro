@@ -1,0 +1,74 @@
+---
+/**
+ * Logo-Animation, 4,9 Sekunden, ohne Ton. Das Standbild ist das fertige Logo: Es bleibt stehen,
+ * wenn JavaScript fehlt oder reduzierte Bewegung eingestellt ist. Sonst lädt und läuft das Video
+ * genau einmal, sobald es zur Hälfte sichtbar ist.
+ */
+interface Props {
+  variante?: 'dunkel' | 'hell';
+}
+
+const { variante = 'dunkel' } = Astro.props;
+
+const QUELLEN = {
+  dunkel: {
+    src: '/media/logo/logo-dunkel-f035eeba.mp4',
+    poster: '/media/logo/logo-dunkel-b68fb185.webp',
+  },
+  hell: {
+    src: '/media/logo/logo-hell-784ded7e.mp4',
+    poster: '/media/logo/logo-hell-61449b3e.webp',
+  },
+} as const;
+
+const { src, poster } = QUELLEN[variante];
+---
+
+<video
+  class:list={['logo-animation', `logo-animation--${variante}`]}
+  data-logo-animation
+  src={src}
+  poster={poster}
+  width="848"
+  height="464"
+  muted
+  playsinline
+  preload="none"
+  role="img"
+  aria-label="Logo alex-schneider.dev"></video>
+
+<style>
+  .logo-animation {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Der Videogrund ist eine Spur heller als --paper; die Maske lässt die Kante verschwinden. */
+  .logo-animation--dunkel {
+    mask-image:
+      linear-gradient(90deg, transparent, black 7%, black 93%, transparent),
+      linear-gradient(transparent, black 12%, black 88%, transparent);
+    mask-composite: intersect;
+  }
+</style>
+
+<script>
+  const videos = document.querySelectorAll<HTMLVideoElement>('[data-logo-animation]');
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!ruhig && 'IntersectionObserver' in window) {
+    const beobachter = new IntersectionObserver(
+      (eintraege) => {
+        for (const eintrag of eintraege) {
+          if (!eintrag.isIntersecting) continue;
+          beobachter.unobserve(eintrag.target);
+          // Blockiert der Browser das Abspielen, bleibt das Standbild mit dem Logo stehen.
+          (eintrag.target as HTMLVideoElement).play().catch(() => {});
+        }
+      },
+      { threshold: 0.5 }
+    );
+    videos.forEach((video) => beobachter.observe(video));
+  }
+</script>
