@@ -1,5 +1,5 @@
 /**
- * Where a visitor can go: free floor of the open rooms, sliding along obstacles and finding a way
+ * Where a visitor can go: free floor of the rooms, sliding along obstacles and finding a way
  * to a point. Plain arithmetic on axis-aligned rectangles, no physics engine.
  */
 import type { Obstacle } from './house-file';
@@ -27,23 +27,22 @@ export class Walk {
   private readonly open: Rect[];
 
   constructor() {
-    const rooms = ROOMS.filter((room) => room.open);
-    const passages = DOORS.filter((door) => rooms.some(({ id }) => id === door.room)).map(
-      ({ side, span }): Rect => {
-        const [from, to] = side === 'W' ? [-WALL, 0] : [3, 3 + WALL];
-        return { x: [from, to], z: span };
-      }
-    );
-    this.open = [...rooms.map(({ bounds }) => bounds), ...passages];
+    const passages = DOORS.map(({ side, span }) => {
+      const wall: Record<typeof side, [number, number]> = {
+        W: [-WALL, 0],
+        E: [3, 3 + WALL],
+        S: [9, 9 + WALL],
+      };
+      return side === 'S' ? { x: span, z: wall.S, side } : { x: wall[side], z: span, side };
+    });
+    this.open = [...ROOMS.map(({ bounds }) => bounds), ...passages];
+    const grow = ([a, b]: [number, number], by: number): [number, number] => [a - by, b + by];
     this.free = [
-      ...rooms.map(({ bounds: { x, z } }): Rect => ({
-        x: [x[0] + RADIUS, x[1] - RADIUS],
-        z: [z[0] + RADIUS, z[1] - RADIUS],
-      })),
-      ...passages.map(({ x, z }): Rect => ({
-        x: [x[0] - RADIUS, x[1] + RADIUS],
-        z: [z[0] + RADIUS, z[1] - RADIUS],
-      })),
+      ...ROOMS.map(({ bounds: { x, z } }): Rect => ({ x: grow(x, -RADIUS), z: grow(z, -RADIUS) })),
+      ...passages.map(({ x, z, side }): Rect => {
+        const along = side === 'S' ? -RADIUS : RADIUS;
+        return { x: grow(x, along), z: grow(z, -along) };
+      }),
     ];
   }
 
@@ -61,6 +60,13 @@ export class Walk {
 
   /** Move by a step; along a wall only the free direction counts. */
   move(from: Point, dx: number, dz: number): Point {
+    if (!this.canStand(from)) {
+      // after a close look the eye may be above a piece of furniture: step back first
+      const out = this.nearest(from);
+      if (!out) return from;
+      const share = Math.min(1, Math.hypot(dx, dz) / Math.hypot(out.x - from.x, out.z - from.z));
+      return { x: from.x + (out.x - from.x) * share, z: from.z + (out.z - from.z) * share };
+    }
     const both = { x: from.x + dx, z: from.z + dz };
     if (this.canStand(both)) return both;
     const alongX = { x: from.x + dx, z: from.z };

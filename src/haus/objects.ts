@@ -8,6 +8,7 @@ export const PROJEKT_OBJEKTE = [
   'checkliste',
   'container',
   'figurenmodell',
+  'hausmodell',
   'lernbuch',
   'mainboard',
   'postregal',

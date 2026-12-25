@@ -1,13 +1,29 @@
 {
   "flur": {
-    "geometry": "/haus/flur-d65b630e.bin",
-    "light": "/haus/flur-licht-691927cc.webp"
+    "geometry": "/haus/flur-7b39798e.bin",
+    "light": "/haus/flur-licht-a48f9539.webp"
   },
   "werkstatt": {
-    "geometry": "/haus/werkstatt-d2e509ed.bin",
-    "light": "/haus/werkstatt-licht-babcc924.webp"
+    "geometry": "/haus/werkstatt-fed72db7.bin",
+    "light": "/haus/werkstatt-licht-41016e50.webp"
+  },
+  "serverraum": {
+    "geometry": "/haus/serverraum-de75eb89.bin",
+    "light": "/haus/serverraum-licht-895047a2.webp"
+  },
+  "bibliothek": {
+    "geometry": "/haus/bibliothek-c51b269a.bin",
+    "light": "/haus/bibliothek-licht-4021c58d.webp"
+  },
+  "wohnzimmer": {
+    "geometry": "/haus/wohnzimmer-d4841bbb.bin",
+    "light": "/haus/wohnzimmer-licht-a4af653d.webp"
+  },
+  "briefkasten": {
+    "geometry": "/haus/briefkasten-acd0d044.bin",
+    "light": "/haus/briefkasten-licht-f88bb3d9.webp"
   },
   "objekte": {
-    "geometry": "/haus/objekte-c04214fb.bin"
+    "geometry": "/haus/objekte-f6ac4547.bin"
   }
 }

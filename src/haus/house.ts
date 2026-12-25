@@ -1,10 +1,17 @@
 /** The 3D view as an application: menu, text panel, address and history around the stage. */
 import { navigate } from 'astro:transitions/client';
-import type { HouseContent, HouseProject, Target } from './content';
+import type { HouseContent, HouseLink, HouseStation, Target } from './content';
 import { roomByPath, type RoomId } from './plan';
 import { Stage } from './stage';
 
 const DATA = '/haus/daten.json';
+/** The list in the menu bar is named after what the room holds. */
+const LISTS: Partial<Record<RoomId, string>> = {
+  werkstatt: 'Projekte',
+  serverraum: 'Infrastruktur',
+  bibliothek: 'Artikel',
+  wohnzimmer: 'Über mich',
+};
 
 export class House {
   private readonly root: HTMLElement;
@@ -13,11 +20,10 @@ export class House {
   private stage: Stage | null = null;
   private content!: HouseContent;
   private room: RoomId = 'flur';
-  private project: string | null = null;
+  /** What the panel tells about at the moment. */
+  private shown: Target | null = null;
   /** Room the visitor walked into by foot; the camera then stays where it is. */
   private walkedTo: RoomId | null = null;
-  /** Closed room asked for from another address; shown once the hall is reached. */
-  private waiting: RoomId | null = null;
   private closed = false;
   private readonly off = new AbortController();
 
@@ -51,8 +57,7 @@ export class House {
     this.stage = stage;
     this.wire();
     const bar = this.part<HTMLProgressElement>('fortschritt');
-    const furnished = this.room === 'werkstatt' ? 'werkstatt' : 'flur';
-    await stage.load(furnished, (share) => (bar.value = share));
+    await stage.load(this.room, (share) => (bar.value = share));
     if (this.closed) return;
     stage.setRoom(this.room);
     await stage.enter(this.room, true);
@@ -61,8 +66,9 @@ export class House {
     this.showRoom();
     this.hint();
     stage.playLogo();
-    // the other room follows quietly, so that the doorway does not open onto nothing
-    await stage.load(furnished === 'flur' ? 'werkstatt' : 'flur');
+    this.welcome();
+    // the other rooms follow quietly, so that the doorways do not open onto nothing
+    await stage.loadRest().catch((error: unknown) => console.error(error));
   }
 
   close(): void {
@@ -120,11 +126,7 @@ export class House {
     this.showRoom();
     if (byFoot || !this.stage) return;
     this.stage.setRoom(room);
-    const waiting = this.waiting;
-    this.waiting = null;
-    void this.stage.enter(waiting ?? room, waiting !== null).then(() => {
-      if (waiting) this.open({ kind: 'door', room: waiting });
-    });
+    void this.goIn(room);
     this.stage.playLogo();
   }
 
@@ -136,18 +138,19 @@ export class House {
   }
 
   private goToRoom(id: RoomId): void {
-    const room = this.content.rooms.find((entry) => entry.id === id)!;
     this.closePanel();
-    if (!room.open) {
-      // no own address before it is furnished: stand in front of its door in the hall
-      if (this.room === 'flur')
-        void this.stage?.enter(id).then(() => this.open({ kind: 'door', room: id }));
-      else {
-        this.waiting = id;
-        void navigate(this.content.rooms.find((entry) => entry.id === 'flur')!.path);
-      }
-    } else if (id === this.room) void this.stage?.enter(id);
-    else void navigate(room.path);
+    if (id === this.room) void this.goIn(id);
+    else void navigate(this.content.rooms.find((entry) => entry.id === id)!.path);
+  }
+
+  private async goIn(id: RoomId): Promise<void> {
+    await this.stage?.enter(id);
+    if (this.room === id) this.welcome();
+  }
+
+  /** Whoever jumps to the letterbox wants to write; those who walk there click on it. */
+  private welcome(): void {
+    if (this.room === 'briefkasten' && !this.shown) this.open({ kind: 'station', id: 'post' });
   }
 
   private showRoom(): void {
@@ -157,7 +160,42 @@ export class House {
       if (link.dataset.raum === this.room) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    this.part('liste').hidden = this.room !== 'werkstatt';
+    const items = this.items(this.room);
+    this.part('liste').hidden = items.length < 2;
+    this.part<HTMLDetailsElement>('liste').open = false;
+    this.part('liste-titel').textContent = LISTS[this.room] ?? '';
+    this.part('objekte').replaceChildren(
+      ...items.map((target) => {
+        const button = Object.assign(document.createElement('button'), {
+          type: 'button',
+          textContent: this.nameOf(target),
+        });
+        button.addEventListener('click', () => this.open(target));
+        const item = document.createElement('li');
+        item.append(button);
+        return item;
+      })
+    );
+    this.centreRoom();
+  }
+
+  /** On a narrow screen the menu scrolls sideways; the current room stays in the middle of it. */
+  private centreRoom(): void {
+    const menu = this.part('zimmer').parentElement!;
+    const link = menu.querySelector('[aria-current]')?.getBoundingClientRect();
+    if (!link) return;
+    const { left, width } = menu.getBoundingClientRect();
+    menu.scrollLeft += link.left + link.width / 2 - left - width / 2;
+  }
+
+  /** Everything in a room one can read about, in the order of the website. */
+  private items(room: RoomId): Target[] {
+    const { projects, articles, stations } = this.content;
+    if (room === 'werkstatt') return projects.map(({ id }) => ({ kind: 'project', id }));
+    if (room === 'bibliothek') return articles.map(({ id }) => ({ kind: 'article', id }));
+    return stations
+      .filter((station) => station.room === room)
+      .map(({ id }) => ({ kind: 'station', id }));
   }
 
   // ---- menu, panel, hints --------------------------------------------------------------------
@@ -168,11 +206,10 @@ export class House {
     rooms.replaceChildren(
       ...this.content.rooms.map((room) => {
         const link = Object.assign(document.createElement('a'), {
-          href: room.open ? room.path : room.page,
+          href: room.path,
           textContent: room.title,
         });
         link.dataset.raum = room.id;
-        if (!room.open) link.dataset.zu = '';
         link.addEventListener('click', (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
@@ -184,21 +221,14 @@ export class House {
         return item;
       })
     );
-    this.part('objekte').replaceChildren(
-      ...this.content.projects.map((project) => {
-        const button = Object.assign(document.createElement('button'), {
-          type: 'button',
-          textContent: project.title,
-        });
-        button.addEventListener('click', () => this.open({ kind: 'project', id: project.id }));
-        const item = document.createElement('li');
-        item.append(button);
-        return item;
-      })
-    );
+    // also runs once the menu becomes visible
+    const watch = new ResizeObserver(() => this.centreRoom());
+    watch.observe(rooms.parentElement!);
+    signal.addEventListener('abort', () => watch.disconnect());
     this.part('zu').addEventListener('click', () => this.closePanel(true), { signal });
     this.part('vor').addEventListener('click', () => this.step(1), { signal });
     this.part('zurueck').addEventListener('click', () => this.step(-1), { signal });
+    this.part('formular').addEventListener('submit', (event) => void this.send(event), { signal });
     addEventListener(
       'keydown',
       (event) => {
@@ -212,29 +242,46 @@ export class House {
   }
 
   private step(by: number): void {
-    const { projects } = this.content;
-    const at = projects.findIndex(({ id }) => id === this.project);
-    this.open({ kind: 'project', id: projects[(at + by + projects.length) % projects.length].id });
+    const items = this.items(this.room);
+    const at = items.findIndex((item) => same(item, this.shown));
+    this.open(items[(at + by + items.length) % items.length]);
   }
 
   private open(target: Target | null): void {
     if (!target) return this.closePanel();
-    if (target.kind === 'project') {
-      const project = this.content.projects.find(({ id }) => id === target.id);
-      if (project) this.showProject(project);
-    } else if (target.kind === 'door') {
-      const room = this.content.rooms.find(({ id }) => id === target.room)!;
-      if (room.open) return this.goToRoom(room.id);
-      this.project = null;
-      this.panel(room.title, [
-        paragraph(
-          `Hier geht es um: ${room.topic}. Dieses Zimmer wird noch eingerichtet, die Inhalte stehen schon auf der normalen Seite.`
-        ),
-        links([{ label: `${room.topic} ansehen`, href: room.page }]),
+    const { projects, articles, stations } = this.content;
+    if (target.kind === 'door') this.goToRoom(target.room);
+    else if (target.kind === 'project') {
+      const project = projects.find(({ id }) => id === target.id);
+      if (!project) return;
+      const parts: Node[] = [];
+      if (project.schild) {
+        const line = document.createElement('p');
+        const sign = { className: 'haus__schild', textContent: project.schild };
+        line.append(Object.assign(document.createElement('span'), sign));
+        parts.push(line);
+      }
+      parts.push(
+        paragraph(project.summary),
+        paragraph(project.meinTeil, 'Mein Teil: '),
+        links(project.links)
+      );
+      this.show(target, project.title, parts);
+    } else if (target.kind === 'article') {
+      const article = articles.find(({ id }) => id === target.id);
+      if (!article) return;
+      const time = `${article.minutes} Minuten Lesezeit`;
+      this.show(target, article.title, [
+        paragraph(article.date ? `${article.date}, ${time}` : time),
+        paragraph(article.summary),
+        links([{ label: 'Artikel lesen', href: `/blog/${article.id}/` }]),
       ]);
+    } else if (target.kind === 'station') {
+      const station = stations.find(({ id }) => id === target.id);
+      if (station) this.show(target, station.title, stationParts(station));
     } else if (target.kind === 'archive') {
-      const rest = this.content.projects.filter(({ slot }) => !slot);
-      this.project = null;
+      const rest = projects.filter(({ slot }) => !slot);
+      this.shown = null;
       this.panel('Archiv', [
         paragraph(
           rest.length
@@ -246,43 +293,31 @@ export class House {
     }
   }
 
-  private showProject(project: HouseProject): void {
-    this.project = project.id;
+  /** Open the panel and take the camera to what it tells about. */
+  private show(target: Target, title: string, parts: Node[]): void {
+    this.shown = target;
     this.part<HTMLDetailsElement>('liste').open = false;
-    const parts: Node[] = [];
-    if (project.schild) {
-      const line = document.createElement('p');
-      line.append(
-        Object.assign(document.createElement('span'), {
-          className: 'haus__schild',
-          textContent: project.schild,
-        })
-      );
-      parts.push(line);
-    }
-    parts.push(
-      paragraph(project.summary),
-      paragraph(project.meinTeil, 'Mein Teil: '),
-      links(project.links)
-    );
-    this.panel(project.title, parts, true);
+    const steps = this.items(this.room).length > 1;
+    this.panel(title, parts, steps, target.kind === 'station' && target.id === 'post');
     const area = this.root.getBoundingClientRect();
     const text = this.part('tafel').getBoundingClientRect();
     const beside = text.width < area.width * 0.7;
-    void this.stage?.focus(project.id, {
+    void this.stage?.focus(target, {
       top: beside ? 0 : 60 / area.height,
       right: beside ? text.width / area.width : 0,
       bottom: beside ? 0 : (text.height + 52) / area.height,
     });
   }
 
-  private panel(title: string, parts: Node[], steps = false): void {
+  private panel(title: string, parts: Node[], steps = false, form = false): void {
     const panel = this.part('tafel');
     this.part('hinweis').hidden = true;
     this.part('name').hidden = true;
     this.part('titel').textContent = title;
     this.part('text').replaceChildren(...parts);
     this.part('weiter').hidden = !steps;
+    this.part('formular').hidden = !form;
+    this.part('gesendet').hidden = true;
     panel.hidden = false;
     panel.scrollTop = 0;
     this.root.dataset.tafel = '';
@@ -293,7 +328,7 @@ export class House {
     if (this.part('tafel').hidden) return;
     this.part('tafel').hidden = true;
     delete this.root.dataset.tafel;
-    this.project = null;
+    this.shown = null;
     this.stage?.setHot(null);
     if (refocus)
       this.root
@@ -301,10 +336,55 @@ export class House {
         ?.focus({ preventScroll: true });
   }
 
+  /** The same protected address as the form on the website, with the same trap for robots. */
+  private async send(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const form = this.part<HTMLFormElement>('formular');
+    const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const problem = this.part('fehler');
+    if (button.disabled) return;
+    const data = Object.fromEntries(
+      ['name', 'email', 'message', 'website'].map((key) => [
+        key,
+        String(new FormData(form).get(key) ?? ''),
+      ])
+    );
+    const done = () => {
+      form.reset();
+      form.hidden = true;
+      this.part('gesendet').hidden = false;
+      this.part('gesendet').focus({ preventScroll: true });
+    };
+    if (data.website.trim()) return done();
+    button.disabled = true;
+    problem.hidden = true;
+    let message = 'Netzwerkfehler. Bitte später erneut versuchen.';
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (response.ok) {
+        window.gtag?.('event', 'generate_lead', { form: 'haus' });
+        done();
+        return;
+      }
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      message = body.error || 'Nachricht konnte nicht gesendet werden.';
+    } catch {
+      // keep the message about the network
+    } finally {
+      button.disabled = false;
+    }
+    problem.textContent = message;
+    problem.hidden = false;
+  }
+
   private hover(target: Target | null, x: number, y: number): void {
     const label = this.part('name');
     const text = this.nameOf(target);
-    if (!this.project) this.stage?.setHot(target?.kind === 'project' ? target.id : null);
+    if (!this.shown) this.stage?.setHot(target);
     label.hidden = !text;
     if (!text) return;
     label.textContent = text;
@@ -313,8 +393,10 @@ export class House {
   }
 
   private nameOf(target: Target | null): string {
-    if (target?.kind === 'project')
-      return this.content.projects.find(({ id }) => id === target.id)?.title ?? '';
+    const { projects, articles, stations } = this.content;
+    const list = { project: projects, article: articles, station: stations };
+    if (target && 'id' in target)
+      return list[target.kind].find(({ id }) => id === target.id)?.title ?? '';
     if (target?.kind === 'door')
       return this.content.rooms.find(({ id }) => id === target.room)?.title ?? '';
     if (target?.kind === 'archive') return 'Archiv';
@@ -337,6 +419,10 @@ export class House {
   get projects(): string[] {
     return this.content.projects.map(({ id }) => id);
   }
+
+  show3d(target: Target): void {
+    this.open(target);
+  }
 }
 
 function paragraph(text: string, lead?: string): HTMLParagraphElement {
@@ -346,7 +432,25 @@ function paragraph(text: string, lead?: string): HTMLParagraphElement {
   return element;
 }
 
-function links(list: { label: string; href: string }[]): HTMLUListElement {
+const same = (a: Target, b: Target | null): boolean =>
+  b !== null && 'id' in a && 'id' in b && a.kind === b.kind && a.id === b.id;
+
+function stationParts({ text, points, links: list }: HouseStation): Node[] {
+  const parts: Node[] = text.map((line) => paragraph(line));
+  if (points?.some(({ label }) => label))
+    parts.push(...points.map((point) => paragraph(point.text, `${point.label}. `)));
+  else if (points) {
+    const element = document.createElement('ul');
+    element.className = 'haus__punkte';
+    for (const point of points)
+      element.append(Object.assign(document.createElement('li'), { textContent: point.text }));
+    parts.push(element);
+  }
+  if (list.length) parts.push(links(list));
+  return parts;
+}
+
+function links(list: HouseLink[]): HTMLUListElement {
   const element = document.createElement('ul');
   for (const { label, href } of list) {
     const link = Object.assign(document.createElement('a'), { href, textContent: label });

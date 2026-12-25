@@ -13,12 +13,17 @@ import {
 } from 'three-mesh-bvh';
 import type { AmbientCube, HouseHeader } from '../../src/haus/house-file';
 import { surface } from '../../src/haus/materials';
+import { COMPARTMENTS, SHELF } from '../../src/haus/shelf';
 import { SLOTS } from '../../src/haus/slots';
+import { buildBibliothek } from './bibliothek';
+import { buildEingang } from './eingang';
 import { buildFlur } from './flur';
-import { Kit, type AreaLight, type Part } from './kit';
+import { Kit, type AreaLight, type Part, type Vec3 } from './kit';
 import { OBJECTS } from './objekte';
 import { layoutLightmap, packHouse, type Atlas } from './pack';
+import { buildServerraum } from './serverraum';
 import { buildWerkstatt } from './werkstatt';
+import { buildWohnzimmer } from './wohnzimmer';
 
 export interface BakeOptions {
   size: number;
@@ -26,6 +31,9 @@ export interface BakeOptions {
   direct: number;
   bounce: number;
   final: number;
+  /** Rooms to bake, together with the hall; all of them when empty. */
+  rooms: string[];
+  objects: boolean;
 }
 
 export interface BakeResult {
@@ -34,10 +42,24 @@ export interface BakeResult {
   log: string[];
 }
 
-const ROOM_BUILDERS = { flur: buildFlur, werkstatt: buildWerkstatt } as const;
+const ROOM_BUILDERS = {
+  flur: buildFlur,
+  werkstatt: buildWerkstatt,
+  serverraum: buildServerraum,
+  bibliothek: buildBibliothek,
+  wohnzimmer: buildWohnzimmer,
+  briefkasten: buildEingang,
+} as const;
+/** Places where things stand that are only known at runtime; their light is measured per direction. */
+const PROBES: Partial<Record<keyof typeof ROOM_BUILDERS, { id: string; at: Vec3 }[]>> = {
+  werkstatt: SLOTS.map(({ id, x, y, z }) => ({ id, at: [x, y + 0.2, z] })),
+  bibliothek: COMPARTMENTS.map(({ id, y, z, width }) => ({
+    id,
+    at: [SHELF.x - 0.03, y + 0.17, z + width / 2],
+  })),
+};
 /** Brings the lamps to the level the tone mapping of the website expects. */
 const GAIN = 5;
-const PROBE_HEIGHT = 0.2;
 const AXES = [
   [1, 0, 0],
   [-1, 0, 0],
@@ -55,15 +77,19 @@ export async function bakeHouse(options: BakeOptions): Promise<BakeResult> {
     document.title = text;
   };
   const { size } = options;
-  const rooms = Object.entries(ROOM_BUILDERS).map(([id, build], index) => {
-    const kit = new Kit();
-    build(kit);
-    const atlas = layoutLightmap(kit.parts, size, 1);
-    say(
-      `${id}: ${kit.parts.length} parts, ${kit.parts.reduce((n, p) => n + p.position.length / 9, 0)} triangles, ${atlas.density.toFixed(0)} texels per metre`
-    );
-    return { id, kit, atlas, index };
-  });
+  const wanted = ([id]: [string, unknown]) =>
+    !options.rooms.length || id === 'flur' || options.rooms.includes(id);
+  const rooms = Object.entries(ROOM_BUILDERS)
+    .filter(wanted)
+    .map(([id, build], index) => {
+      const kit = new Kit();
+      build(kit);
+      const atlas = layoutLightmap(kit.parts, size, 1);
+      say(
+        `${id}: ${kit.parts.length} parts, ${kit.parts.reduce((n, p) => n + p.position.length / 9, 0)} triangles, ${atlas.density.toFixed(0)} texels per metre`
+      );
+      return { id, kit, atlas, index, probes: PROBES[id as keyof typeof PROBES] ?? [] };
+    });
   const tracer = new Tracer(rooms, size);
   const irradiance = await tracer.run(options, say);
   const geometry: Record<string, string> = {};
@@ -71,7 +97,7 @@ export async function bakeHouse(options: BakeOptions): Promise<BakeResult> {
   for (const { id, kit, atlas, index } of rooms) {
     const { image, scale } = encodeLight(irradiance, index * size, size, rooms.length * size);
     light[id] = image;
-    const ambient = id === 'werkstatt' ? tracer.ambient(irradiance) : {};
+    const ambient = tracer.ambient(irradiance, index);
     const header: Omit<HouseHeader, 'groups'> = {
       kind: 'room',
       lightScale: scale,
@@ -87,7 +113,7 @@ export async function bakeHouse(options: BakeOptions): Promise<BakeResult> {
       )
     );
   }
-  geometry.objekte = toBase64(packObjects(say));
+  if (options.objects) geometry.objekte = toBase64(packObjects(say));
   say('done');
   return { geometry, light, log };
 }
@@ -97,6 +123,7 @@ interface RoomBake {
   kit: Kit;
   atlas: Atlas;
   index: number;
+  probes: { id: string; at: Vec3 }[];
 }
 
 class Tracer {
@@ -193,6 +220,9 @@ class Tracer {
         bvh: { value: struct },
         coordTexture: { value: coordTexture },
         albedoTexture: { value: albedoTexture },
+        lightRoom: {
+          value: this.rooms.flatMap(({ kit, index }) => kit.lights.map(() => index)),
+        },
         surfelPosition: { value: surfels.position },
         surfelNormal: { value: surfels.normal },
         known: { value: known },
@@ -211,7 +241,7 @@ class Tracer {
         },
       },
       vertexShader: 'void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
-      fragmentShader: gatherShader(this.lights.length),
+      fragmentShader: gatherShader(this.lights.length, height),
     });
     this.quad.material = material;
     const pass = async (frame: number, direct: boolean, bounce: boolean) => {
@@ -221,7 +251,7 @@ class Tracer {
       u.frame.value = frame;
       u.withDirect.value = direct;
       u.withBounce.value = bounce;
-      const tiles = 4;
+      const tiles = this.rooms.length * 2;
       write.scissorTest = true;
       for (let i = 0; i < tiles; i++) {
         write.scissor.set((i * width) / tiles, 0, width / tiles, height);
@@ -380,14 +410,14 @@ class Tracer {
     renderer.readRenderTargetPixels(target, 0, 0, width, height, n, undefined, 1);
     renderer.setRenderTarget(null);
     this.collapsed(coord, position, normal, p, n);
-    const room = this.rooms.find(({ id }) => id === 'werkstatt')!;
-    SLOTS.forEach((slot, s) =>
-      AXES.forEach((axis, a) => {
-        const i = this.probeTexel(room.index, s, a) * 4;
-        p.set([slot.x, slot.y + PROBE_HEIGHT, slot.z, 1], i);
-        n.set([...axis, 1], i);
-      })
-    );
+    for (const room of this.rooms)
+      room.probes.forEach(({ at }, s) =>
+        AXES.forEach((axis, a) => {
+          const i = this.probeTexel(room.index, s, a) * 4;
+          p.set([...at, 1], i);
+          n.set([...axis, 1], i);
+        })
+      );
     const valid = new Uint8Array(width * height);
     for (let i = 0; i < valid.length; i++) valid[i] = p[i * 4 + 3] > 0 ? 1 : 0;
     const texture = (data: Float32Array) => {
@@ -440,11 +470,11 @@ class Tracer {
     return (this.height - 1) * this.width + room * this.height + slot * 6 + axis;
   }
 
-  ambient(irradiance: Float32Array): Record<string, AmbientCube> {
-    const room = this.rooms.find(({ id }) => id === 'werkstatt')!;
+  ambient(irradiance: Float32Array, index: number): Record<string, AmbientCube> {
+    const room = this.rooms[index];
     return Object.fromEntries(
-      SLOTS.map((slot, s) => [
-        slot.id,
+      room.probes.map(({ id }, s) => [
+        id,
         AXES.map((_, a) => {
           const i = this.probeTexel(room.index, s, a) * 4;
           return [0, 1, 2].map((c) => Number(irradiance[i + c].toFixed(3))) as [
@@ -458,7 +488,7 @@ class Tracer {
   }
 }
 
-const gatherShader = (lights: number) => /* glsl */ `
+const gatherShader = (lights: number, size: number) => /* glsl */ `
 precision highp float;
 precision highp int;
 precision highp isampler2D;
@@ -472,6 +502,7 @@ uniform int frame;
 uniform bool withDirect, withBounce;
 uniform vec3 lightCentre[ ${lights} ], lightU[ ${lights} ], lightV[ ${lights} ];
 uniform vec4 lightColor[ ${lights} ];
+uniform int lightRoom[ ${lights} ];
 layout(location = 0) out vec4 outDirect;
 layout(location = 1) out vec4 outBounce;
 
@@ -496,7 +527,10 @@ void main() {
   uvec4 face = uvec4( 0u ); vec3 faceNormal = vec3( 0.0 ), bary = vec3( 0.0 ); float side = 1.0, dist = 0.0;
 
   if ( withDirect ) {
+    int room = texel.x / ${size};
     for ( int i = 0; i < ${lights}; i ++ ) {
+      // rooms meet only in the hall, which is the first one
+      if ( lightRoom[ i ] != room && lightRoom[ i ] != 0 && room != 0 ) continue;
       vec2 r = pair( seed + uint( i ) * 101u ) - 0.5;
       vec3 way = lightCentre[ i ] + lightU[ i ] * r.x + lightV[ i ] * r.y - origin;
       float d2 = max( dot( way, way ), 1e-4 );
@@ -506,8 +540,10 @@ void main() {
       float area = length( facing );
       float here = dot( n, dir ), there = - dot( facing / area, dir );
       if ( here <= 0.0 || there <= 0.0 ) continue;
-      if ( bvhIntersectFirstHit( bvh, origin, dir, face, faceNormal, bary, side, dist ) && dist < d - 0.004 ) continue;
       float strength = here * there * area / ( d2 + 0.002 ) * pow( there, lightColor[ i ].w );
+      // too little to be seen, so not worth a ray
+      if ( strength * max( lightColor[ i ].r, max( lightColor[ i ].g, lightColor[ i ].b ) ) < 0.002 ) continue;
+      if ( bvhIntersectFirstHit( bvh, origin, dir, face, faceNormal, bary, side, dist ) && dist < d - 0.004 ) continue;
       outDirect.rgb += lightColor[ i ].rgb * strength;
     }
     outDirect.a += 1.0;
@@ -594,6 +630,7 @@ function smooth(
 
 /** Square root encoding keeps the dark tones smooth in 8 bits; a little noise hides the steps. */
 function encodeLight(data: Float32Array, left: number, size: number, width: number) {
+  if (!data.every(Number.isFinite)) throw new Error('Light contains values that are not numbers');
   const values: number[] = [];
   for (let y = 0; y < size; y++)
     for (let x = 0; x < size; x += 3) {

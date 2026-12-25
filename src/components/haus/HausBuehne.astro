@@ -24,13 +24,41 @@
 
   <section class="haus__tafel" data-haus-tafel data-haus-scroll aria-labelledby="haus-tafel-titel" hidden>
     <div class="haus__tafel-kopf">
-      <h2 id="haus-tafel-titel" tabindex="-1" data-haus-titel>Projekt</h2>
+      <h2 id="haus-tafel-titel" tabindex="-1" data-haus-titel>Inhalt</h2>
       <button type="button" class="haus__knopf" data-haus-zu>Schließen</button>
     </div>
     <div data-haus-text></div>
+    <form action="/api/contact" method="post" class="haus__formular" data-haus-formular hidden>
+      <label>
+        Name
+        <input type="text" name="name" required maxlength="120" autocomplete="name" />
+      </label>
+      <label>
+        E-Mail
+        <input name="email" type="email" required maxlength="254" autocomplete="email" />
+      </label>
+      <label>
+        Nachricht
+        <textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      {/* Honeypot: nur Bots füllen dieses Feld aus. */}
+      <input
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        class="haus__falle"
+      />
+      <p role="alert" class="haus__fehler" data-haus-fehler hidden></p>
+      <button type="submit" class="axb" data-variant="primary">Nachricht senden</button>
+    </form>
+    <p role="status" tabindex="-1" data-haus-gesendet hidden>
+      Nachricht gesendet. Antwort folgt in der Regel innerhalb eines Tages.
+    </p>
     <div class="haus__weiter" data-haus-weiter hidden>
-      <button type="button" class="haus__knopf" data-haus-zurueck>Voriges Projekt</button>
-      <button type="button" class="haus__knopf" data-haus-vor>Nächstes Projekt</button>
+      <button type="button" class="haus__knopf" data-haus-zurueck>Zurück</button>
+      <button type="button" class="haus__knopf" data-haus-vor>Weiter</button>
     </div>
   </section>
 
@@ -39,7 +67,7 @@
       <ul data-haus-zimmer></ul>
     </nav>
     <details class="haus__liste" data-haus-liste hidden>
-      <summary>Projekte</summary>
+      <summary data-haus-liste-titel>Projekte</summary>
       <ul data-haus-objekte data-haus-scroll></ul>
     </details>
   </div>
@@ -224,10 +252,6 @@
     font-weight: 700;
   }
 
-  .haus__zimmer a[data-zu] {
-    color: var(--muted);
-  }
-
   .haus__liste {
     position: relative;
     flex: none;
@@ -274,7 +298,6 @@
 
   .haus__tafel-kopf {
     display: flex;
-    flex-direction: row-reverse;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
@@ -290,12 +313,7 @@
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.01em;
-    hyphens: auto;
     outline: none;
-  }
-
-  .haus__tafel-kopf {
-    flex-direction: row;
   }
 
   .haus__tafel-kopf .haus__knopf {
@@ -322,6 +340,64 @@
     text-decoration: underline;
   }
 
+  .haus__tafel [data-haus-text] .haus__punkte {
+    margin-bottom: 1rem;
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
+
+  .haus__punkte li {
+    margin-bottom: 0.375rem;
+  }
+
+  .haus__formular {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .haus__formular label {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .haus__formular :is(input, textarea) {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    /* below 16 px a phone zooms into the field */
+    font-size: 1rem;
+  }
+
+  .haus__formular :is(input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .haus__formular .axb {
+    justify-self: start;
+    color: var(--paper);
+  }
+
+  .haus__formular .haus__falle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+  }
+
+  .haus__fehler {
+    color: var(--danger);
+  }
+
   .haus__schild {
     display: inline-block;
     padding: 0.125rem 0.5rem;
@@ -338,10 +414,6 @@
   .haus__weiter .haus__knopf {
     padding: 0;
     color: var(--muted);
-  }
-
-  .haus[data-tafel] .haus__ende-rechts {
-    right: min(27rem, 40vw);
   }
 
   .haus[data-tafel] .haus__kopf {

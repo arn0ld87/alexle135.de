@@ -30,8 +30,8 @@ let phase = 'page';
 const weight = { page: {}, first: {}, later: {} };
 const phases = new Map();
 page.on('request', (request) => {
-  // the workshop follows the hall by itself
-  if (phase === 'first' && request.url().includes('/haus/werkstatt-')) phase = 'later';
+  // the other rooms follow the hall by themselves
+  if (phase === 'first' && /\/haus\/(?!flur-)[a-z]+-[^/]+$/.test(request.url())) phase = 'later';
   phases.set(request, phase);
 });
 page.on('response', async (response) => {
@@ -94,7 +94,7 @@ const frames = (action) =>
 console.log(phone ? 'phone (emulated)' : 'desktop');
 console.log('page without 3D ', sum(weight.page));
 console.log('first room      ', sum(weight.first), `ready after ${ready} ms`);
-console.log('second room     ', sum(weight.later));
+console.log('other rooms     ', sum(weight.later));
 console.log(
   Object.entries({ ...weight.first, ...weight.later })
     .sort((a, b) => b[1] - a[1])

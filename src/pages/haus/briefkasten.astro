@@ -1,0 +1,26 @@
+---
+import V2Layout from '../../layouts/V2Layout.astro';
+import HausStationen from '../../components/haus/HausStationen.astro';
+import HausZimmer from '../../components/haus/HausZimmer.astro';
+import { roomById } from '../../haus/plan';
+import { buildStations } from '../../haus/build-content';
+import { houseArticles } from '../../lib/hausInhalte';
+
+export const prerender = true;
+
+const stationen = buildStations(await houseArticles()).filter(({ room }) => room === 'briefkasten');
+---
+
+<V2Layout
+  title="Briefkasten am 3D-Haus: Kontakt"
+  description="Der Briefkasten am begehbaren 3D-Haus von alex-schneider.dev: So erreichst Du mich."
+  canonical={roomById('briefkasten').page}
+>
+  <HausZimmer
+    zimmer="briefkasten"
+    lead="Der Briefkasten hängt neben der Haustür. In 3D kannst Du dort direkt eine Nachricht einwerfen."
+    start="Vor die Haustür gehen"
+  >
+    <HausStationen stationen={stationen} />
+  </HausZimmer>
+</V2Layout>

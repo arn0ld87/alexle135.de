@@ -78,6 +78,57 @@ export const loftBoxes = (
     options
   );
 
+/** Upholstery: a box with soft edges whose large sides swell by `puff` metres. */
+export function cushion([w, h, d]: Vec3, r: number, puff = 0.02): THREE.BufferGeometry {
+  const cuts = (length: number) => Math.max(4, Math.min(14, Math.round(length / 0.07)));
+  const geometry = new THREE.BoxGeometry(w, h, d, cuts(w), 4, cuts(d));
+  const p = geometry.attributes.position;
+  const half = [w / 2, h / 2, d / 2];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const at = [p.getX(i), p.getY(i), p.getZ(i)];
+    const core = at.map((c, k) => Math.max(-(half[k] - r), Math.min(half[k] - r, c)));
+    v.set(at[0] - core[0], at[1] - core[1], at[2] - core[2]);
+    if (v.lengthSq() > 0) v.normalize().multiplyScalar(r);
+    const [a, , c] = at.map((value, k) => value / half[k]);
+    const swell = puff * (1 - a ** 4) * (1 - c ** 4) * Math.sign(at[1]);
+    p.setXYZ(i, core[0] + v.x, core[1] + v.y + swell, core[2] + v.z);
+  }
+  geometry.deleteAttribute('normal');
+  geometry.translate(0, h / 2, 0);
+  return toCreasedNormals(geometry.toNonIndexed(), Math.PI / 3);
+}
+
+/** Blade or leaf along a curve, visible from both sides: width at every point, fold in metres. */
+export function leaf(spine: Vec3[], widths: number[], side: Vec3, fold = 0): THREE.BufferGeometry {
+  const position: number[] = [];
+  const s = new THREE.Vector3(...side).normalize();
+  const rows = spine.map((p, i) => {
+    const w = widths[i] / 2;
+    const middle: Vec3 = [p[0], p[1] - fold * Math.min(1, w * 30), p[2]];
+    return [
+      [p[0] - s.x * w, p[1] - s.y * w, p[2] - s.z * w] as Vec3,
+      middle,
+      [p[0] + s.x * w, p[1] + s.y * w, p[2] + s.z * w] as Vec3,
+    ];
+  });
+  for (let i = 0; i < rows.length - 1; i++)
+    for (const k of [0, 1]) {
+      const [a, b, c, d] = [rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k]];
+      for (const t of [
+        [a, b, c],
+        [a, c, d],
+        [a, c, b],
+        [a, d, c],
+      ])
+        if (new Set(t.map((q) => q.join())).size === 3) for (const q of t) position.push(...q);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 // ---- distance functions --------------------------------------------------------------------------
 
 export type Sdf = (x: number, y: number, z: number) => number;
