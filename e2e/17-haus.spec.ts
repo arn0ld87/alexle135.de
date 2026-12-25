@@ -21,6 +21,27 @@ test.describe('ohne 3D', () => {
     expect(await page.locator('main h3 a[href^="/projekte/"]').count()).toBeGreaterThan(10);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/projekte\/$/);
   });
+
+  test('die übrigen Zimmer zeigen ihre Inhalte als HTML', async ({ page }) => {
+    await page.goto('/haus/bibliothek/');
+    expect(await page.locator('main a[href^="/blog/"]').count()).toBeGreaterThan(40);
+    await page.goto('/haus/serverraum/');
+    await expect(page.locator('main')).toContainText('Proxmox');
+    await page.goto('/haus/wohnzimmer/');
+    await expect(page.locator('main a[href="/ueber-mich/"]').first()).toBeVisible();
+    await page.goto('/haus/briefkasten/');
+    await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  });
+
+  test('die Startseite verlinkt das Haus und jedes Zimmer', async ({ page }) => {
+    await page.goto('/');
+    const abschnitt = page.locator('#haus');
+    await expect(abschnitt.getByRole('link', { name: 'Zum Haus' })).toHaveAttribute(
+      'href',
+      '/haus/'
+    );
+    expect(await abschnitt.locator('ul a').count()).toBe(5);
+  });
 });
 
 test.describe('mit 3D', () => {
@@ -68,5 +89,46 @@ test.describe('mit 3D', () => {
     await expect(page.locator('#haus-buehne')).toBeHidden();
     await expect(page.locator('main')).not.toHaveAttribute('inert');
     await expect(page.locator('[data-haus-start]')).toBeFocused();
+  });
+
+  test('Artikel im Regal und Nachricht am Briefkasten', async ({ page }) => {
+    const gesendet: unknown[] = [];
+    await page.route('**/api/contact', async (route) => {
+      gesendet.push(route.request().postDataJSON());
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/haus/bibliothek/');
+    await page.locator('[data-haus-start]').click();
+    await expect(page.locator(BEREIT)).toBeAttached({ timeout: 45_000 });
+    const tafel = page.locator('[data-haus-tafel]');
+
+    await page.locator('[data-haus-liste] summary').click();
+    await page
+      .locator('[data-haus-objekte]')
+      .getByRole('button', { name: /FiSi GUI/ })
+      .click();
+    await expect(tafel.getByRole('link', { name: 'Artikel lesen' })).toHaveAttribute(
+      'href',
+      '/blog/fisi-gui-ihk-abschlussprojekt/'
+    );
+
+    await page
+      .getByRole('navigation', { name: 'Zimmer' })
+      .getByRole('link', { name: 'Briefkasten' })
+      .click();
+    await expect(page).toHaveURL(/\/haus\/briefkasten\/$/);
+    await tafel.getByLabel('Name').fill('Test Person');
+    await tafel.getByLabel('E-Mail').fill('test@example.com');
+    await tafel.getByLabel('Nachricht').fill('Hallo aus dem 3D-Haus.');
+    await tafel.getByRole('button', { name: 'Nachricht senden' }).click();
+    await expect(page.locator('[data-haus-gesendet]')).toBeVisible();
+    expect(gesendet).toEqual([
+      {
+        name: 'Test Person',
+        email: 'test@example.com',
+        message: 'Hallo aus dem 3D-Haus.',
+        website: '',
+      },
+    ]);
   });
 });

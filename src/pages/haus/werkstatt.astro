@@ -1,15 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
 import V2Layout from '../../layouts/V2Layout.astro';
-import HausBuehne from '../../components/haus/HausBuehne.astro';
-import HausStart from '../../components/haus/HausStart.astro';
-import { buildContent } from '../../haus/build-content';
+import { getCollection } from 'astro:content';
+import HausZimmer from '../../components/haus/HausZimmer.astro';
 import { roomById } from '../../haus/plan';
+import { buildContent } from '../../haus/build-content';
 import { sortProjects } from '../../lib/projectOrder';
 
 export const prerender = true;
 
-const room = roomById('werkstatt');
 const { projects } = buildContent(sortProjects(await getCollection('projects')));
 const zonen = (['Web', 'Infrastruktur', 'KI'] as const).map((zone) => ({
   zone,
@@ -20,18 +18,13 @@ const zonen = (['Web', 'Infrastruktur', 'KI'] as const).map((zone) => ({
 <V2Layout
   title="Werkstatt im 3D-Haus: Projekte"
   description="Die Werkstatt im begehbaren 3D-Haus von alex-schneider.dev: Jedes Projekt steht als eigenes Objekt auf der Werkbank."
-  canonical={room.page}
+  canonical={roomById('werkstatt').page}
 >
-  <main class="v2-shell pb-24">
-    <div class="ds-pagehead">
-      <h1 class="ds-pagehead__title">Werkstatt</h1>
-      <p class="ds-pagehead__lead">
-        Hier steht jedes Projekt als eigenes Objekt auf der Werkbank. Ohne 3D findest Du dieselben
-        Projekte in der Liste.
-      </p>
-      <HausStart label="Werkstatt betreten" />
-    </div>
-
+  <HausZimmer
+    zimmer="werkstatt"
+    lead="Hier steht jedes Projekt als eigenes Objekt auf der Werkbank. Ohne 3D findest Du dieselben Projekte in der Liste."
+    start="Werkstatt betreten"
+  >
     {
       zonen.map(({ zone, eintraege }) => (
         <section class="zone" aria-labelledby={`zone-${zone}`}>
@@ -52,51 +45,5 @@ const zonen = (['Web', 'Infrastruktur', 'KI'] as const).map((zone) => ({
         </section>
       ))
     }
-    <p><a class="ds-textlink" href="/haus/">Zurück in den Flur</a></p>
-  </main>
-  <HausBuehne />
+  </HausZimmer>
 </V2Layout>
-
-<style>
-  .zone {
-    margin-bottom: 4rem;
-  }
-
-  .zone ul {
-    margin-top: 1rem;
-  }
-
-  .zone li {
-    padding-block: 1.25rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .zone h3 {
-    font-size: 1.25rem;
-  }
-
-  .zone h3 a {
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 0.25em;
-  }
-
-  .zone h3 a:hover {
-    text-decoration-color: var(--accent);
-  }
-
-  .zone p {
-    max-width: 65ch;
-    margin-top: 0.5rem;
-    color: var(--muted);
-    line-height: 1.55;
-  }
-
-  .schild {
-    margin-left: 0.75rem;
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--muted);
-    color: var(--ink);
-    font-size: 1rem;
-  }
-</style>

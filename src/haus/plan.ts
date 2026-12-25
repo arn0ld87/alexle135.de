@@ -24,8 +24,6 @@ export interface Room {
   path: string;
   /** The normal page with the same content; canonical of the room page. */
   page: string;
-  /** False until the room is furnished; its door then leads to the normal page. */
-  open: boolean;
   bounds: { x: [number, number]; z: [number, number]; h: number };
   stand: Stand;
 }
@@ -39,7 +37,6 @@ export const ROOMS: readonly Room[] = [
     topic: 'Begrüßung und Wegweiser',
     path: '/haus/',
     page: '/',
-    open: true,
     bounds: { x: [0, 3], z: [0, 9], h: 3 },
     stand: { x: 1.62, z: 8.35, yaw: 4, pitch: -1 },
   },
@@ -49,7 +46,6 @@ export const ROOMS: readonly Room[] = [
     topic: 'Projekte',
     path: '/haus/werkstatt/',
     page: '/projekte/',
-    open: true,
     bounds: { x: [-7.2, -0.2], z: [3.4, 9], h: 3.3 },
     stand: { x: -0.75, z: 6.75, yaw: 78, pitch: -5 },
   },
@@ -59,9 +55,8 @@ export const ROOMS: readonly Room[] = [
     topic: 'Homelab und Infrastruktur',
     path: '/haus/serverraum/',
     page: '/ueber-mich/',
-    open: false,
     bounds: { x: [-4.4, -0.2], z: [0, 3.2], h: 3 },
-    stand: { x: -0.8, z: 1.65, yaw: 90, pitch: 0 },
+    stand: { x: -0.75, z: 1.72, yaw: 86, pitch: -4 },
   },
   {
     id: 'bibliothek',
@@ -69,9 +64,8 @@ export const ROOMS: readonly Room[] = [
     topic: 'Blog',
     path: '/haus/bibliothek/',
     page: '/blog/',
-    open: false,
     bounds: { x: [3.2, 8.2], z: [0, 4.4], h: 3 },
-    stand: { x: 3.9, z: 2.1, yaw: -90, pitch: 0 },
+    stand: { x: 4.5, z: 2.2, yaw: -90, pitch: -3 },
   },
   {
     id: 'wohnzimmer',
@@ -79,9 +73,8 @@ export const ROOMS: readonly Room[] = [
     topic: 'Über mich',
     path: '/haus/wohnzimmer/',
     page: '/ueber-mich/',
-    open: false,
     bounds: { x: [3.2, 9.6], z: [4.6, 9], h: 3 },
-    stand: { x: 3.9, z: 6.8, yaw: -90, pitch: 0 },
+    stand: { x: 3.75, z: 7.3, yaw: -78, pitch: -5 },
   },
   {
     id: 'briefkasten',
@@ -89,9 +82,8 @@ export const ROOMS: readonly Room[] = [
     topic: 'Kontakt',
     path: '/haus/briefkasten/',
     page: '/kontakt/',
-    open: false,
-    bounds: { x: [0, 3], z: [9.2, 12], h: 3 },
-    stand: { x: 1.5, z: 10.6, yaw: 0, pitch: 0 },
+    bounds: { x: [-0.9, 3.9], z: [9.2, 12.6], h: 3.2 },
+    stand: { x: 1.75, z: 11.9, yaw: 0, pitch: -1 },
   },
 ];
 
@@ -125,12 +117,32 @@ export function roomByPath(pathname: string): Room | undefined {
 }
 
 /**
- * Open room a point on the floor belongs to. Points inside a wall opening count for the room the
+ * Whether anything of a room can be seen from a point in another one. All rooms meet in the hall,
+ * so the view has to pass both doors: their angles as seen from the point must overlap.
+ */
+export function canSeeRoom(p: { x: number; z: number }, from: RoomId, to: RoomId): boolean {
+  if (from === to || from === 'flur' || to === 'flur') return true;
+  const { x, z } = roomById(from).bounds;
+  if (p.x < x[0] || p.x > x[1] || p.z < z[0] || p.z > z[1]) return true;
+  const ends = (id: RoomId): [number, number][] => {
+    const { side, span } = DOORS.find(({ room }) => room === id)!;
+    if (side === 'S') return span.map((at): [number, number] => [at - p.x, 9 - p.z]);
+    return span.map((at): [number, number] => [(side === 'W' ? 0 : 3) - p.x, at - p.z]);
+  };
+  const near = ends(from);
+  const middle = [near[0][0] + near[1][0], near[0][1] + near[1][1]];
+  const angles = (list: [number, number][]) =>
+    list.map(([a, b]) => Math.atan2(middle[0] * b - middle[1] * a, middle[0] * a + middle[1] * b));
+  const [a, b] = [angles(near), angles(ends(to))];
+  return Math.max(Math.min(...a), Math.min(...b)) <= Math.min(Math.max(...a), Math.max(...b));
+}
+
+/**
+ * Room a point on the floor belongs to. Points inside a wall opening count for the room the
  * visitor came from, so the address does not flicker on the threshold.
  */
 export function roomAt(x: number, z: number, current: RoomId): RoomId {
   for (const room of ROOMS) {
-    if (!room.open) continue;
     const { bounds } = room;
     if (x > bounds.x[0] && x < bounds.x[1] && z > bounds.z[0] && z < bounds.z[1]) return room.id;
   }

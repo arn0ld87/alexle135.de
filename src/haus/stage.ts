@@ -2,15 +2,15 @@
 import {
   AgXToneMapping,
   Box3,
-  BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   Color,
   DoubleSide,
+  Group as Node,
   LinearFilter,
   MathUtils,
   Matrix4,
   Mesh,
+  MirroredRepeatWrapping,
   MeshBasicMaterial,
   MeshStandardMaterial,
   type Material,
@@ -26,15 +26,17 @@ import {
   WebGLRenderer,
 } from 'three';
 import baked from './baked.json';
+import { bookMeshes } from './books';
 import type { HouseContent, HouseProject, Target } from './content';
+import { decode, flat, join, painted, plateGeometry, shade, boxGeometry } from './geometry';
 import { readHouseFile, type AmbientCube, type Group, type HouseFile } from './house-file';
-import { fontsReady, labelTexture, PLATE, plateTexture } from './labels';
-import { DOORS, EYE, roomAt, roomById, type RoomId, type Stand } from './plan';
+import { fontsReady, labelTexture, PLATE, PLATE_WIDTH, plateTexture } from './labels';
+import { canSeeRoom, DOORS, EYE, roomAt, roomById, ROOMS, type RoomId, type Stand } from './plan';
 import { reflect, roomLight, Surfaces, type RoomLight } from './shading';
+import { BOOK_DEPTH } from './shelf';
 import type { Slot } from './slots';
+import { boxOf, STATIONS, type Place } from './stations';
 import { Walk, type Point } from './walk';
-
-type FurnishedRoom = 'flur' | 'werkstatt';
 
 export interface View {
   x: number;
@@ -62,15 +64,23 @@ interface Hit {
 
 const LOGO_VIDEO = '/media/logo/logo-dunkel-f035eeba.mp4';
 const LOGO_STILL = '/media/logo/logo-dunkel-b68fb185.webp';
+const PORTRAIT = '/media/portrait/alex-portrait-800.webp';
 const RAD = Math.PI / 180;
 const SPEED = 2.3;
-const PLATE_WIDTH = 0.42;
 const PLATE_RISE = ((PLATE_WIDTH * PLATE.height) / PLATE.width) * Math.cos(38 * RAD);
 const PLATE_RUN = PLATE_RISE * Math.tan(38 * RAD);
 /** Front edge of the plate, measured from the middle of its place. */
 const PLATE_FRONT = 0.34;
 /** Pixels drawn per frame at most; keeps large and dense displays fluid. */
 const PIXELS = { fine: 3.2e6, coarse: 1.5e6 };
+
+/** Boxes on the screens that play the logo again when they are clicked. */
+const SCREENS: Partial<Record<RoomId, [min: Vector3, max: Vector3]>> = {
+  flur: [new Vector3(0.3, 0.9, 0), new Vector3(2.7, 2.25, 0.14)],
+  werkstatt: [new Vector3(-7.2, 1.5, 5.2), new Vector3(-7.1, 2.7, 7.3)],
+  bibliothek: [new Vector3(5.37, 1.34, 4.33), new Vector3(6.53, 2.02, 4.4)],
+  wohnzimmer: [new Vector3(9.5, 0.86, 6.73), new Vector3(9.6, 1.71, 8.21)],
+};
 
 const forward = (yaw: number): Point => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
 
@@ -82,8 +92,9 @@ export class Stage {
   private readonly camera = new PerspectiveCamera(60, 1, 0.05, 80);
   private readonly surfaces: Surfaces;
   private readonly pmrem: PMREMGenerator;
-  private readonly ready = new Map<FurnishedRoom, Promise<void>>();
-  private readonly lights = new Map<FurnishedRoom, RoomLight>();
+  private readonly ready = new Map<RoomId, Promise<void>>();
+  private readonly lights = new Map<RoomId, RoomLight>();
+  private readonly rooms = new Map<RoomId, { all: Node; sky: Mesh[] }>();
   private readonly hits: Hit[] = [];
   /** Footprint and height of every object model. */
   private sizes: Record<string, [number, number, number]> = {};
@@ -150,7 +161,7 @@ export class Stage {
 
   // ---- loading -------------------------------------------------------------------------------
 
-  load(id: FurnishedRoom, progress: (share: number) => void = () => {}): Promise<void> {
+  load(id: RoomId, progress: (share: number) => void = () => {}): Promise<void> {
     const known = this.ready.get(id);
     if (known) return known;
     const loading = this.build(id, progress);
@@ -158,7 +169,21 @@ export class Stage {
     return loading;
   }
 
-  private async build(id: FurnishedRoom, progress: (share: number) => void): Promise<void> {
+  /** Fetch the other rooms one after the other, nearest first. */
+  async loadRest(): Promise<void> {
+    const { x, z } = this.view;
+    const far = ({ bounds }: (typeof ROOMS)[number]) =>
+      Math.hypot(MathUtils.clamp(x, ...bounds.x) - x, MathUtils.clamp(z, ...bounds.z) - z);
+    const rest = [...ROOMS].sort((a, b) => far(a) - far(b));
+    for (const { id } of rest) {
+      if (this.closed) return;
+      await this.load(id);
+    }
+    // windows whose sky is switched off still look like dusk
+    if (!this.closed) this.renderer.setClearColor('#41608a');
+  }
+
+  private async build(id: RoomId, progress: (share: number) => void): Promise<void> {
     const files = baked[id];
     const parts = id === 'werkstatt' ? 2 : 1;
     let done = 0;
@@ -185,6 +210,7 @@ export class Stage {
     map.generateMipmaps = false;
     map.minFilter = LinearFilter;
     const added: Mesh[] = [];
+    const sky: Mesh[] = [];
     for (const group of file.header.groups) {
       const material = this.roomMaterial(group, light);
       // lamps and the sky shine by themselves
@@ -192,18 +218,33 @@ export class Stage {
         material.lightMap = map;
         material.lightMapIntensity = file.header.lightScale;
       }
-      added.push(new Mesh(decode(file, group, 'map'), material));
+      const mesh = new Mesh(decode(file, group, 'map'), material);
+      if (group.tag === 'portrait') this.portrait(mesh);
+      if (group.surface === 'sky') sky.push(mesh);
+      added.push(mesh);
     }
     if (objects) added.push(...this.projects(objects, file.header.ambient, light));
+    if (id === 'bibliothek')
+      added.push(
+        ...bookMeshes(
+          this.options.content.articles,
+          file.header.ambient,
+          light,
+          this.surfaces,
+          () => this.touch()
+        )
+      );
     await Promise.all(this.surfaces.pending);
     if (this.closed) return;
-    for (const mesh of added) {
-      mesh.matrixAutoUpdate = false;
-      this.scene.add(mesh);
-    }
+    const all = new Node();
+    for (const mesh of added) mesh.matrixAutoUpdate = false;
+    all.add(...added);
+    this.scene.add(all);
+    this.rooms.set(id, { all, sky });
     this.walk.addObstacles(file.header.obstacles);
-    this.doors(id);
+    this.targets(id);
     // reflections: look around once from the middle of the finished room
+    this.showFrom(light.eye.value, id);
     const around = this.pmrem.fromScene(this.scene, 0, 0.05, 60, {
       size: 256,
       position: light.eye.value,
@@ -226,21 +267,38 @@ export class Stage {
   private roomMaterial({ surface, tag }: Group, light: RoomLight): Material {
     if (surface === 'screen') return this.surfaces.screen(this.screen!, light);
     if (surface === 'label' && tag) {
+      const [kind] = tag.split(':');
       const glow =
-        tag === 'directory'
-          ? 0.25
-          : tag.startsWith('sign')
-            ? 0.32
-            : tag === 'greeting'
-              ? 0.3
-              : 0.06;
+        { directory: 0.25, sign: 0.32, greeting: 0.3, plate: 0.35, terminal: 0.9 }[kind] ?? 0.06;
       return this.surfaces.text(labelTexture(tag, this.options.content), light, 'map', glow);
     }
     if (tag === 'dusk')
       return new MeshBasicMaterial({ map: duskTexture(), color: new Color(1.25, 1.25, 1.25) });
+    if (tag === 'meadow')
+      return new MeshBasicMaterial({ color: new Color('#18222d').multiplyScalar(1.25) });
+    if (tag === 'evening')
+      return new MeshBasicMaterial({ color: new Color('#2b4468').multiplyScalar(1.25) });
     if (tag === 'zenith')
       return new MeshBasicMaterial({ color: new Color('#7f9fce').multiplyScalar(0.85) });
     return this.surfaces.create(surface, light, 'map');
+  }
+
+  private portrait(mesh: Mesh): void {
+    const material = mesh.material as MeshStandardMaterial;
+    void this.surfaces.loadLate(PORTRAIT).then(
+      (texture) => {
+        texture.colorSpace = SRGBColorSpace;
+        texture.anisotropy = 8;
+        const { width, height } = texture.image as HTMLImageElement;
+        cover(texture, mesh.geometry, width / height);
+        material.map = texture;
+        material.color.set('#ffffff');
+        material.roughness = 0.5;
+        material.needsUpdate = true;
+        this.touch();
+      },
+      () => {}
+    );
   }
 
   // ---- logo on the screens -------------------------------------------------------------------
@@ -379,41 +437,44 @@ export class Stage {
     return new Mesh(geometry, material);
   }
 
-  private doors(id: FurnishedRoom): void {
-    if (id === 'flur') {
+  /** Everything one can point at in a room. */
+  private targets(id: RoomId): void {
+    const add = (target: Target, min: Vector3, max: Vector3) =>
+      this.hits.push({ target, box: new Box3(min, max) });
+    const around = (target: Target, place: Place, depth: number) => {
+      const { min, max } = boxOf({ place, depth });
+      add(target, new Vector3(...min), new Vector3(...max));
+    };
+    const screen = SCREENS[id];
+    if (screen) add({ kind: 'screen' }, ...screen);
+    if (id === 'flur')
       for (const { room, side, span, height } of DOORS) {
-        const x: [number, number] =
-          side === 'W' ? [-0.14, 0.03] : side === 'E' ? [2.97, 3.14] : span;
-        const z: [number, number] = side === 'S' ? [8.96, 9.14] : span;
-        if (!roomById(room).open)
-          this.hits.push({
-            target: { kind: 'door', room },
-            box: new Box3(new Vector3(x[0], 0, z[0]), new Vector3(x[1], height, z[1])),
-          });
-        const sign =
-          side === 'S'
-            ? new Box3(new Vector3(1, height + 0.1, 8.9), new Vector3(2, height + 0.4, 9))
-            : new Box3(
-                new Vector3(side === 'W' ? 0 : 2.25, 2.05, span[1] + 0.06),
-                new Vector3(side === 'W' ? 0.75 : 3, 2.4, span[1] + 0.18)
-              );
-        this.hits.push({ target: { kind: 'door', room }, box: sign });
-      }
-      this.hits.push({
-        target: { kind: 'screen' },
-        box: new Box3(new Vector3(0.3, 0.9, 0), new Vector3(2.7, 2.25, 0.14)),
-      });
-    } else {
-      this.hits.push(
-        {
-          target: { kind: 'archive' },
-          box: new Box3(new Vector3(-0.66, 0, 3.94), new Vector3(-0.2, 1.9, 4.9)),
-        },
-        {
-          target: { kind: 'screen' },
-          box: new Box3(new Vector3(-7.2, 1.5, 5.2), new Vector3(-7.1, 2.7, 7.3)),
+        const target: Target = { kind: 'door', room };
+        if (side === 'S')
+          add(target, new Vector3(1, height + 0.1, 8.9), new Vector3(2, height + 0.4, 9));
+        else {
+          const x = side === 'W' ? 0 : 2.25;
+          add(
+            target,
+            new Vector3(x, 2.05, span[1] + 0.06),
+            new Vector3(x + 0.75, 2.4, span[1] + 0.18)
+          );
         }
-      );
+      }
+    if (id === 'werkstatt')
+      add({ kind: 'archive' }, new Vector3(-0.66, 0, 3.94), new Vector3(-0.2, 1.9, 4.9));
+    if (id === 'bibliothek')
+      for (const { id: article, book } of this.options.content.articles)
+        if (book) around({ kind: 'article', id: article }, book.place, BOOK_DEPTH);
+    for (const { id: station, room, place, depth } of STATIONS)
+      if (room === id) around({ kind: 'station', id: station }, place, depth);
+  }
+
+  /** Draw only rooms that can be seen from a point; a sky only where it belongs to the view. */
+  private showFrom(p: Point, from: RoomId): void {
+    for (const [id, { all, sky }] of this.rooms) {
+      all.visible = canSeeRoom(p, from, id);
+      for (const mesh of sky) mesh.visible = from === id || from === 'flur';
     }
   }
 
@@ -421,62 +482,81 @@ export class Stage {
 
   /** Go to the usual place in a room. */
   async enter(id: RoomId, instant = false): Promise<void> {
-    const room = roomById(id);
-    if (!room.open) {
-      await this.goTo(this.beforeDoor(id), instant);
-      return;
-    }
-    await this.load(id as FurnishedRoom);
+    await this.load(id);
     await this.goTo(this.standOf(id), instant);
   }
 
-  private beforeDoor(id: RoomId): View {
-    const door = DOORS.find(({ room }) => room === id)!;
-    const mid = (door.span[0] + door.span[1]) / 2;
-    if (door.side === 'S') return { x: mid + 0.1, y: EYE, z: 6.9, yaw: 180 * RAD, pitch: 1 * RAD };
-    const west = door.side === 'W';
+  /** Where something stands and what has to fit into the picture: widths and how far in front. */
+  private placeOf(
+    target: Target
+  ): { room: RoomId; place: Place; parts: [number, number][] } | null {
+    const { projects, articles } = this.options.content;
+    if (target.kind === 'project') {
+      const project = projects.find(({ id }) => id === target.id);
+      if (!project?.slot) return null;
+      const [w, h] = this.sizes[project.objekt] ?? this.sizes.bildtafel;
+      return {
+        room: 'werkstatt',
+        place: { ...project.slot, w, h, front: PLATE_FRONT },
+        parts: [
+          [w, 0],
+          [PLATE_WIDTH, PLATE_FRONT],
+        ],
+      };
+    }
+    const station = target.kind === 'station' && STATIONS.find(({ id }) => id === target.id);
+    const book = target.kind === 'article' && articles.find(({ id }) => id === target.id)?.book;
+    const place = station ? station.place : book ? book.place : null;
+    if (!place) return null;
     return {
-      x: west ? 2.55 : 0.45,
-      y: EYE,
-      z: mid + 0.35,
-      yaw: (west ? 90 - 9 : -90 + 9) * RAD,
-      pitch: -2 * RAD,
+      room: station ? station.room : 'bibliothek',
+      place,
+      parts: [[place.w, place.front]],
     };
   }
 
-  /** Stand in front of a project; `aside` is the share of the picture the text covers. */
+  /** Stand in front of something; `cover` is the share of the picture the text takes. */
   async focus(
-    id: string,
+    target: Target,
     cover: { top: number; right: number; bottom: number },
     instant = false
   ): Promise<void> {
-    await this.load('werkstatt');
-    const project = this.options.content.projects.find((entry) => entry.id === id);
-    if (!project) return;
-    this.setHot(id);
-    const { slot } = project;
-    if (!slot) {
-      await this.goTo({ x: -1.9, y: EYE, z: 4.75, yaw: -78 * RAD, pitch: -4 * RAD }, instant);
+    if (target.kind === 'project') await this.load('werkstatt');
+    const found = this.placeOf(target);
+    this.setHot(target);
+    if (!found) {
+      if (target.kind === 'project')
+        await this.goTo({ x: -1.9, y: EYE, z: 4.75, yaw: -78 * RAD, pitch: -4 * RAD }, instant);
       return;
     }
-    const a = slot.turn * RAD;
-    const [w, h] = this.sizes[project.objekt] ?? this.sizes.bildtafel;
-    // as close as the object and its plate allow in the part of the picture without text
+    await this.load(found.room);
+    const { place, parts } = found;
+    const { bounds } = roomById(found.room);
+    const a = place.turn * RAD;
+    const rise = place.rise ?? 0.42;
+    // things that lie flat reach as far behind their middle as in front of it
+    const back = place.rise ? place.front : 0;
+    // as close as the thing allows in the part of the picture without text
     const tall = Math.tan((this.camera.fov / 2) * RAD);
     const wide = tall * this.camera.aspect * (1 - cover.right) * 0.9;
     const high = Math.atan(tall * (1 - cover.top - cover.bottom) * 0.84);
-    let away = 0.64;
-    let [eye, pitch] = [{ x: 0, y: 0, z: 0 }, 0];
-    for (; away < 2; away += 0.03) {
-      const y = Math.min(EYE, slot.y + h / 2 + away * 0.42);
-      const top = Math.atan2(slot.y + h - y, away);
-      const bottom = Math.atan2(slot.y - y, away - PLATE_FRONT);
-      eye = { x: slot.x + Math.sin(a) * away, y, z: slot.z + Math.cos(a) * away };
-      pitch = (top + bottom) / 2;
-      const fits = Math.max(w / 2 / away, PLATE_WIDTH / 2 / (away - PLATE_FRONT)) < wide;
+    let goal: View | null = null;
+    for (let away = 0.64; away < 3.4; away += 0.03) {
+      const [x, z] = [place.x + Math.sin(a) * away, place.z + Math.cos(a) * away];
+      const free =
+        x > bounds.x[0] + 0.2 &&
+        x < bounds.x[1] - 0.2 &&
+        z > bounds.z[0] + 0.2 &&
+        z < bounds.z[1] - 0.2;
+      if (goal && !free) break;
+      const y = Math.min(EYE, place.y + place.h / 2 + away * rise);
+      const top = Math.atan2(place.y + place.h - y, away + back);
+      const bottom = Math.atan2(place.y - y, away - place.front);
+      goal = { x, y, z, yaw: a, pitch: (top + bottom) / 2 };
+      const fits = parts.every(([w, front]) => w / 2 / (away - front) < wide);
       if (fits && (top - bottom) / 2 < high) break;
     }
-    const arriving = this.goTo({ ...eye, yaw: a, pitch }, instant);
+    const arriving = this.goTo(goal!, instant);
     // move the picture instead of turning the head, so that the object is still seen from the front
     this.slide(cover.right, cover.bottom - cover.top, instant);
     await arriving;
@@ -489,11 +569,32 @@ export class Stage {
     this.touch();
   }
 
-  setHot(id: string | null): void {
-    const placed = this.options.content.projects.filter(({ slot }) => slot);
-    const light = this.lights.get('werkstatt');
-    if (light) light.hot.value = placed.findIndex((project) => project.id === id);
-    if (id === null) this.slide(0, 0);
+  /** Light up a project or a book. */
+  setHot(target: Target | null): void {
+    const { projects, articles } = this.options.content;
+    const index = (kind: Target['kind'], list: { id: string }[]) =>
+      target && 'id' in target && target.kind === kind
+        ? list.findIndex(({ id }) => id === target.id)
+        : -1;
+    const show = (room: RoomId, value: number) => {
+      const light = this.lights.get(room);
+      if (light) light.hot.value = value;
+    };
+    show(
+      'werkstatt',
+      index(
+        'project',
+        projects.filter(({ slot }) => slot)
+      )
+    );
+    show(
+      'bibliothek',
+      index(
+        'article',
+        articles.filter(({ book }) => book)
+      )
+    );
+    if (!target) this.slide(0, 0);
     this.touch();
   }
 
@@ -575,6 +676,7 @@ export class Stage {
     if (room !== this.room) {
       this.room = room;
       this.options.onRoom(room);
+      void this.load(room).catch(() => {});
       this.playLogo();
     }
     this.touch();
@@ -582,7 +684,7 @@ export class Stage {
 
   /** Tell the stage which room the address already shows. */
   setRoom(id: RoomId): void {
-    this.room = roomById(id).open ? id : 'flur';
+    this.room = id;
   }
 
   private advance(dt: number): boolean {
@@ -732,6 +834,7 @@ export class Stage {
     on(window, 'keydown', (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey || !moves.test(event.code)) return;
       const focus = document.activeElement;
+      if (focus instanceof HTMLElement && focus.closest('input, textarea')) return;
       // arrows still scroll an open list or text
       if (
         focus instanceof HTMLElement &&
@@ -824,6 +927,7 @@ export class Stage {
       camera.rotation.set(view.pitch, view.yaw, 0);
       const { clientWidth: w, clientHeight: h } = this.options.canvas;
       camera.setViewOffset(w, h, (this.shift.x * w) / 2, (this.shift.y * h) / 2, w, h);
+      this.showFrom(view, roomAt(view.x, view.z, this.room));
       this.renderer.render(this.scene, camera);
       this.stats.frames++;
       this.stats.calls = this.renderer.info.render.calls;
@@ -875,186 +979,7 @@ export class Stage {
   }
 }
 
-// ---- geometry helpers --------------------------------------------------------------------------
-
-function decode({ data }: HouseFile, group: Group, light: 'map' | 'openness'): BufferGeometry {
-  const { vertices: n, min, size } = group;
-  const raw = new Uint16Array(data, group.position, n * 4);
-  const position = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++)
-    for (let c = 0; c < 3; c++) position[i * 3 + c] = min[c] + (raw[i * 4 + c] / 65535) * size[c];
-  const uv = Float32Array.from(new Int16Array(data, group.uv, n * 2), (v) => v / 2048);
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(position, 3));
-  geometry.setAttribute(
-    'normal',
-    new BufferAttribute(new Int8Array(data, group.normal, n * 4), 4, true)
-  );
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
-  const baked = new Uint16Array(data, group.light, n * 2);
-  geometry.setAttribute(light === 'map' ? 'uv1' : 'openness', new BufferAttribute(baked, 2, true));
-  const index = group.wide
-    ? new Uint32Array(data, group.index, group.indices)
-    : new Uint16Array(data, group.index, group.indices);
-  geometry.setIndex(new BufferAttribute(index, 1));
-  return geometry;
-}
-
-/** Move a model to its place and work out how much light reaches each of its corners. */
-function shade(
-  geometry: BufferGeometry,
-  at: Matrix4,
-  cube: AmbientCube,
-  slot: number
-): BufferGeometry {
-  const from = geometry.attributes.normal;
-  const n = from.count;
-  const normal = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    normal[i * 3] = from.getX(i);
-    normal[i * 3 + 1] = from.getY(i);
-    normal[i * 3 + 2] = from.getZ(i);
-  }
-  geometry.setAttribute('normal', new BufferAttribute(normal, 3));
-  geometry.applyMatrix4(at);
-  const lit = new Float32Array(n * 4);
-  const open = geometry.attributes.openness;
-  for (let i = 0; i < n; i++) {
-    const o = open ? open.getX(i) : 1;
-    for (let axis = 0; axis < 3; axis++) {
-      const v = normal[i * 3 + axis];
-      const face = cube[axis * 2 + (v < 0 ? 1 : 0)];
-      for (let c = 0; c < 3; c++) lit[i * 4 + c] += v * v * face[c] * o;
-    }
-    lit[i * 4 + 3] = slot;
-  }
-  geometry.setAttribute('lit', new BufferAttribute(lit, 4));
-  geometry.deleteAttribute('openness');
-  return geometry;
-}
-
-/** Merge geometries with the same attributes into one draw call. */
-function join(list: BufferGeometry[]): BufferGeometry {
-  if (list.length === 1) return list[0];
-  const out = new BufferGeometry();
-  for (const [name, { itemSize }] of Object.entries(list[0].attributes)) {
-    const total = list.reduce((sum, g) => sum + g.attributes[name].array.length, 0);
-    const data = new Float32Array(total);
-    let at = 0;
-    for (const geometry of list) {
-      data.set(geometry.attributes[name].array, at);
-      at += geometry.attributes[name].array.length;
-    }
-    out.setAttribute(name, new BufferAttribute(data, itemSize));
-  }
-  const index: number[] = [];
-  let base = 0;
-  for (const geometry of list) {
-    for (const i of geometry.index!.array) index.push(base + i);
-    base += geometry.attributes.position.count;
-  }
-  out.setIndex(index);
-  for (const geometry of list) geometry.dispose();
-  return out;
-}
-
-function rectangle(corners: number[][], normal: number[], uv: number[]): BufferGeometry {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(corners.flat()), 3));
-  geometry.setAttribute(
-    'normal',
-    new BufferAttribute(new Float32Array([...normal, ...normal, ...normal, ...normal]), 3)
-  );
-  geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  return geometry;
-}
-
-const flat = (w: number, d: number, at: Matrix4): BufferGeometry =>
-  rectangle(
-    [
-      [-w / 2, 0, d / 2],
-      [w / 2, 0, d / 2],
-      [w / 2, 0, -d / 2],
-      [-w / 2, 0, -d / 2],
-    ],
-    [0, 1, 0],
-    [0, 0, 1, 0, 1, 1, 0, 1]
-  ).applyMatrix4(at);
-
-function plateGeometry(index: number, count: number): BufferGeometry {
-  const { width, height, columns } = PLATE;
-  const w = PLATE_WIDTH;
-  const h = (w * height) / width;
-  const rows = Math.max(1, Math.ceil(count / columns));
-  const u = (index % columns) / columns;
-  const v = 1 - (Math.floor(index / columns) + 1) / rows;
-  return rectangle(
-    [
-      [-w / 2, -h / 2, 0],
-      [w / 2, -h / 2, 0],
-      [w / 2, h / 2, 0],
-      [-w / 2, h / 2, 0],
-    ],
-    [0, 0, 1],
-    [u, v, u + 1 / columns, v, u + 1 / columns, v + 1 / rows, u, v + 1 / rows]
-  );
-}
-
-function boxGeometry(w: number, h: number, d: number): BufferGeometry {
-  const list: BufferGeometry[] = [];
-  const [x, y, z] = [w / 2, h, d / 2];
-  const square = [0, 0, 1, 0, 1, 1, 0, 1];
-  list.push(
-    rectangle(
-      [
-        [-x, 0, z],
-        [x, 0, z],
-        [x, y, z],
-        [-x, y, z],
-      ],
-      [0, 0, 1],
-      square
-    )
-  );
-  list.push(
-    rectangle(
-      [
-        [-x, y, z],
-        [x, y, z],
-        [x, y, -z],
-        [-x, y, -z],
-      ],
-      [0, 1, 0],
-      square
-    )
-  );
-  list.push(
-    rectangle(
-      [
-        [x, 0, z],
-        [x, 0, -z],
-        [x, y, -z],
-        [x, y, z],
-      ],
-      [1, 0, 0],
-      square
-    )
-  );
-  list.push(
-    rectangle(
-      [
-        [-x, 0, -z],
-        [-x, 0, z],
-        [-x, y, z],
-        [-x, y, -z],
-      ],
-      [-1, 0, 0],
-      square
-    )
-  );
-  return join(list);
-}
+// ---- pictures ----------------------------------------------------------------------------------
 
 /** Crop a picture to the shape of the surface it is shown on. */
 function cover(texture: Texture, geometry: BufferGeometry, ratio: number): void {
@@ -1083,18 +1008,6 @@ function patchPicture(material: MeshStandardMaterial): void {
   material.side = DoubleSide;
 }
 
-function painted(
-  size: [number, number],
-  draw: (c: CanvasRenderingContext2D) => void
-): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = size;
-  draw(canvas.getContext('2d')!);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-
 const blackTexture = () => painted([2, 2], (c) => c.fillRect(0, 0, 2, 2));
 
 /** Soft shadow where an object touches the bench. */
@@ -1110,54 +1023,76 @@ const shadowTexture = () =>
     c.putImageData(image, 0, 0);
   });
 
-/** Late dusk behind the workshop window: sky, two rows of trees and a few lights far away. */
-const duskTexture = () =>
-  painted([1024, 448], (c) => {
-    const [w, h] = [1024, 448];
+let dusk: Texture | undefined;
+
+/** Late dusk behind the windows: sky, haze, two rows of trees and a few lights far away. */
+const duskTexture = () => {
+  if (dusk) return dusk;
+  const [w, h] = [2048, 640];
+  dusk = painted([w, h], (c) => {
     const sky = c.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#2b4468');
     sky.addColorStop(0.45, '#5f82a8');
-    sky.addColorStop(0.62, '#a9bfd0');
-    sky.addColorStop(0.7, '#d8d3c8');
+    sky.addColorStop(0.64, '#a9bfd0');
+    sky.addColorStop(0.73, '#d8d3c8');
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
     let seed = 5;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const trees = (base: number, tall: number, count: number, colour: string) => {
-      c.fillStyle = colour;
-      c.fillRect(0, base, w, h - base);
-      for (let i = 0; i < count; i++) {
-        const x = (i / count) * w + random() * 9;
-        const size = tall * (0.45 + random() * 0.75);
-        const wide = size * (0.26 + random() * 0.16);
-        const fir = random() < 0.6;
-        if (fir)
-          for (let k = 0; k < 9; k++) {
-            const y = base - size + (size * k) / 9;
-            const half = (wide * (k + 1.2)) / 11;
-            c.beginPath();
-            c.moveTo(x, y - size / 12);
-            c.lineTo(x + half, y + size / 8);
-            c.lineTo(x - half, y + size / 8);
-            c.fill();
-          }
-        else
-          for (let k = 0; k < 16; k++) {
-            c.beginPath();
-            c.arc(
-              x + (random() - 0.5) * wide * 1.5,
-              base - size * (0.35 + random() * 0.4),
-              wide * (0.2 + random() * 0.22),
-              0,
-              7
-            );
-            c.fill();
-          }
+    const fir = (x: number, base: number, size: number) => {
+      const wide = size * (0.15 + random() * 0.07);
+      c.beginPath();
+      c.moveTo(x, base - size);
+      const steps = 15;
+      const side = (k: number) => wide * (k / steps) ** 0.9 * (0.75 + random() * 0.4);
+      for (let k = 1; k <= steps; k++) {
+        const y = base - size + (size * k) / steps;
+        const out = side(k);
+        c.lineTo(x + out, y + size * 0.012);
+        c.lineTo(x + out * 0.55, y - size * 0.006);
+      }
+      for (let k = steps; k > 0; k--) {
+        const y = base - size + (size * k) / steps;
+        const out = side(k);
+        c.lineTo(x - out * 0.55, y - size * 0.006);
+        c.lineTo(x - out, y + size * 0.012);
+      }
+      c.fill();
+    };
+    const broadleaf = (x: number, base: number, size: number) => {
+      const [rx, ry] = [size * (0.24 + random() * 0.12), size * 0.34];
+      const middle = base - size + ry;
+      c.fillRect(x - size * 0.018, middle, size * 0.036, base - middle);
+      for (let k = 0; k < 130; k++) {
+        const [a, r] = [random() * Math.PI * 2, Math.sqrt(random())];
+        c.beginPath();
+        c.ellipse(
+          x + Math.cos(a) * r * rx,
+          middle + Math.sin(a) * r * ry,
+          size * (0.03 + random() * 0.05),
+          size * (0.02 + random() * 0.035),
+          random() * 3,
+          0,
+          7
+        );
+        c.fill();
       }
     };
-    trees(322, 62, 90, '#41566a');
+    const trees = (base: number, tall: number, count: number, colour: string) => {
+      c.fillStyle = colour;
+      c.fillRect(0, base - tall * 0.12, w, h);
+      for (let i = 0; i < count; i++) {
+        const x = ((i + random()) / count) * w;
+        const size = tall * (0.5 + random() * 0.6);
+        (random() < 0.55 ? fir : broadleaf)(x, base, size);
+      }
+    };
+    trees(470, 62, 150, '#6d8398');
+    trees(480, 78, 110, '#41566a');
     c.fillStyle = '#ffdca6';
-    for (let i = 0; i < 9; i++)
-      c.fillRect(120 + i * 91 + random() * 50, 316 + random() * 9, 2.4, 2);
-    trees(350, 96, 58, '#141d27');
+    for (let i = 0; i < 14; i++) c.fillRect(90 + i * 137 + random() * 70, 466 + random() * 8, 3, 3);
+    trees(506, 104, 84, '#18222d');
   });
+  dusk.wrapS = MirroredRepeatWrapping;
+  return dusk;
+};
