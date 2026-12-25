@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { PROJEKT_OBJEKTE } from './haus/objects';
 
 // --- Content Collections ---
 // glob() erzeugt IDs aus dem Dateinamen (URL-freundlich, lowercase) — gleiches
@@ -53,6 +54,9 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       trailer: projektTrailerSchema.optional(),
       ogImage: projektOgImageSchema.optional(),
+      objekt: z.enum(PROJEKT_OBJEKTE).optional(),
+      // Kurzes Schild am Objekt in der Werkstatt, z. B. „Eingestellt“.
+      schild: z.string().trim().min(2).max(16).optional(),
     }),
 });
 

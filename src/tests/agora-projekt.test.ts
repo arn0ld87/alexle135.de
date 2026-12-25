@@ -53,8 +53,8 @@ describe('Agora: Projekteintrag', () => {
     expect(meinTeil).not.toMatch(/proves|proof/i);
   });
 
-  it('ist als Beta mit öffentlichem Repository ausgewiesen', () => {
-    expect(feld(projekt.kopf, 'status')).toBe('in-progress');
+  it('ist als abgeschlossen mit öffentlichem Repository ausgewiesen', () => {
+    expect(feld(projekt.kopf, 'status')).toBe('completed');
     expect(feld(projekt.kopf, 'schemaType')).toBe('SoftwareSourceCode');
     expect(feld(projekt.kopf, 'repoUrl')).toBe('https://github.com/arn0ld87/agora');
   });
