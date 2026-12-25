@@ -14,6 +14,7 @@ heroImage: ../../assets/projects/windows-terminal-missionen-app.webp
 heroImageAlt: 'Windows Terminal Missionen: links die Missionsliste, rechts die simulierte Eingabeaufforderung.'
 publishedAt: 2025-11-24
 appUrl: '/projekte/windows-terminal-missionen/app/'
+objekt: altrechner
 ---
 
 ## Was das ist

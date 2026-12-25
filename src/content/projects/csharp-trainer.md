@@ -11,6 +11,7 @@ tags:
 heroImage: ../../assets/projects/csharp-trainer-foto.webp
 heroImageAlt: 'Schwarzer Gamecontroller auf einem dicken Buch, daneben ein Bleistift.'
 publishedAt: 2026-04-12
+objekt: lernbuch
 ---
 
 ## Was das ist

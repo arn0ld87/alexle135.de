@@ -38,6 +38,7 @@
     "db:migrate": "node scripts/run-postgres-migrations.mjs",
     "db:verify": "node scripts/verify-postgres-schema.mjs",
     "lighthouse:local": "astro build && npx --yes @lhci/cli collect --numberOfRuns=1 --startServerCommand='HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs' --startServerReadyPattern='listening on' --url=http://127.0.0.1:4321/ --url=http://127.0.0.1:4321/blog/ --url=http://127.0.0.1:4321/projekte/",
+    "haus:bake": "node scripts/haus/bake.mjs",
     "new:blog": "node scripts/new-blog.js",
     "new:projekt": "node scripts/new-project.js"
   },
@@ -73,6 +74,7 @@
     "sanitize-html": "^2.18.0",
     "tailwind-merge": "^3.4.0",
     "terser": "^5.44.1",
+    "three": "^0.188.0",
     "v86": "0.5.471"
   },
   "devDependencies": {
@@ -86,6 +88,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/pg": "^8.20.0",
     "@types/sanitize-html": "^2.16.1",
+    "@types/three": "^0.188.0",
     "@typescript-eslint/eslint-plugin": "^8.50.1",
     "@typescript-eslint/parser": "^8.50.1",
     "@vitejs/plugin-react": "^6.3.1",
@@ -104,6 +107,7 @@
     "prettier": "3.9.10",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.0.0",
+    "three-mesh-bvh": "^0.10.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.50.1",
     "vitest": "^4.1.11"

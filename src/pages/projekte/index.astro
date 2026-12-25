@@ -4,22 +4,9 @@ import V2Layout from '../../layouts/V2Layout.astro';
 import PageIntro from '../../components/site/PageIntro.astro';
 import ProjectEntry from '../../components/site/ProjectEntry.astro';
 import CTASection from '../../components/site/CTASection.astro';
+import { sortProjects } from '../../lib/projectOrder';
 
 export const prerender = true;
-
-const featuredOrder = [
-  'linux-krimi-staffel-2',
-  'terminal-missionen',
-  'csharp-trainer',
-  'ticket-routing',
-  'compose-builder',
-  'roi-rechner',
-  'windows-terminal-missionen',
-  'ki-nachrichten-portal',
-  'agora',
-  'ihk-radar',
-  'm2-schnittstelle',
-];
 
 const relatedHubs = [
   {
@@ -39,19 +26,7 @@ const relatedHubs = [
   },
 ] as const;
 
-const projects = await getCollection('projects');
-projects.sort((a, b) => {
-  const indexA = featuredOrder.indexOf(a.id);
-  const indexB = featuredOrder.indexOf(b.id);
-  if (indexA !== -1 || indexB !== -1) {
-    if (indexA === -1) return 1;
-    if (indexB === -1) return -1;
-    return indexA - indexB;
-  }
-  const dateA = a.data.publishedAt || new Date(0);
-  const dateB = b.data.publishedAt || new Date(0);
-  return dateB.getTime() - dateA.getTime();
-});
+const projects = sortProjects(await getCollection('projects'));
 
 const projectsSchema = {
   '@context': 'https://schema.org',

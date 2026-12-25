@@ -1,7 +1,7 @@
 ---
 title: 'Agora: Probe-Raum für Entscheidungen'
 category: KI
-summary: 'Für Teams, die vor einer Entscheidung durchspielen wollen, wie Beteiligte reagieren könnten: Dokumente und eine Frage rein, simulierte Beteiligte reagieren, der Bericht trennt Belegtes, Vermutetes und Fehlendes. Open-Source-Beta.'
+summary: 'Für Teams, die vor einer Entscheidung durchspielen wollen, wie Beteiligte reagieren könnten: Dokumente und eine Frage rein, simulierte Beteiligte reagieren, der Bericht trennt Belegtes, Vermutetes und Fehlendes. Ein abgeschlossenes Experiment, der Code bleibt offen.'
 tags:
   - Multi-Agenten
   - Knowledge Graph
@@ -10,14 +10,16 @@ tags:
 techStack:
   ['Flask', 'Python 3.14', 'Vue 3', 'TypeScript', 'Neo4j', 'Redis', 'OASIS / CAMEL', 'Ollama']
 role: 'Maintainer, Architekturentscheidungen & Betrieb'
-meinTeil: 'Ich führe Agora seit dem Fork vom 21.04.2026 als Maintainer weiter und entscheide über Evidence-Gating, API-Verträge, Frontend-Umbau und Betrieb. Den Umbau auf Neo4j und Ollama hat Nik in MiroFish-Offline gemacht.'
+meinTeil: 'Ich habe Agora ab dem Fork vom 21.04.2026 als Maintainer weitergeführt und über Evidence-Gating, API-Verträge, Frontend-Umbau und Betrieb entschieden. Den Umbau auf Neo4j und Ollama hat Nik in MiroFish-Offline gemacht.'
 frameLabel: 'Simulationsfeed · erfundener Fall Lindenhafen'
 heroImage: ../../assets/projects/agora-simulation-feed.webp
 heroImageAlt: 'Agora-Oberfläche: Feed einer abgeschlossenen Simulation zum erfundenen Fall Lindenhafen, Beiträge mit dem Marker SIM für synthetische Äußerung'
 publishedAt: 2026-04-21
-status: in-progress
+status: completed
 schemaType: SoftwareSourceCode
 repoUrl: https://github.com/arn0ld87/agora
+objekt: figurenmodell
+schild: Eingestellt
 ---
 
 ## Was das ist
@@ -78,11 +80,11 @@ Nicht von mir sind der Umbau von Zep Cloud auf Neo4j und Ollama und die englisch
 
 Die Umsetzung läuft mit KI-Coding-Agenten. Das Repo führt `AGENTS.md` und `CLAUDE.md`, und Commits tragen teils einen `Co-Authored-By`-Trailer von Claude. Wie groß der Anteil ist, steht im Git-Verlauf.
 
-## Stand: Beta, mit offenen Punkten
+## Stand: abgeschlossenes Experiment
 
-Stand der Angaben ist das Agora-Repo am 13. Oktober 2026.
+Normale Sprachmodelle haben den Ansatz inzwischen für mich überholt, der Aufwand lohnt sich nicht mehr. Agora bleibt als Beta mit offenen Punkten stehen, eine 1.0 plane ich nicht. Die folgende Liste zeigt das Agora-Repo am 13. Oktober 2026.
 
-- Die Datei `VERSION` steht auf 0.9.8, getaggt ist bisher nur v0.9.7. Eine 1.0-Freigabe gibt es nicht, der nächste geplante Schnitt ist 0.10.0-rc.1.
+- Die Datei `VERSION` steht auf 0.9.8, getaggt ist bisher nur v0.9.7. Eine 1.0-Freigabe gibt es nicht.
 - Der Abnahmetest vom 9. Oktober 2026 auf meiner eigenen Produktivinstanz ist nicht bestanden. Ein erfundener Fall kam bis zur Simulation, der Bericht blieb unvollständig und ohne Text (18 statt der verlangten 20 Personas). Die Fixes sind seit dem 10. Oktober drin, der erneute Lauf steht aus.
 - Es gibt keinen Nachweis, dass der Ablauf gegen eine einfache Single-Prompt-Baseline etwas bringt. Der Vergleich ist geplant (#1662, #1674, #1240), aber nicht gemacht.
 - Keine Reproduzierbarkeitsgarantie. Manifest und Replay halten Prompts, Eingabe-Hashes und Routen fest, identische Modellausgaben garantieren sie nicht.

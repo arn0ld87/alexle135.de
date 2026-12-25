@@ -10,6 +10,7 @@ tags:
 heroImage: ../../assets/projects/ihk-radar-app.webp
 heroImageAlt: 'IHK Radar: Checkliste Netzwerktechnik, 6 von 60 Themen abgehakt.'
 publishedAt: 2025-11-19
+objekt: checkliste
 ---
 
 ## Was das ist
