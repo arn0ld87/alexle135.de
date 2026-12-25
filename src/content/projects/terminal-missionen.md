@@ -33,6 +33,7 @@ trailer:
 publishedAt: 2026-10-23
 featured: true
 appUrl: '/projekte/terminal-missionen/app/'
+objekt: besen
 ---
 
 ## Was das ist

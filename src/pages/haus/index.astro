@@ -1,0 +1,103 @@
+---
+import V2Layout from '../../layouts/V2Layout.astro';
+import HausBuehne from '../../components/haus/HausBuehne.astro';
+import HausStart from '../../components/haus/HausStart.astro';
+import LogoAnimation from '../../components/site/LogoAnimation.astro';
+import { ROOMS } from '../../haus/plan';
+import { BEGRUESSUNG } from '../../lib/home/begruessung';
+
+export const prerender = true;
+
+const zimmer = ROOMS.filter(({ id }) => id !== 'flur');
+---
+
+<V2Layout
+  title="3D-Haus: die Website zum Durchlaufen"
+  description="Ein begehbares Haus im Browser: Jeder Bereich von alex-schneider.dev ist ein Zimmer. Alle Inhalte gibt es auch ohne 3D."
+>
+  <main class="v2-shell pb-24">
+    <div class="ds-pagehead">
+      <h1 class="ds-pagehead__title">Die Website als Haus</h1>
+      <p class="ds-pagehead__lead">
+        Jeder Bereich ist ein Zimmer. Du kannst durchlaufen oder über das Menü direkt hineinspringen.
+      </p>
+      <HausStart label="Haus betreten" />
+    </div>
+
+    <section aria-labelledby="flur-titel" class="flur">
+      <div>
+        <h2 id="flur-titel" class="ds-display-m">{BEGRUESSUNG.zeilen.join(' ')}</h2>
+        <p>{BEGRUESSUNG.text}</p>
+      </div>
+      <LogoAnimation />
+    </section>
+
+    <section aria-labelledby="zimmer-titel">
+      <h2 id="zimmer-titel" class="ds-display-m">Zimmer</h2>
+      <ul class="zimmer">
+        {
+          zimmer.map((room) => (
+            <li>
+              <a href={room.open ? room.path : room.page}>{room.title}</a>
+              <span>
+                {room.topic}
+                {!room.open && ' (3D folgt, der Link führt zur normalen Seite)'}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <HausBuehne />
+</V2Layout>
+
+<style>
+  .flur {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 4rem;
+  }
+
+  .flur p {
+    max-width: 46ch;
+    margin-top: 1rem;
+    line-height: 1.55;
+  }
+
+  .zimmer {
+    margin-top: 1rem;
+  }
+
+  .zimmer li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .zimmer a {
+    display: inline-flex;
+    min-width: 10rem;
+    min-height: 3.5rem;
+    align-items: center;
+    color: var(--ink);
+    font-size: 1.25rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.25em;
+  }
+
+  .zimmer a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  @media (min-width: 56rem) {
+    .flur {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

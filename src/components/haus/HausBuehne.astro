@@ -1,0 +1,398 @@
+---
+/**
+ * Bühne des 3D-Hauses. Liegt leer auf jeder Zimmerseite und füllt sich erst nach dem Klick auf den
+ * Startknopf (src/haus/entry.ts). `transition:persist` trägt sie beim Wechsel zwischen den
+ * Zimmeradressen mit, das 3D läuft dabei weiter.
+ */
+---
+
+<div id="haus-buehne" class="haus" hidden transition:persist="haus-buehne">
+  <canvas class="haus__bild" aria-hidden="true"></canvas>
+
+  <div class="haus__laden" data-haus-laden>
+    <p data-haus-status role="status">3D-Haus wird geladen</p>
+    <progress max="1" value="0" aria-label="Ladefortschritt" data-haus-fortschritt></progress>
+  </div>
+
+  <div class="haus__kopf">
+    <p class="haus__ort" data-haus-ort></p>
+    <button type="button" class="haus__knopf" data-haus-ende>3D verlassen</button>
+  </div>
+
+  <p class="haus__hinweis" data-haus-hinweis hidden></p>
+  <p class="haus__name" data-haus-name aria-hidden="true" hidden></p>
+
+  <section class="haus__tafel" data-haus-tafel data-haus-scroll aria-labelledby="haus-tafel-titel" hidden>
+    <div class="haus__tafel-kopf">
+      <h2 id="haus-tafel-titel" tabindex="-1" data-haus-titel>Projekt</h2>
+      <button type="button" class="haus__knopf" data-haus-zu>Schließen</button>
+    </div>
+    <div data-haus-text></div>
+    <div class="haus__weiter" data-haus-weiter hidden>
+      <button type="button" class="haus__knopf" data-haus-zurueck>Voriges Projekt</button>
+      <button type="button" class="haus__knopf" data-haus-vor>Nächstes Projekt</button>
+    </div>
+  </section>
+
+  <div class="haus__fuss">
+    <nav aria-label="Zimmer im 3D-Haus" class="haus__zimmer">
+      <ul data-haus-zimmer></ul>
+    </nav>
+    <details class="haus__liste" data-haus-liste hidden>
+      <summary>Projekte</summary>
+      <ul data-haus-objekte data-haus-scroll></ul>
+    </details>
+  </div>
+</div>
+
+<style is:global>
+  .haus {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .haus[hidden],
+  .haus [hidden] {
+    display: none;
+  }
+
+  .haus__bild {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+  }
+
+  .haus[data-bereit] .haus__bild {
+    opacity: 1;
+  }
+
+  .haus__laden {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 1rem;
+    width: min(20rem, 80vw);
+    margin: auto;
+    transition: opacity 0.3s;
+  }
+
+  .haus[data-bereit] .haus__laden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .haus progress {
+    appearance: none;
+    width: min(20rem, 80vw);
+    height: 2px;
+    border: 0;
+    background: var(--line);
+  }
+
+  .haus progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+
+  .haus progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+
+  .haus progress::-moz-progress-bar {
+    background: var(--accent);
+  }
+
+  .haus__knopf,
+  .haus__zimmer a,
+  .haus__liste summary,
+  .haus__liste button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .haus__knopf {
+    background: var(--panel);
+  }
+
+  .haus :is(button, a, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .haus :is(button, a, summary):hover {
+      color: var(--accent);
+    }
+  }
+
+  .haus__kopf {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0
+      max(1rem, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+
+  .haus__kopf > * {
+    pointer-events: auto;
+  }
+
+  .haus__ort {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-shadow: 0 0 12px var(--paper), 0 0 4px var(--paper);
+  }
+
+  .haus__hinweis {
+    position: absolute;
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+    padding: 0.625rem 1rem;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .haus__name {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 20rem;
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    background: var(--panel);
+    pointer-events: none;
+  }
+
+  .haus__fuss {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: var(--panel);
+    padding: 0 max(0.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(0.25rem, env(safe-area-inset-left));
+  }
+
+  .haus__zimmer {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .haus__zimmer ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .haus__zimmer a {
+    min-height: 3.25rem;
+    white-space: nowrap;
+  }
+
+  .haus__zimmer a[aria-current] {
+    box-shadow: inset 0 2px var(--accent);
+    font-weight: 700;
+  }
+
+  .haus__zimmer a[data-zu] {
+    color: var(--muted);
+  }
+
+  .haus__liste {
+    position: relative;
+    flex: none;
+  }
+
+  .haus__liste summary {
+    min-height: 3.25rem;
+    list-style: none;
+  }
+
+  .haus__liste summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .haus__liste ul {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    width: min(26rem, calc(100vw - 0.5rem));
+    max-height: min(60vh, 34rem);
+    margin: 0;
+    padding: 0.5rem 0;
+    overflow-y: auto;
+    background: var(--panel);
+    list-style: none;
+  }
+
+  .haus__liste button {
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+
+  .haus__tafel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: calc(3.25rem + env(safe-area-inset-bottom));
+    width: min(27rem, 40vw);
+    padding: 1.25rem 1.5rem 1.5rem;
+    overflow-y: auto;
+    background: var(--panel);
+    line-height: 1.55;
+  }
+
+  .haus__tafel-kopf {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .haus__tafel h2 {
+    hyphens: manual;
+    flex: 1;
+    margin: 0;
+    padding-top: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    hyphens: auto;
+    outline: none;
+  }
+
+  .haus__tafel-kopf {
+    flex-direction: row;
+  }
+
+  .haus__tafel-kopf .haus__knopf {
+    margin-right: -1rem;
+    color: var(--muted);
+  }
+
+  .haus__tafel p {
+    margin: 0 0 1rem;
+  }
+
+  .haus__tafel [data-haus-text] ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .haus__tafel [data-haus-text] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent);
+    text-underline-offset: 0.25em;
+    text-decoration: underline;
+  }
+
+  .haus__schild {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--muted);
+  }
+
+  .haus__weiter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-top: 1rem;
+  }
+
+  .haus__weiter .haus__knopf {
+    padding: 0;
+    color: var(--muted);
+  }
+
+  .haus[data-tafel] .haus__ende-rechts {
+    right: min(27rem, 40vw);
+  }
+
+  .haus[data-tafel] .haus__kopf {
+    right: min(27rem, 40vw);
+  }
+
+  @media (max-width: 47.99rem), (max-aspect-ratio: 1) {
+    .haus__tafel {
+      top: auto;
+      left: 0;
+      width: auto;
+      max-height: 52%;
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    .haus__tafel h2 {
+      font-size: 1.25rem;
+    }
+
+    .haus[data-tafel] .haus__kopf {
+      right: 0;
+    }
+
+    .haus__fuss {
+      font-size: 0.9375rem;
+    }
+
+    .haus__zimmer a {
+      padding-inline: 0.75rem;
+    }
+
+    .haus__liste summary {
+      padding-inline: 0.75rem;
+      box-shadow: -1px 0 var(--line);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .haus__bild,
+    .haus__laden {
+      transition: none;
+    }
+  }
+
+  html.haus-offen {
+    overflow: hidden;
+  }
+
+  /* the question about cookies stays answerable */
+  html.haus-offen .cookie {
+    z-index: 95;
+    bottom: 4.25rem;
+  }
+</style>
