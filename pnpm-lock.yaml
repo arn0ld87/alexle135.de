@@ -291,8 +291,8 @@ importers:
         specifier: ^0.188.0
         version: 0.188.0
       v86:
-        specifier: 0.5.471
-        version: 0.5.471
+        specifier: 0.5.494
+        version: 0.5.494
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.10
@@ -4780,8 +4780,8 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
-  v86@0.5.471:
-    resolution: {integrity: sha512-2TuNIpJU6sYYKnq/xR6F9Epi59DVBYpmkcV1LzLgNwHWxs/uFPB4szeYdsbhn6P8kV5YOlC6+7xSHEOQ2UiYdQ==}
+  v86@0.5.494:
+    resolution: {integrity: sha512-ADC7I/RMC7u/FSgYv8d68I3DkL2+drxalZsjMXKqJ/XIbM62KvHvk4mFAjavloQSH0svkFY72EUzg5RM34BQug==}
 
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
@@ -9981,7 +9981,7 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  v86@0.5.471: {}
+  v86@0.5.494: {}
 
   verkit@0.5.0: {}
 
