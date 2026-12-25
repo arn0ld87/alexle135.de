@@ -14,6 +14,7 @@ heroImage: ../../assets/projects/compose-builder-app.webp
 heroImageAlt: 'Docker Compose Builder: links ausgewählte Dienste, rechts die erzeugte docker-compose.yml.'
 publishedAt: 2025-11-21
 featured: true
+objekt: container
 ---
 
 ## Was das ist

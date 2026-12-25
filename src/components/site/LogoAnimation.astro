@@ -24,18 +24,19 @@ const QUELLEN = {
 const { src, poster } = QUELLEN[variante];
 ---
 
-<video
-  class:list={['logo-animation', `logo-animation--${variante}`]}
-  data-logo-animation
-  src={src}
-  poster={poster}
-  width="848"
-  height="464"
-  muted
-  playsinline
-  preload="none"
-  role="img"
-  aria-label="Logo alex-schneider.dev"></video>
+<div role="img" aria-label="Logo alex-schneider.dev">
+  <video
+    class:list={['logo-animation', `logo-animation--${variante}`]}
+    data-logo-animation
+    src={src}
+    poster={poster}
+    width="848"
+    height="464"
+    muted
+    playsinline
+    preload="none"
+    aria-hidden="true"></video>
+</div>
 
 <style>
   .logo-animation {

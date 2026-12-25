@@ -32,6 +32,7 @@ status: in-progress
 featured: true
 appUrl: '/projekte/terminal-missionen/app/staffel-2/'
 appLabel: 'Staffel 2 spielen'
+objekt: akte
 ---
 
 ## Was das ist

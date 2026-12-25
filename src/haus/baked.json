@@ -1,0 +1,13 @@
+{
+  "flur": {
+    "geometry": "/haus/flur-d65b630e.bin",
+    "light": "/haus/flur-licht-691927cc.webp"
+  },
+  "werkstatt": {
+    "geometry": "/haus/werkstatt-d2e509ed.bin",
+    "light": "/haus/werkstatt-licht-babcc924.webp"
+  },
+  "objekte": {
+    "geometry": "/haus/objekte-c04214fb.bin"
+  }
+}

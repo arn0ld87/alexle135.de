@@ -1,0 +1,28 @@
+---
+/** Startknopf des 3D-Hauses. Erscheint nur, wenn der Browser WebGL 2 beherrscht. */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="haus-start">
+  <button type="button" class="axb" data-variant="primary" data-haus-start hidden>{label}</button>
+  <p class="ds-fact" data-haus-ohne>
+    Alle Inhalte stehen auch hier auf der Seite. Die 3D-Ansicht braucht JavaScript und WebGL.
+  </p>
+</div>
+
+<script>
+  import '../../haus/entry';
+</script>
+
+<style>
+  .haus-start {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

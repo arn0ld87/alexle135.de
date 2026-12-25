@@ -38,6 +38,7 @@
     "db:migrate": "node scripts/run-postgres-migrations.mjs",
     "db:verify": "node scripts/verify-postgres-schema.mjs",
     "lighthouse:local": "astro build && npx --yes @lhci/cli collect --numberOfRuns=1 --startServerCommand='HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs' --startServerReadyPattern='listening on' --url=http://127.0.0.1:4321/ --url=http://127.0.0.1:4321/blog/ --url=http://127.0.0.1:4321/projekte/",
+    "haus:bake": "node scripts/haus/bake.mjs",
     "new:blog": "node scripts/new-blog.js",
     "new:projekt": "node scripts/new-project.js"
   },

@@ -8,6 +8,8 @@
  * Markup, der Ausschnitt entsteht per `object-fit: cover` ohne Verzerrung. Der Kopf der Seite
  * (V2Header mit `overlay`) liegt über diesem Bild.
  */
+import { BEGRUESSUNG } from '../../lib/home/begruessung';
+
 // Zwei Breiten: das Bildbudget der Startseite (homeRasterKb) zählt jede Adresse aus `srcset`.
 const WIDTHS = [960, 1600] as const;
 const FULL = WIDTHS[WIDTHS.length - 1];
@@ -29,11 +31,8 @@ const srcset = WIDTHS.map((width) => `${url(width)} ${width}w`).join(', ');
     />
   </div>
   <div class="hero__copy">
-    <h1>Server, Agenten<br />und ein Krimi</h1>
-    <p>
-      Ich bin Alex aus Leipzig und lerne Fachinformatiker für Systemintegration. Was ich baue, läuft
-      auf meinen eigenen Servern. Diese Seite auch.
-    </p>
+    <h1>{BEGRUESSUNG.zeilen[0]}<br />{BEGRUESSUNG.zeilen[1]}</h1>
+    <p>{BEGRUESSUNG.text}</p>
     <div class="hero__acts">
       <a class="home-btn" href="#projekte">Projekte ansehen</a>
       <a class="home-go" href="#blog">Blog lesen</a>
