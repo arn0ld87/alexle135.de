@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Durchlauf jeder Mission in der echten VM (v86 headless, Assets aus public/missions/linux/).
+// Durchlauf jedes Vorfalls in der echten VM (v86 headless, Assets aus public/missions/linux/).
 // Läuft nur mit MISSION_VM=1, auf gns3 bzw. in einer Umgebung mit gebauten Assets:
 //   MISSION_VM=1 pnpm exec vitest run src/data/__tests__/v86Missions.vm.test.ts
 // Je Schritt: verify scheitert vor der Lösung (Negativfall), die Lösung läuft als
@@ -13,7 +13,6 @@ import { checkScript, parseCheckOutput } from '../../lib/missions/missionEngine'
 import { FLAG_PATTERN } from '../../lib/missions/missionTypes';
 import { HOME_RESET_INPUT } from '../../lib/missions/promptDelivery';
 import { vorfallAlsMission } from '../../lib/missions/staffel';
-import { v86Missions } from '../missions';
 import { staffeln } from '../staffeln';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -445,9 +444,9 @@ describe.skipIf(!enabled)('Missionen in der echten VM', () => {
     await run('rm -rf "o\'k"');
   }, 60_000);
 
-  // Vorfälle der Staffeln laufen über dieselbe Prüfung wie die Missionen (Lösung = Tippstufe 3).
+  // Jeder Vorfall läuft über seine eigene Prüfung (Lösung = Tippstufe 3).
   const vorfaelle = staffeln.flatMap((s) => s.vorfaelle.map(vorfallAlsMission));
-  for (const mission of [...v86Missions, ...vorfaelle]) {
+  for (const mission of vorfaelle) {
     it(`${mission.id}: durchspielbar, Negativfälle scheitern, Flagge gültig`, async () => {
       const setup = await run(`set -e\n${mission.setup}`);
       expect(setup.exitCode, `setup: ${setup.output}`).toBe(0);

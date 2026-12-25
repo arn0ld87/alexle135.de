@@ -110,36 +110,9 @@ const changelog = defineCollection({
   }),
 });
 
-const legal = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
-  schema: z.object({
-    title: z.string(),
-    updatedAt: z.date().optional(),
-  }),
-});
-
-const about = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/about' }),
-  schema: z.object({
-    title: z.string(),
-    profileImage: z.string().optional(),
-    profileImageAlt: z.string().optional(),
-  }),
-});
-
 // --- Data Collections ---
 // Je ein JSON-File pro Collection — glob() (statt file()) behält das
 // 1-Datei-=-1-Entry-Verhalten der früheren `type: 'data'`-Collections bei.
-
-const hero = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/hero' }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string(),
-    cta: z.string(),
-    media: z.string(),
-  }),
-});
 
 const services = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/services' }),
@@ -172,10 +145,7 @@ export const collections = {
   projects,
   blog,
   changelog,
-  legal,
-  about,
   // Data
-  hero,
   services,
   skills,
 };

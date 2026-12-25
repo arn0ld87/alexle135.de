@@ -39,7 +39,7 @@ const formattedDate = post.data.publishedAt
     }).format(new Date(post.data.publishedAt))
   : null;
 
-const readingTime = post.data.readingTime || getReadingTime(post.body || '');
+const readingTime = getReadingTime(post);
 const isFeature = post.data.layout === 'feature';
 
 const allPosts = await getCollection('blog');
@@ -133,7 +133,7 @@ const schemas = {
 
       <p class="ds-fact">
         {formattedDate && <time datetime={post.data.publishedAt?.toISOString()}>{formattedDate}</time>}
-        {formattedDate && ' · '}{readingTime} · {post.data.format || 'Article'}
+        {formattedDate && ' · '}{readingTime} · {post.data.format || 'Artikel'}
       </p>
 
       {post.data.tags && post.data.tags.length > 0 && (

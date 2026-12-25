@@ -5,7 +5,6 @@
 // passendem Eigentümer an. Das Format kennt keine Browser-Details, damit später eine
 // Server-Sandbox dieselben Missionen ausführen kann.
 
-export type MissionTrack = 'linux' | 'git';
 export type MissionDifficulty = 'einstieg' | 'fortgeschritten' | 'profi';
 
 /** Ein erklärter Befehl im Werkzeugkasten; Einträge kommen aus dem Glossar (glossar.ts). */
@@ -29,8 +28,6 @@ export interface MissionStep {
   solution: string;
   /** Knappe Rückmeldung bei `mission check`, wenn der Zustand noch nicht stimmt. */
   failMessage?: string;
-  /** Werkzeugkasten (1–3 erklärte Befehle), nur in Einstiegsmissionen. */
-  tools?: MissionTool[];
   /**
    * Artefakt: Pfad (relativ zum Home), an dem der Schritt erkennbar ist. Nur wenn es existiert,
    * meldet die stille Prüfung einen Fehlschlag (Fast-Meldung), und nur einmal je Änderung.
@@ -41,14 +38,10 @@ export interface MissionStep {
 }
 
 export interface V86Mission {
-  /** Zweistellige Nummer in der Liste, z. B. `01`. */
+  /** Nummer des Vorfalls, z. B. `3`. */
   nr: string;
   id: string;
-  track: MissionTrack;
   title: string;
-  difficulty: MissionDifficulty;
-  /** Geschätzte Dauer in Minuten. */
-  durationMin: number;
   /** Bash; stellt den Ausgangszustand her. */
   setup: string;
   steps: MissionStep[];
@@ -57,10 +50,6 @@ export interface V86Mission {
    * Sie soll aus dem Zielzustand entstehen (Datei, Commit-Historie o. Ä.).
    */
   flag: string;
-  /** `false` für Mission 00: Zeit zählt nicht zum Gesamtlauf. */
-  countsTowardRun?: boolean;
-  /** Link im Abschlussblock auf echte Seiteninhalte, `href` relativ zur Website. */
-  completionLink?: { href: string; label: string };
 }
 
 export const FLAG_PATTERN = /^FLAG\{[A-Za-z0-9_-]{4,64}\}$/;

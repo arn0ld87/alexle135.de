@@ -170,7 +170,7 @@ const fisiSchema = {
         <ul class="ds-posts mt-10">
           {section.posts.map((post) => {
             const date = post.data.publishedAt?.toISOString().split('T')[0] ?? '';
-            const reading = post.data.readingTime || getReadingTime(post.body || '');
+            const reading = getReadingTime(post);
             return (
               <BlogEntry
                 date={date}

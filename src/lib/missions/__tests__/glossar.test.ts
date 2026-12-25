@@ -3,7 +3,6 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { v86Missions } from '../../../data/missions';
 import { staffeln } from '../../../data/staffeln';
 import { vorfallAlsMission } from '../staffel';
 import { glossar, parseGlossar, tools } from '../glossar';
@@ -45,23 +44,16 @@ describe('Glossar', () => {
     }
   });
 
-  it('baut den Werkzeugkasten aus dem Glossar und kennt jeden verwendeten Befehl', () => {
+  it('baut den Werkzeugkasten aus dem Glossar', () => {
     expect(tools('whoami')[0].befehl).toBe('whoami');
     expect(() => tools('gibtsnicht')).toThrow(/gibtsnicht/);
-    for (const mission of v86Missions) {
-      for (const step of mission.steps) {
-        for (const tool of step.tools ?? [])
-          expect(glossar.has(tool.befehl), tool.befehl).toBe(true);
-        expect((step.tools ?? []).length, `${mission.id}/${step.id}`).toBeLessThanOrEqual(3);
-      }
-    }
   });
 
-  // Jeder Befehl, den eine Mission in Aufgabe, Tipp oder Lösung nennt, muss `erklaer` kennen.
-  it('kennt jeden Befehl, den die Missionen und Vorfälle nennen', () => {
+  // Jeder Befehl, den ein Vorfall in Aufgabe, Tipp oder Lösung nennt, muss `erklaer` kennen.
+  it('kennt jeden Befehl, den die Vorfälle nennen', () => {
     const missing = new Set<string>();
     const vorfaelle = staffeln.flatMap((s) => s.vorfaelle.map(vorfallAlsMission));
-    for (const mission of [...v86Missions, ...vorfaelle]) {
+    for (const mission of vorfaelle) {
       for (const step of mission.steps) {
         const spans = [step.description, ...step.hints]
           .flatMap((t) => [...t.matchAll(/`([^`]+)`/g)].map((m) => m[1]))

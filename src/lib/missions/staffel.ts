@@ -36,14 +36,10 @@ export const vorfallFlag = (vorfall: Vorfall) => `FLAG{${vorfall.beweisstueck.co
  * Code des Beweisstücks und entsteht nur, wenn alle Prüfungen zugleich bestehen.
  */
 export function vorfallAlsMission(vorfall: Vorfall): V86Mission {
-  const git = vorfall.werkzeuge.some((w) => w.befehl.startsWith('git'));
   return {
     nr: String(vorfall.nr),
     id: vorfall.id,
-    track: git ? 'git' : 'linux',
     title: vorfall.titel,
-    difficulty: vorfall.nr < 3 ? 'einstieg' : vorfall.nr < 6 ? 'fortgeschritten' : 'profi',
-    durationMin: 10,
     setup: vorfall.setup,
     steps: vorfall.schritte.map((s) => ({
       id: s.id,

@@ -1,14 +1,8 @@
 // Globale-Suche-E2E (Issue #296).
 //
-// HINWEIS: src/components/Search.astro (Fuse.js-Suchfeld) ist aktuell in
-// keiner Seite eingebunden — der einzige Treffer für "Search" in
-// src/components/ds/Showcase.tsx ist das lucide-react-Icon, nicht das
-// Astro-Suchfeld (verifiziert per Grep über src/pages, src/layouts,
-// src/components vor dem Schreiben dieses Tests). Es gibt daher keine
-// erreichbare Such-UI, gegen die man im Browser klicken könnte. Getestet wird
-// deshalb der tatsächlich produktiv ausgelieferte Vertrag: der
-// /api/search.json-Endpunkt (src/pages/api/search.json.ts), den die
-// Such-Komponente konsumieren WÜRDE, sobald sie eingebunden wird.
+// HINWEIS: Es gibt keine Such-UI, gegen die man im Browser klicken könnte.
+// Getestet wird deshalb der tatsächlich produktiv ausgelieferte Vertrag: der
+// /api/search.json-Endpunkt (src/pages/api/search.json.ts).
 import { expect, test } from '@playwright/test';
 
 interface SearchIndexEntry {
