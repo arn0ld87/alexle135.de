@@ -37,6 +37,15 @@ const projects = defineCollection({
       role: z.string().optional(),
       meinTeil: projektMeinTeilSchema,
       frameLabel: z.string().optional(),
+      // Landingpage: eigener Titel, Meta-Beschreibung und Einstieg der Detailseite. `title` und
+      // `summary` bleiben der Projektname und der Text in Listen, Karten und JSON-LD.
+      landingpage: z
+        .object({
+          titel: z.string().trim().min(20).max(60),
+          beschreibung: z.string().trim().min(70).max(160),
+          einstieg: z.string().trim().min(40).max(300),
+        })
+        .optional(),
       heroImage: image().optional(),
       heroImageAlt: z.string().max(160).optional(),
       publishedAt: z.date().optional(),

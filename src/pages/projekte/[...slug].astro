@@ -26,6 +26,7 @@ if (!project) {
 }
 
 const { Content } = await render(project);
+const { landingpage } = project.data;
 
 // Schema.org-Typ nach Inhaltsart: Schema-Default ist SoftwareApplication
 // (interaktive Tools/Apps); Vorträge/Case-Studies setzen schemaType im
@@ -56,8 +57,8 @@ const schema = projectSchema;
 ---
 
 <V2Layout
-  title={project.data.title}
-  description={project.data.summary}
+  title={landingpage?.titel ?? project.data.title}
+  description={landingpage?.beschreibung ?? project.data.summary}
   image={project.data.ogImage}
   ogSlug={project.data.ogImage ? undefined : project.id}
   ogBasePath="/og/projekte"
@@ -70,11 +71,11 @@ const schema = projectSchema;
       {project.data.role && <p class="ds-fact">{project.data.role}</p>}
 
       <h1 class="max-w-4xl ds-display-xl text-[color:var(--ink)]">
-        {project.data.title}
+        {landingpage?.titel ?? project.data.title}
       </h1>
 
       <p class="max-w-[46ch] text-[length:clamp(1.0625rem,1rem+0.4vw,1.3rem)] leading-[1.5] text-[color:var(--ink)]">
-        {project.data.summary}
+        {landingpage?.einstieg ?? project.data.summary}
       </p>
 
       {project.data.appUrl && (

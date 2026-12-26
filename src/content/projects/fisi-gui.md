@@ -9,33 +9,106 @@ tags:
   - Open Source
 techStack: ['Python', 'Rattle']
 meinTeil: 'Ich habe Prüfskripte und Oberfläche gebaut, die Formalien der IHK zu Leipzig als Regeln hinterlegt und die Amortisationsrechnung ein zweites Mal in Rattle geschrieben, mit maschinell geprüftem Beweis.'
-heroImage: ../../assets/blog/fisi-gui-pruefen.webp
-heroImageAlt: 'FiSi GUI als Mac-App, Phase „Prüfen“: links die Phasen, in der Mitte die Werkzeuge getrennt nach „Ohne KI“ und „Mit Claude“'
+heroImage: ../../assets/projects/fisi-gui-antrag-befunde.webp
+heroImageAlt: 'Projektantrag im Editor von FiSi GUI, darunter die Befunde: Die Summenzeile nennt 40 Stunden, die Zeilen ergeben 30'
 publishedAt: 2026-12-24
 status: in-progress
+landingpage:
+  titel: 'Projektantrag prüfen: kostenlos und ohne Anmeldung'
+  beschreibung: 'Projektantrag für das IHK-Abschlussprojekt prüfen: Das Werkzeug rechnet die Stunden nach und zeigt, was fehlt. Für Fachinformatiker, direkt im Browser.'
+  einstieg: 'Du hast den Antrag fürs IHK-Abschlussprojekt geschrieben? FiSi GUI rechnet die Stunden nach und zeigt Dir, welche Punkte fehlen. Im Browser, ohne Konto, und Dein Antrag bleibt auf Deinem Gerät.'
+appLabel: 'Antrag jetzt prüfen'
 demoUrl: https://fisi.alex-schneider.dev/
 repoUrl: https://github.com/arn0ld87/FiSi_GUI
 objekt: pruefplatz
 ---
 
-## Was das ist
+## Was die Prüfung findet
 
-FiSi GUI geht mit Dir vom Projektantrag bis zum Fachgespräch und prüft unterwegs. Schreiben musst Du selbst. Die [Web-Beta](https://fisi.alex-schneider.dev/) läuft im Browser, ohne Installation.
+Das Bild oben zeigt einen kurzen Beispielantrag. In der Summenzeile stehen 40 Stunden, die Phasen ergeben 30. Das Werkzeug nennt die Zeile und listet auf, was im Antrag sonst noch fehlt.
 
-## Ohne KI
+Es sucht nach:
 
-Das ist der Normalfall: kein API-Key, kein Konto, und die Unterlagen bleiben auf Deinem Gerät. Im Antrag rechnet das Werkzeug die Stunden nach und meldet, was fehlt. In der Doku findet es vergessene Platzhalter, Abbildungen, die im Text nie vorkommen, und Behauptungen ohne Beleg. Dazu kommen Rechner für Projektkosten, Nutzwert, Amortisation, TCO und Strom.
+- falschen Summen im Zeitplan und mehr Stunden, als Deine Fachrichtung erlaubt
+- vergessenen Platzhaltern und leeren Feldern
+- Abgrenzung und Schnittstellen des Projekts
+- einem Vergleich von Alternativen und einer Aussage zur Wirtschaftlichkeit
+- Tests, Übergabe und Dokumentation für Kunden oder Admins
+- Mengenangaben, zum Beispiel wie viele Nutzer oder Server betroffen sind
 
-## Mit KI
+Bei den inhaltlichen Punkten sucht es nach Stichworten. Es merkt also, ob ein Thema vorkommt. Ob Du es gut begründet hast, musst Du selbst beurteilen oder jemanden fragen, der sich auskennt.
 
-Eine KI lässt sich dazuschalten. Sie liest den Text, stellt Rückfragen und spielt im Fachgespräch den Prüfer. Im Browser trägst Du dafür Deinen eigenen Endpunkt mit API-Key ein, auf dem eigenen Rechner läuft es über die Claude CLI mit Deinem Login. Die gewählte Datei und die Projektakte gehen dann an diesen Anbieter.
+## So prüfst Du Deinen Antrag
 
-## Die Amortisation mit Beweis
+1. [Web-Beta öffnen](https://fisi.alex-schneider.dev/). Eine Installation brauchst Du nicht.
+2. Deine Datei hinzufügen: Word, PDF, Markdown oder Text.
+3. „Antrag nachrechnen“ starten und die Befunde durchgehen.
 
-Die Amortisationsrechnung liegt ein zweites Mal im Repo, geschrieben in [Rattle](https://github.com/anthropics/rattle) und mit maschinell geprüftem Beweis. Die CI lässt beide Fassungen bei jeder Änderung mit 50.000 Zufallsfällen gegeneinander antreten.
+Nimm lieber Word als PDF. In einer PDF gehen Tabellen beim Auslesen oft kaputt, deshalb sind Summen dort nur ein Hinweis.
 
-## Stand und Grenzen
+## Was in den Projektantrag gehört
 
-Das Werkzeug ist eine Beta und hat Fehler. Null Befunde heißen nur, dass es nichts gefunden hat. Die Formalien sind auf die IHK zu Leipzig ausgelegt, für andere Kammern prüft es nach der Ausbildungsverordnung. Es ist mein eigenes Projekt unter MIT-Lizenz und kein Angebot der IHK.
+Die [Ausbildungsverordnung (§ 20 FIAusbV)](https://www.gesetze-im-internet.de/fiausbv/__20.html) verlangt für die Systemintegration drei Dinge: Ausgangssituation, Projektziel und Zeitplanung. Genehmigt sein muss das Ganze, bevor Du mit dem Projekt anfängst.
 
-Wie gut das in einem Testlauf mit neun eingebauten Fehlern geklappt hat, steht im [Blogartikel zu FiSi GUI](/blog/fisi-gui-ihk-abschlussprojekt/).
+Die meisten Felder im Formular kommen von Deiner Kammer. Welche es sind, steht im Portal oder im Merkblatt Deiner IHK, und das gilt im Zweifel vor allem, was Du hier liest.
+
+### Ausgangssituation
+
+Schreib, wie es heute läuft und was daran stört. Dazu gehört, wer den Auftrag gibt und wie groß die Sache ist: „29 Server an zwei Standorten“ hilft mehr als „mehrere Server“.
+
+### Projektziel
+
+Nach zwei Sätzen sollte klar sein, was es am Ende gibt, das es vorher nicht gab. Schreib auch dazu, was nicht zu Deinem Projekt gehört.
+
+Leg Dich dabei nicht zu früh auf ein Produkt fest. Du sollst zeigen, dass Du Lösungen vergleichen kannst. Steht der Sieger schon im Titel, gibt es nichts mehr zu vergleichen.
+
+### Zeitplanung
+
+In der Systemintegration sind es höchstens 40 Stunden, und die Dokumentation zählt mit. Weniger ist erlaubt. In der Anwendungsentwicklung gelten 80 Stunden.
+
+So könnte ein Plan für 40 Stunden aussehen. Die Aufteilung ist mein Beispiel, vorgeschrieben ist sie nirgends:
+
+| Phase                 | Stunden |
+| --------------------- | ------- |
+| Analyse               | 5       |
+| Konzept und Vergleich | 7       |
+| Umsetzung             | 11      |
+| Test                  | 5       |
+| Übergabe              | 3       |
+| Dokumentation         | 7       |
+| Puffer                | 2       |
+| Summe                 | 40      |
+
+Der Puffer gehört in die 40 Stunden hinein. Obendrauf gibt es nichts.
+
+## Ohne KI, und mit, wenn Du willst
+
+Die Antragsprüfung kommt ohne KI aus. Deine Datei wird im Browser geprüft und nirgendwohin hochgeladen.
+
+Du kannst eine KI dazuschalten, die den Text liest und im Fachgespräch den Prüfer spielt. Dafür trägst Du einen eigenen API-Key ein. Der Antrag geht dann an diesen Anbieter. Klär vorher mit Deinem Betrieb, ob das in Ordnung ist.
+
+## Nach dem Antrag
+
+FiSi GUI prüft auch die Projektdokumentation, rechnet die Wirtschaftlichkeit durch und übt mit Dir das Fachgespräch. Wie gut das in einem Testlauf mit neun eingebauten Fehlern geklappt hat, steht im [Blogartikel zu FiSi GUI](/blog/fisi-gui-ihk-abschlussprojekt/). Was Dir auf dem Weg dahin sonst noch hilft, sammle ich im [FISI-Lernpfad](/fisi/).
+
+## Häufige Fragen
+
+### Ist das ein Angebot der IHK?
+
+Nein. Ich bin selbst Umschüler und habe das Werkzeug für die eigene Prüfung gebaut. Der Quellcode ist offen und steht unter MIT-Lizenz.
+
+### Wird mein Antrag genehmigt, wenn nichts gefunden wird?
+
+Das kann Dir das Werkzeug nicht sagen. Null Befunde heißen nur, dass es nichts gefunden hat. Über den Antrag entscheidet der Prüfungsausschuss.
+
+### Geht das auch mit einer anderen Kammer als Leipzig?
+
+Ja, mit Abstrichen. Stundenrahmen und Rechenfehler prüft es überall gleich, denn der Rahmen steht in der Verordnung. Die inhaltlichen Hinweise stammen aus Leipzig und gelten anderswo nur als Empfehlung. Schaltest Du die KI dazu, kennt sie für die Systemintegration auch die öffentlichen Vorgaben von 16 weiteren Kammern.
+
+### Und für andere Fachrichtungen?
+
+Du kannst auch Anwendungsentwicklung, Daten- und Prozessanalyse oder Digitale Vernetzung auswählen. Der Stundenrahmen passt sich an. Erfahrungen damit, was Prüfer dort bemängeln, habe ich bisher nur für die Systemintegration.
+
+### Wie fertig ist das?
+
+Es ist eine Beta und hat Fehler. Rechne den Zeitplan vor der Abgabe noch einmal selbst nach. Wenn etwas nicht stimmt, freue ich mich über ein [Issue auf GitHub](https://github.com/arn0ld87/FiSi_GUI/issues/new/choose).
