@@ -127,7 +127,7 @@ Lexoffice oder sevDesk für die Buchhaltung, oder Google Docs + Zapier für indi
 
 ### Mit IT-Dienstleister (z.B. mir)
 
-**Kosten:** Einmaliges Setup (500-2.000€) + monatliche Betreuung (100-300€).
+**Kosten:** Auf Anfrage, je nach Umfang.
 **Zeitaufwand:** Nur 1-2 Stunden Abstimmung für dich.
 **Geeignet für:** Unternehmen, die sich auf ihr Kerngeschäft konzentrieren wollen und keine IT-Experten sind.
 
@@ -177,11 +177,11 @@ Frag dich einfach: Machst du täglich immer wieder die gleichen Handgriffe? Hast
 
 ---
 
-## Meine Services
+## Unterstützung auf Anfrage
 
-Ich unterstütze kleine Unternehmen in Leipzig & Umgebung bei der IT-Automatisierung.
+Auf Anfrage unterstütze ich kleine Unternehmen in Leipzig und Umgebung bei der IT-Automatisierung. Ob und wann es passt, klären wir vorab.
 
-**Mein Angebot:**
+**Wobei ich helfen kann:**
 
 - Kostenloses Erstgespräch zur Bedarfsanalyse
 - Auswahl und Einrichtung der passenden Tools
