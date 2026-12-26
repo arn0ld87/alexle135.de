@@ -15,9 +15,7 @@ Hier zeige ich dir **5 fertige Scripts**, die ich selbst nutze – **Copy & Past
 
 ## Warum Bash-Scripting wichtig ist
 
-Laut DevOps-Jobmarkt 2025: **Bash-Skills in 4,44% aller Stellenausschreibungen** gefordert.
-
-Klingt wenig? Ist aber **Basis-Skill** für:
+Bash ist **Basis-Skill** für:
 
 - Server-Administration
 - DevOps-Automatisierung
