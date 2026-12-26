@@ -17,6 +17,9 @@ landingpage:
   titel: 'Projektantrag prüfen: kostenlos und ohne Anmeldung'
   beschreibung: 'Projektantrag für das IHK-Abschlussprojekt prüfen: Das Werkzeug rechnet die Stunden nach und zeigt, was fehlt. Für Fachinformatiker, direkt im Browser.'
   einstieg: 'Du hast den Antrag fürs IHK-Abschlussprojekt geschrieben? FiSi GUI rechnet die Stunden nach und zeigt Dir, welche Punkte fehlen. Im Browser, ohne Konto, und Dein Antrag bleibt auf Deinem Gerät.'
+  nebenlink:
+    label: 'Als App laden'
+    href: '#als-app-laden'
 appLabel: 'Antrag jetzt prüfen'
 demoUrl: https://fisi.alex-schneider.dev/
 repoUrl: https://github.com/arn0ld87/FiSi_GUI
@@ -45,6 +48,28 @@ Bei den inhaltlichen Punkten sucht es nach Stichworten. Es merkt also, ob ein Th
 3. „Antrag nachrechnen“ starten und die Befunde durchgehen.
 
 Nimm lieber Word als PDF. In einer PDF gehen Tabellen beim Auslesen oft kaputt, deshalb sind Summen dort nur ein Hinweis.
+
+## Als App laden
+
+Für die Antragsprüfung reicht der Browser. Die App arbeitet direkt in Deinem Projektordner und kann PDF, Word und HTML exportieren. Aktuell ist Version 0.5.0, eine Testversion:
+
+| System               | Download                                                                                                                            | Du brauchst                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Mac                  | [DMG für macOS 26 (5 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_macos26_aarch64.dmg) | macOS 26, Apple-Chip, Python ab 3.10    |
+| Windows              | [Installer (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_x64-setup.exe)             | 64-Bit-Windows                          |
+| Linux, Debian/Ubuntu | [DEB-Paket (11 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_amd64.deb)                 | 64-Bit-PC (x86)                         |
+| Linux, andere        | [AppImage (89 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_amd64.AppImage)             | 64-Bit-PC (x86)                         |
+| Älterer Mac          | [bisherige App (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_aarch64.dmg)           | Apple-Chip; wird nicht weiterentwickelt |
+
+Für Export und KI mit Claude Code brauchst Du unter Windows und Linux zusätzlich Python ab 3.10 und Claude Code. Der Export braucht überall [Pandoc](https://pandoc.org/installing.html), für PDF auch [Typst](https://typst.app).
+
+Die Apps sind nicht signiert, deshalb warnt Dein System beim ersten Start:
+
+- **Mac:** App einmal starten, dann in den Systemeinstellungen unter „Datenschutz & Sicherheit“ auf „Dennoch öffnen“ klicken.
+- **Windows:** „Weitere Informationen“, dann „Trotzdem ausführen“.
+- **Linux:** Das DEB-Paket installieren oder das AppImage ausführbar machen und starten.
+
+Neuere und ältere Versionen liegen auf der [Release-Seite bei GitHub](https://github.com/arn0ld87/FiSi_GUI/releases).
 
 ## Was in den Projektantrag gehört
 

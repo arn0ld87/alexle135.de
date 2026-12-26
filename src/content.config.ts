@@ -44,6 +44,10 @@ const projects = defineCollection({
           titel: z.string().trim().min(20).max(60),
           beschreibung: z.string().trim().min(70).max(160),
           einstieg: z.string().trim().min(40).max(300),
+          // Zweiter Link neben dem Start-Button, springt zu einem Abschnitt der Seite.
+          nebenlink: z
+            .object({ label: z.string().trim().min(3), href: z.string().regex(/^#[a-z0-9-]+$/) })
+            .optional(),
         })
         .optional(),
       heroImage: image().optional(),

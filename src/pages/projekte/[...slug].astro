@@ -92,10 +92,15 @@ const schema = projectSchema;
       )}
 
       {!project.data.appUrl && project.data.demoUrl && project.data.appLabel && (
-        <p>
+        <p class="flex flex-wrap gap-3">
           <a href={project.data.demoUrl} class="axb" data-variant="primary">
             {project.data.appLabel} <span aria-hidden="true">→</span>
           </a>
+          {project.data.landingpage?.nebenlink && (
+            <a href={project.data.landingpage.nebenlink.href} class="axb" data-variant="secondary">
+              {project.data.landingpage.nebenlink.label}
+            </a>
+          )}
         </p>
       )}
 
