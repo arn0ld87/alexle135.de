@@ -1,0 +1,16 @@
+# CodeHack: die C#-Laufzeit nicht als Crawling werten.
+#
+# Grund: codehack.alex-schneider.dev lädt beim ersten Besuch rund 50 .wasm-Dateien auf einmal.
+# Am 26.12.2026 hat crowdsecurity/http-crawl-non_statics deshalb schon nach einem einzigen
+# Seitenaufruf für vier Stunden gesperrt.
+#
+# Eng gefasst: nur GET, nur .wasm unter /_framework/ auf dieser Subdomain, nur erfolgreiche
+# Antworten. 404-Probing auf erfundene Pfade zählt weiter.
+#
+# Der Dateiname muss alphabetisch nach http-logs.yaml kommen, erst dort entsteht http_path.
+name: local/codehack-assets-whitelist
+description: 'CodeHack-Laufzeit (WebAssembly) nicht als Crawler werten'
+whitelist:
+  reason: 'CodeHack C#-Laufzeit, legitime Massenabrufe'
+  expression:
+    - "evt.Meta.http_verb == 'GET' && evt.Meta.target_fqdn == 'codehack.alex-schneider.dev' && evt.Meta.http_path startsWith '/_framework/' && evt.Meta.http_path endsWith '.wasm' && evt.Meta.http_status in ['200', '206', '304']"
