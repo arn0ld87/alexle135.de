@@ -6,6 +6,6 @@
  * Links nur über eine neue Adresse: V2Layout hängt diesen Wert als Parameter `v` an.
  *
  * Bei jeder sichtbaren Änderung am Renderer (`src/lib/og.ts`) oder am Standard-Banner
- * wird der Wert erhöht (sw2 → sw3 → …).
+ * wird der Wert erhöht (sw3 → sw4 → …).
  */
-export const OG_IMAGE_VERSION = 'sw2';
+export const OG_IMAGE_VERSION = 'sw3';

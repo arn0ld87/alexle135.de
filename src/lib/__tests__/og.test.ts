@@ -11,7 +11,8 @@ import {
   INK,
   MUTED,
   LINE,
-  ACCENT,
+  LOGO_ARC,
+  LOGO_WEDGE,
 } from '../og';
 import { OG_IMAGE_VERSION } from '../ogVersion';
 
@@ -40,6 +41,14 @@ vi.mock('@resvg/resvg-js', () => {
 const here = dirname(fileURLToPath(import.meta.url));
 const layoutPath = resolve(here, '..', '..', 'layouts', 'V2Layout.astro');
 const ogPath = resolve(here, '..', 'og.ts');
+const brandDir = resolve(here, '..', '..', '..', 'public', 'brand');
+
+/** Pfade des Logos (Bogen, Keil) aus der Bildmarken-Datei, ohne die Grundfläche. */
+const [arcPath, wedgePath] = [
+  ...readFileSync(resolve(brandDir, 'as-mark.svg'), 'utf8').matchAll(
+    /<path fill="(?!#07090b)[^"]+" d="([^"]+)"/g
+  ),
+].map((m) => m[1]!);
 
 /** Das zuletzt an resvg gegebene SVG. */
 function lastSvg(): string {
@@ -84,13 +93,14 @@ describe('og.ts renderOgPng', () => {
       expect(opts.background).toBe('#07090b');
     });
 
-    it('führt die fünf Farbkonstanten der dunklen Karte', () => {
-      expect([PAPER, INK, MUTED, LINE, ACCENT]).toEqual([
+    it('führt die Farbkonstanten der dunklen Karte und des Logos', () => {
+      expect([PAPER, INK, MUTED, LINE, LOGO_ARC, LOGO_WEDGE]).toEqual([
         '#07090b',
         '#eef1f3',
         '#a9b0b6',
         '#2a2e32',
-        '#b9dcf0',
+        '#eceeef',
+        '#ef622e',
       ]);
     });
 
@@ -112,14 +122,14 @@ describe('og.ts renderOgPng', () => {
   });
 
   describe('Bildmarke und Linie', () => {
-    it('zeichnet die Marke auf dem 16er-Raster bei (72, 72) in 64 px, Körper in Tinte, Querstrich in Akzent', async () => {
+    it('zeichnet das Logo aus as-mark.svg links bündig bei x=72, Bogen hell, Keil orange', async () => {
       await renderOgPng({ title: 'Some title' });
       const svg = lastSvg();
-      expect(svg).toContain('<g transform="translate(72 72) scale(4)">');
-      expect(svg).toContain(
-        '<path d="M0.7 13.87L6.1 2.13H9.9L15.3 13.87H11.68L10.84 11.94L9.78 9.46L8.78 7.05L8.25 5.65L7.99 4.88H7.85L7.45 6.03L7.04 7.07L6.04 9.46L4.99 11.94L4.17 13.87Z" fill="#eef1f3"/>'
-      );
-      expect(svg).toContain('<path d="M4.99 11.94H10.84L9.78 9.46H6.04Z" fill="#b9dcf0"/>');
+      expect(arcPath).toBeTruthy();
+      expect(wedgePath).toBeTruthy();
+      expect(svg).toContain('<g transform="translate(72 76.8) scale(0.3)">');
+      expect(svg).toContain(`<path d="${arcPath}" fill="#eceeef"/>`);
+      expect(svg).toContain(`<path d="${wedgePath}" fill="#ef622e"/>`);
     });
 
     it('setzt die Art des Eintrags klein neben die Marke, nicht in Versalien', async () => {
@@ -298,7 +308,7 @@ describe('og.ts renderOgBannerPng', () => {
     const svg = lastSvg();
     expect(svg).toContain('width="1200" height="630"');
     expect(svg).toMatch(/<rect width="1200" height="630" fill="#07090b"\/>/);
-    expect(svg).toContain('<path d="M4.99 11.94H10.84L9.78 9.46H6.04Z" fill="#b9dcf0"/>');
+    expect(svg).toContain(`<path d="${wedgePath}" fill="#ef622e"/>`);
     expect(textsWithSize(svg, 80)).toEqual(['Alexander', 'Schneider']);
     expect(svg).toMatch(
       /<text x="72"[^>]*font-family="Archivo OG Wide"[^>]*font-size="32"[^>]*fill="#a9b0b6"[^>]*>Server, Agenten und ein Krimi<\/text>/
@@ -363,8 +373,8 @@ describe('og.ts ohne gebündelte Schriften', () => {
 describe('Versionsparameter der OG-Bild-Adressen (D-47)', () => {
   const layout = readFileSync(layoutPath, 'utf8');
 
-  it('hat die Version sw2', () => {
-    expect(OG_IMAGE_VERSION).toBe('sw2');
+  it('hat die Version sw3', () => {
+    expect(OG_IMAGE_VERSION).toBe('sw3');
   });
 
   it('setzt den Parameter v im Layout aus der Konstante', () => {

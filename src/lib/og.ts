@@ -1,7 +1,7 @@
 /**
  * SVG → PNG renderer for dynamic Open-Graph images (Systemwerk-Look, D-24).
  *
- * Dunkler Grund, Tinte, Akzent und die Schrift Archivo (statische, breite Instanz);
+ * Dunkler Grund, Tinte, Logo und die Schrift Archivo (statische, breite Instanz);
  * die Karten kommen ohne Verlauf, Glow und Filter aus. Das Layout steht in
  * docs/DESIGN_SYSTEM.md (Abschnitt "OG-Bilder").
  *
@@ -38,19 +38,24 @@ export const PAPER = '#07090b';
 export const INK = '#eef1f3';
 export const MUTED = '#a9b0b6';
 export const LINE = '#2a2e32';
-export const ACCENT = '#b9dcf0';
 
 // Family names as embedded in the bundled font files (name table id 1).
 // ArchivoOG-Wide.ttf ist eine statische Instanz von Archivo (wdth 115, wght 560).
 const DISPLAY_FAMILY = 'Archivo OG Wide';
 const MONO_FAMILY = 'Geist Mono';
 
-// Kurzzeichen „A“ (wie public/brand/as-mark.svg, 16 Einheiten): Körper in Tinte, Querstrich in Akzent.
-const MARK_BODY =
-  'M0.7 13.87L6.1 2.13H9.9L15.3 13.87H11.68L10.84 11.94L9.78 9.46L8.78 7.05L8.25 5.65L7.99 4.88H7.85L7.45 6.03L7.04 7.07L6.04 9.46L4.99 11.94L4.17 13.87Z';
-const MARK_BAR = 'M4.99 11.94H10.84L9.78 9.46H6.04Z';
-const MARK_SCALE = 4;
-const MARK_SIZE = 16 * MARK_SCALE;
+// Logo: Bogen und Keil, Pfade unverändert aus public/brand/as-mark.svg (Zeichnung 213,4 x 182
+// Einheiten ab x = 0,1 und y = -0,4). Orange kommt nur im Logo vor, nie als Akzent.
+export const LOGO_ARC = '#eceeef';
+export const LOGO_WEDGE = '#ef622e';
+const MARK_ARC =
+  'M13.2 181.6C6 181.6 0.1 175.7 0.1 168.6L0.1 101.8C0.1 47.6 53.1 -0.4 114.5 -0.4C160.1 -0.4 196.2 19.4 211.6 63C196.4 66.6 179.9 74.8 165.6 83.4C157.9 57.7 140.8 42.8 116.4 42.8C78.7 42.8 48.5 74.7 48.5 112.3L48.5 134.6C48.5 146.4 58 155.8 69.8 155.8L77.9 155.8C84.6 155.8 90 161.2 90 167.9C90 176.2 84.6 181.6 77.9 181.6Z';
+const MARK_WEDGE =
+  'M132.1 181.5C130.1 181.5 128.5 180 128.5 178L128.5 172.3C128.5 122.5 165.3 86.6 209.3 80.7C211.9 80.3 213.5 81.5 213.5 85L213.5 178C213.5 180 211.9 181.5 209.9 181.5Z';
+const MARK_SIZE = 64;
+const MARK_SCALE = 0.3;
+// Bündig mit dem Titel am linken Rand, in der Höhe mittig im 64-px-Feld.
+const MARK_Y = MARGIN + 4.8;
 
 const FALLBACK_TITLE = 'alex-schneider.dev';
 const MAX_TITLE_CHARS = 300;
@@ -357,9 +362,9 @@ function buildCard(card: Card): string {
   ${photoSvg}
 
   <!-- mark -->
-  <g transform="translate(${MARGIN} ${MARGIN}) scale(${MARK_SCALE})">
-    <path d="${MARK_BODY}" fill="${INK}"/>
-    <path d="${MARK_BAR}" fill="${ACCENT}"/>
+  <g transform="translate(${MARGIN} ${MARK_Y}) scale(${MARK_SCALE})">
+    <path d="${MARK_ARC}" fill="${LOGO_ARC}"/>
+    <path d="${MARK_WEDGE}" fill="${LOGO_WEDGE}"/>
   </g>
   ${kindSvg}
 
