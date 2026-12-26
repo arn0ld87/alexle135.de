@@ -12,9 +12,9 @@ export const UEBER_MICH = {
   grundsaetzeTitel: 'Drei Sachen, die bei mir ziemlich konstant sind.',
   suche: {
     titel: 'Praxis mit echter Reibung, am liebsten in Richtung KI und DevOps.',
-    text: 'Nach dem FISI-Abschluss will ich weiter in Richtung lokaler LLM-Inferenz, GraphRAG und Agent-Orchestrierung, am liebsten auf eigener Hardware. Bis dahin suche ich einen Platz, an dem ich an echter Infrastruktur mitarbeiten kann, ohne dass KI ein Fremdwort bleibt.',
+    text: 'Nach dem FISI-Abschluss will ich weiter in Richtung lokaler LLM-Inferenz, GraphRAG und Agent-Orchestrierung, am liebsten auf eigener Hardware. Für die Zeit danach suche ich eine Stelle, an der ich an echter Infrastruktur mitarbeiten kann, ohne dass KI ein Fremdwort bleibt.',
     punkte: [
-      'Praktikumsplatz oder Junior-Stelle in Systemintegration oder DevOps',
+      'Junior-Stelle in Systemintegration oder DevOps ab Sommer 2027',
       'Teams, in denen lokale KI und Self-Hosting kein Nischenthema mehr sind',
       'Kleinere Projektanfragen mit konkretem Problem und sauberer Übergabe',
     ],
@@ -70,6 +70,6 @@ export const HOMELAB = {
 };
 
 export const KONTAKT = {
-  text: 'Ob offene FISI-Ausbildungsstelle, gemeinsames Side-Project, technischer Austausch oder ein konkretes Infrastruktur-Thema – schreib mir kurz, was der Kontext ist. Werktags antworte ich innerhalb von 24 Stunden.',
+  text: 'Ob Junior-Stelle ab Sommer 2027, gemeinsames Side-Project, technischer Austausch oder ein konkretes Infrastruktur-Thema – schreib mir kurz, was der Kontext ist. Werktags antworte ich innerhalb von 24 Stunden.',
   mail: 'schneider@alex-schneider.dev',
 } as const;
