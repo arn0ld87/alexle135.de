@@ -12,8 +12,12 @@ techStack: ['TypeScript', 'Svelte 5', '.NET 10', 'Roslyn', 'WebAssembly']
 heroImage: ../../assets/projects/csharp-trainer-foto.webp
 heroImageAlt: 'Schwarzer Gamecontroller auf einem dicken Buch, daneben ein Bleistift.'
 publishedAt: 2026-04-12
+landingpage:
+  titel: 'C# lernen im Browser: kostenlos mit 45 Aufgaben'
+  beschreibung: 'C# lernen ohne Installation: 45 Aufgaben vom ersten Programm bis LINQ, mit Fehlererklärungen auf Deutsch. Kostenlos, ohne Konto, direkt im Browser.'
+  einstieg: 'Mit CodeHack schreibst Du ab der ersten Minute echten C#-Code. 45 Aufgaben bauen aufeinander auf, Fehler erklärt das Spiel auf Deutsch. Du brauchst weder Visual Studio noch ein Konto.'
 demoUrl: https://codehack.alex-schneider.dev/
-appLabel: CodeHack spielen
+appLabel: C# im Browser lernen
 repoUrl: https://github.com/arn0ld87/alexle135.de/tree/main/apps/codehack
 objekt: lernbuch
 ---
@@ -24,9 +28,34 @@ objekt: lernbuch
 
 Die erste Fassung habe ich im April gebaut, weil ich C# für die AP1 üben wollte, ohne etwas zu installieren. Ihr Quellcode ist verloren gegangen. Seit Dezember 2026 steht hier ein kompletter Neubau, mit neu geschriebenen Aufgaben.
 
+### So sieht Deine erste Aufgabe aus
+
+Du sollst zwei Zeilen ausgeben. Die Lösung ist kurz:
+
+```csharp
+Console.WriteLine("Signal steht.");
+Console.WriteLine("Ich lerne C#.");
+```
+
+Schreibst Du `signal` klein, fällt die Lösung durch. C# nimmt Groß- und Kleinschreibung genau, und das lernst Du besser hier als nachts vor der Abgabe.
+
 ## Was drinsteckt
 
-- 45 Aufgaben in 9 Tracks, 8 Bosse mit Timer (abschaltbar)
+Der Lernweg in neun Tracks:
+
+1. Bootcamp: Ausgabe, Variablen, Rechnen, Eingabe
+2. Entscheidungen
+3. Schleifen
+4. Sammlungen, etwa Arrays und Dictionary
+5. Methoden
+6. Aufgaben im Stil der AP1
+7. Objekte, Vererbung und Schnittstellen
+8. LINQ und Fehlerbehandlung
+9. Generics und Regex
+
+Dazu kommen:
+
+- 8 Bosse mit Timer (abschaltbar)
 - jeden Tag eine Tagesaufgabe, für alle dieselbe
 - XP, 12 Level, Serien und Erfolge
 - ein Shop für Farben, Schreibmarken und Klänge, bezahlt mit Bytes aus dem Spiel
@@ -39,6 +68,14 @@ Je nach Vorwissen steigst Du an einer anderen Stelle ein:
 | Absolute Anfänger         | Das Hacker Bootcamp (Aufgaben 1 bis 7) erklärt alles von null an, erst mit einem Bild aus dem Alltag, dann mit Fachwort.   |
 | FISI-Umschüler            | Die Aufgaben 28 bis 32 lehnen sich an AP1-Themen an, etwa RAID, Subnetz und Backup. Es sind keine Original-Prüfungsfragen. |
 | Entwickler, die C# lernen | Grundlagen überspringen und bei Objektorientierung, LINQ oder Generics einsteigen.                                         |
+
+### Häufige Fragen
+
+**Kostet das etwas?** Nein. Bytes für den Shop verdienst Du im Spiel.
+
+**Muss ich etwas installieren?** Einen Browser. Beim ersten Besuch lädt er die C#-Laufzeit, das dauert auf dem Handy spürbar. Danach läuft das Spiel auch ohne Internet.
+
+**Reicht das für die AP1?** Als Übung ja, als einzige Vorbereitung nicht. Was sonst noch dazugehört, sammle ich im [FISI-Lernpfad](/fisi/). Steht bei Dir schon das Abschlussprojekt an, kannst Du mit FiSi GUI Deinen [Projektantrag prüfen](/projekte/fisi-gui/).
 
 ## Wie es gebaut ist
 
