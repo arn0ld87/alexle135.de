@@ -1,0 +1,90 @@
+number: 45
+title: Der Incident-Report-Generator
+goal: Das Abschlussprojekt
+xp: 200
+lesson:
+  analogy: |
+    Nach einem Rohrbruch will niemand jede einzelne Pfütze sehen. Gefragt ist ein Blatt Papier: Was ist passiert, wo war es am schlimmsten, wann ging es los? Genau das schreibst Du jetzt.
+  term: Alles zusammen
+  explanation: |
+    Ein Incident-Report fasst eine Störung zusammen. Du brauchst dafür nichts Neues, nur einen Plan. Größere Programme haben fast immer drei Teile: einlesen, auswerten, ausgeben.
+
+    Lies zuerst alles in eine Liste von Datensätzen, zum Beispiel mit einem `record`. Danach hast Du saubere Daten und kannst Frage für Frage beantworten. Uhrzeiten wie `08:15` lassen sich als Text sortieren, solange sie immer fünf Zeichen haben.
+  example: |
+    List<Eintrag> eintraege = new List<Eintrag>();
+    eintraege.Add(new Eintrag("09:30", "Keller"));
+    eintraege.Add(new Eintrag("08:15", "Bad"));
+    Eintrag erster = eintraege.OrderBy(e => e.Zeit).First();
+    Console.WriteLine($"Zuerst: {erster.Zeit} {erster.Ort}");
+
+    record Eintrag(string Zeit, string Ort);
+mission: |
+  Lies Logzeilen ein, bis `ende` kommt. Jede hat vier Felder: `Uhrzeit;Server;Stufe;Meldung`. Zeilen mit einer anderen Zahl von Feldern sind ungültig. Die Zeilen stehen nicht immer in zeitlicher Reihenfolge.
+
+  Der Report beginnt mit der Überschrift. Danach folgen die Zahl aller Zeilen mit den ungültigen, die Zahl der Fehler (Stufe `ERROR`), die Fehler je Server und der zeitlich erste Fehler:
+
+  `Incident-Report`
+
+  `Zeilen: 5, ungültig: 1`
+
+  `Fehler: 3`
+
+  `web1: 2`
+
+  `db1: 1`
+
+  `Zuerst: 08:15 web1, Platte voll`
+
+  Der Server mit den meisten Fehlern steht vorn, bei Gleichstand entscheidet der Name von A bis Z. Gibt es keinen Fehler, steht nach `Fehler: 0` nur noch `Keine Störung`.
+hints:
+  - Fang mit dem Einlesen an und gib nur Überschrift und Zeilenzahl aus. Prüf das, dann kommt der nächste Teil.
+  - Sieb die Fehler mit `Where` in eine eigene Liste. Für die Server nimmst Du `GroupBy`, `OrderByDescending` und `ThenBy`.
+  - 'Den ersten Fehler findest Du mit `fehler.OrderBy(e => e.Zeit).First()`. Vorher prüfst Du, ob `fehler.Count` größer als 0 ist, sonst stürzt `First` ab.'
+tests:
+  - name: Ein schlechter Morgen
+    stdin: "09:02;db1;ERROR;Verbindung weg\n08:15;web1;ERROR;Platte voll\nkaputt\n08:10;web1;INFO;Start\n08:40;web1;ERROR;Dienst steht\nende"
+    expected: |
+      Incident-Report
+      Zeilen: 5, ungültig: 1
+      Fehler: 3
+      web1: 2
+      db1: 1
+      Zuerst: 08:15 web1, Platte voll
+  - name: Ein guter Tag
+    stdin: "10:00;web1;INFO;Start\n10:05;web1;WARN;Es wird warm\nende"
+    expected: |
+      Incident-Report
+      Zeilen: 2, ungültig: 0
+      Fehler: 0
+      Keine Störung
+  - name: Gleichstand
+    hidden: true
+    note: Bei gleich vielen Fehlern entscheidet der Name, nicht die Reihenfolge im Log.
+    stdin: "07:00;nas;ERROR;A\n07:01;db1;ERROR;B\n07:02;mail;ERROR;C\nende"
+    expected: |
+      Incident-Report
+      Zeilen: 3, ungültig: 0
+      Fehler: 3
+      db1: 1
+      mail: 1
+      nas: 1
+      Zuerst: 07:00 nas, A
+  - name: Gar nichts
+    hidden: true
+    note: Kommt sofort `ende`, ist der Report trotzdem vollständig.
+    stdin: "ende"
+    expected: |
+      Incident-Report
+      Zeilen: 0, ungültig: 0
+      Fehler: 0
+      Keine Störung
+  - name: Zu viele Felder
+    hidden: true
+    note: Ungültig sind Zeilen mit zu wenigen und mit zu vielen Feldern, auch leere.
+    stdin: "08:00;web1;ERROR;Text;Extra\n\n08:01;web1;ERROR\n23:59;web2;ERROR;Spät\nende"
+    expected: |
+      Incident-Report
+      Zeilen: 4, ungültig: 3
+      Fehler: 1
+      web2: 1
+      Zuerst: 23:59 web2, Spät

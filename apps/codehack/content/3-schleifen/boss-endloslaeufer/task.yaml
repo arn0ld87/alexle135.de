@@ -1,0 +1,66 @@
+number: null
+title: Der Endlosläufer
+goal: Eine Schleife, die im richtigen Moment endet
+xp: 130
+lesson: null
+mission: |
+  Der Endlosläufer dreht Runden, bis ihm die Energie ausgeht. Lies zwei Zahlen ein: seine Energie am Start und wie viel ihn eine Runde kostet.
+
+  Jede dritte Runde (3, 6, 9 und so weiter) hat eine Hürde und kostet 5 zusätzlich. Die Energie sinkt nie unter 0.
+
+  Gib nach jeder Runde den Stand aus. Ist die Energie bei 0, ist Schluss. Bei `20` und `4`:
+
+  `Runde 1: 16`
+
+  `Runde 2: 12`
+
+  `Runde 3: 3`
+
+  `Runde 4: 0`
+
+  `Gestoppt nach 4 Runden`
+hints: []
+tests:
+  - name: Energie 20, Kosten 4
+    stdin: "20\n4"
+    expected: |
+      Runde 1: 16
+      Runde 2: 12
+      Runde 3: 3
+      Runde 4: 0
+      Gestoppt nach 4 Runden
+  - name: Energie 30, Kosten 10
+    stdin: "30\n10"
+    expected: |
+      Runde 1: 20
+      Runde 2: 10
+      Runde 3: 0
+      Gestoppt nach 3 Runden
+  - name: Mehrere Hürden
+    hidden: true
+    note: Die Hürde kommt in jeder dritten Runde, nicht nur in der dritten.
+    stdin: "25\n2"
+    expected: |
+      Runde 1: 23
+      Runde 2: 21
+      Runde 3: 14
+      Runde 4: 12
+      Runde 5: 10
+      Runde 6: 3
+      Runde 7: 1
+      Runde 8: 0
+      Gestoppt nach 8 Runden
+  - name: Genau aufgebraucht
+    hidden: true
+    note: Bei genau 0 ist Schluss, es gibt keine weitere Runde.
+    stdin: "12\n6"
+    expected: |
+      Runde 1: 6
+      Runde 2: 0
+      Gestoppt nach 2 Runden
+boss:
+  name: Der Endlosläufer
+  seconds: 600
+  intro: |
+    Er läuft im Kreis, seit jemand eine Bedingung vergessen hat. Niemand konnte ihn bisher anhalten. Zähl seine Runden mit und finde den Moment, in dem Schluss ist.
+  victory: Der Endlosläufer bleibt stehen und schaut sich zum ersten Mal um. „Ach“, sagt er. „Hier ist es ja schön.“

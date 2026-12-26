@@ -1,0 +1,24 @@
+number: null
+needs: bootcamp
+title: Der Steckbrief
+goal: Drei Eingaben, ein Satz
+xp: 40
+lesson: null
+mission: |
+  Lies drei Zeilen ein: einen Namen, eine Stadt und ein Hobby. Bau daraus einen Satz.
+
+  Aus `Mia`, `Leipzig` und `Funkgeräte` wird `Mia aus Leipzig mag Funkgeräte.`
+hints:
+  - 'Leg für jede Zeile eine eigene Variable an.'
+  - 'Setz die drei mit einem Text zusammen, der mit `$` beginnt. Der Punkt am Ende gehört dazu.'
+tests:
+  - name: Mia
+    stdin: "Mia\nLeipzig\nFunkgeräte"
+    expected: |
+      Mia aus Leipzig mag Funkgeräte.
+  - name: Jemand anderes
+    hidden: true
+    note: Benutze die Eingaben, keine festen Texte.
+    stdin: "Tarek\nBad Lauchstädt\nalte Konsolen"
+    expected: |
+      Tarek aus Bad Lauchstädt mag alte Konsolen.

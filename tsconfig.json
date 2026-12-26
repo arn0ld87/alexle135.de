@@ -8,5 +8,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "exclude": ["dist", "**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"]
+  "exclude": ["dist", "apps", "public/codehack", "**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"]
 }

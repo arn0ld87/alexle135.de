@@ -1,0 +1,47 @@
+number: 18
+title: Das Rack mit festen Plätzen
+goal: Werte in einem Array ablegen
+xp: 80
+lesson:
+  analogy: |
+    Ein Eierkarton hat genau zehn Mulden. Jede hat ihren festen Platz, und größer wird der Karton nicht. Statt „das Ei links hinten“ kannst Du sagen: „das Ei in Mulde 4“.
+  term: Array und Index
+  explanation: |
+    Ein Array speichert mehrere Werte vom selben Typ unter einem Namen. Die eckigen Klammern gehören zum Typ: `string[]` ist ein Array aus Texten.
+
+    Einen einzelnen Wert holst Du mit seiner Platznummer, dem Index. C# zählt dabei ab 0: Der erste Wert ist `farben[0]`. Wie viele Plätze es gibt, verrät `farben.Length`.
+  example: |
+    string[] farben = new string[] { "Rot", "Gelb", "Blau" };
+    Console.WriteLine(farben[0]);
+    Console.WriteLine(farben.Length);
+mission: |
+  Im Array `rack` stehen die Geräte eines Serverschranks von oben nach unten. Lies eine Platznummer ein. Menschen zählen ab 1, Platz 1 ist also das oberste Gerät.
+
+  Gib in der ersten Zeile das Gerät auf diesem Platz aus und in der zweiten, wie viele Plätze es gibt.
+
+  Bei Platz `2` sind das `Switch` und `Plätze: 4`
+hints:
+  - Der Mensch sagt 1, C# meint 0. Was musst Du von der Platznummer abziehen?
+  - Die Zahl der Plätze musst Du nicht zählen, das Array kennt sie.
+  - 'Das Gerät holst Du mit `rack[platz - 1]`, die Anzahl mit `rack.Length`.'
+tests:
+  - name: Platz 2
+    stdin: "2"
+    expected: |
+      Switch
+      Plätze: 4
+  - name: Ganz unten
+    hidden: true
+    note: Auch der letzte Platz muss funktionieren.
+    stdin: "4"
+    expected: |
+      USV
+      Plätze: 4
+  - name: Ein größeres Rack
+    hidden: true
+    note: Ich habe andere Geräte in das Array `rack` gelegt. Benutze das Array und seine Länge, keine festen Werte.
+    given: { rack: 'new string[] { "Firewall", "Server A", "Server B", "NAS", "Drucker", "Telefonanlage" }' }
+    stdin: "1"
+    expected: |
+      Firewall
+      Plätze: 6

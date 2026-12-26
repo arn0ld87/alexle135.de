@@ -1,0 +1,59 @@
+number: 13
+title: Countdown
+goal: Mit for zählen
+xp: 70
+lesson:
+  analogy: |
+    Beim Versteckspiel zählst Du von zehn herunter. Du weißt, wo Du anfängst, wann Schluss ist und dass es immer um eins weniger wird. Mehr braucht es nicht.
+  term: for-Schleife
+  explanation: |
+    Eine Schleife führt denselben Block mehrmals aus. Bei `for` stehen drei Angaben in der Klammer, getrennt durch Semikolon: der Start, die Bedingung zum Weitermachen und der Schritt nach jeder Runde.
+
+    `i++` erhöht `i` um eins, `i--` verringert es um eins.
+  example: |
+    for (int i = 1; i <= 3; i++)
+    {
+        Console.WriteLine($"Runde {i}");
+    }
+mission: |
+  Lies eine ganze Zahl ein und zähle von ihr bis 1 herunter, jede Zahl in einer eigenen Zeile. Danach kommt `Start!`
+
+  Bei `3` erscheinen also `3`, `2`, `1` und `Start!`. Benutze eine `for`-Schleife.
+hints:
+  - Im Beispiel zählt die Schleife hinauf. Du brauchst einen anderen Start, eine andere Bedingung und einen anderen Schritt.
+  - '`Start!` erscheint nur einmal. Die Zeile gehört also hinter die Schleife.'
+  - 'Der Kopf der Schleife lautet `for (int i = zahl; i >= 1; i--)`.'
+requiredSyntax:
+  - kind: ForStatement
+    message: Zähle mit einer `for`-Schleife.
+tests:
+  - name: Ab 3
+    stdin: "3"
+    expected: |
+      3
+      2
+      1
+      Start!
+  - name: Ein längerer Countdown
+    hidden: true
+    note: Der Startwert kommt aus der Eingabe.
+    stdin: "10"
+    expected: |
+      10
+      9
+      8
+      7
+      6
+      5
+      4
+      3
+      2
+      1
+      Start!
+  - name: Der kürzeste Countdown
+    hidden: true
+    note: Bei 1 läuft die Schleife genau einmal.
+    stdin: "1"
+    expected: |
+      1
+      Start!

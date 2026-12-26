@@ -1,0 +1,54 @@
+number: 10
+title: Zwei Schlüssel, eine Tür
+goal: Bedingungen verknüpfen
+xp: 70
+lesson:
+  analogy: |
+    Ins Kino kommst Du mit Ticket auf Papier oder auf dem Handy. Der Film muss freigegeben sein, und Du darfst kein Hausverbot haben. Im Alltag verknüpfst Du solche Bedingungen, ohne nachzudenken.
+  term: Und, oder, nicht
+  explanation: |
+    Eine Antwort auf eine Ja-Nein-Frage speicherst Du als `bool`. Der kennt nur `true` (wahr) und `false` (falsch).
+
+    `a && b` heißt „a und b“, `a || b` heißt „a oder b“, `!a` heißt „nicht a“.
+
+    `&&` bindet stärker als `||`, so wie mal vor plus kommt. Setz deshalb Klammern um das, was zusammengehört.
+  example: |
+    bool papier = false;
+    bool handy = true;
+    bool hausverbot = false;
+    if ((papier || handy) && !hausverbot)
+    {
+        Console.WriteLine("Viel Spaß im Film");
+    }
+mission: |
+  Eine Tür öffnet sich mit Karte oder mit Handy. Wer gesperrt ist, kommt aber nie hinein.
+
+  Lies drei Zeilen ein, jede ist `ja` oder `nein`: Karte dabei? Handy dabei? Gesperrt?
+
+  Gib `offen` oder `zu` aus.
+hints:
+  - Die drei Antworten liest der Startcode schon ein. Es fehlt nur noch die Entscheidung.
+  - Es braucht mindestens einen der beiden Schlüssel, und dazu darf die Person nicht gesperrt sein.
+  - 'Die Bedingung lautet `(karte || handy) && !gesperrt`. Ohne die Klammern käme man gesperrt mit Karte hinein.'
+tests:
+  - name: Mit Karte
+    stdin: "ja\nnein\nnein"
+    expected: offen
+  - name: Ohne alles
+    stdin: "nein\nnein\nnein"
+    expected: zu
+  - name: Nur mit Handy
+    hidden: true
+    note: Das Handy allein reicht, wenn niemand gesperrt ist.
+    stdin: "nein\nja\nnein"
+    expected: offen
+  - name: Gesperrt mit Karte
+    hidden: true
+    note: Gesperrt bleibt gesperrt, auch mit Karte. Achte auf die Klammern.
+    stdin: "ja\nnein\nja"
+    expected: zu
+  - name: Mit beidem
+    hidden: true
+    note: Wer Karte und Handy dabei hat, darf auch hinein.
+    stdin: "ja\nja\nnein"
+    expected: offen

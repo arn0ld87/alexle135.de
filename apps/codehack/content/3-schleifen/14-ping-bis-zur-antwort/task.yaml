@@ -1,0 +1,41 @@
+number: 14
+title: Ping bis zur Antwort
+goal: Wiederholen, solange es nötig ist
+xp: 75
+lesson:
+  analogy: |
+    Du rufst jemanden an, und es ist besetzt. Du wählst noch einmal, und noch einmal. Wie oft, weißt Du vorher nicht. Du hörst auf, sobald jemand abhebt.
+  term: while-Schleife
+  explanation: |
+    `while` wiederholt seinen Block, solange die Bedingung stimmt. Sie passt, wenn Du die Zahl der Runden nicht kennst.
+
+    Im Block muss sich etwas ändern, das die Bedingung irgendwann falsch macht. Sonst läuft die Schleife endlos. Keine Sorge: Hier im Spiel hält ein Zeitlimit sie an.
+  example: |
+    int akku = 20;
+    while (akku < 80)
+    {
+        akku = akku + 25;
+        Console.WriteLine($"Geladen bis {akku}");
+    }
+mission: |
+  Mit einem Ping fragst Du einen Rechner: „Bist Du da?“ Lies Zeile für Zeile, was zurückkommt. Es ist `Timeout`, solange der Rechner schweigt, und am Ende `Antwort`.
+
+  Gib aus, der wievielte Versuch geklappt hat. Nach zwei Timeouts und einer Antwort ist das `Versuche: 3`
+hints:
+  - Lies die erste Zeile vor der Schleife ein und starte einen Zähler bei 1.
+  - Solange die Zeile nicht `Antwort` ist, liest Du die nächste und erhöhst den Zähler.
+  - 'Der Kopf lautet `while (zeile != "Antwort")`. Im Block steht `zeile = Console.ReadLine();`, ohne `string` davor, denn die Variable gibt es schon.'
+tests:
+  - name: Beim dritten Mal
+    stdin: "Timeout\nTimeout\nAntwort"
+    expected: "Versuche: 3"
+  - name: Sofort da
+    hidden: true
+    note: Der Rechner kann auch gleich beim ersten Versuch antworten.
+    stdin: "Antwort"
+    expected: "Versuche: 1"
+  - name: Ein langes Schweigen
+    hidden: true
+    note: Zähle jeden Versuch, auch wenn es viele sind.
+    stdin: "Timeout\nTimeout\nTimeout\nTimeout\nTimeout\nTimeout\nAntwort"
+    expected: "Versuche: 7"

@@ -47,7 +47,8 @@ const projects = defineCollection({
       status: z.enum(['planning', 'in-progress', 'completed', 'archived']).default('completed'),
       // Interne Route einer eigenen App (z. B. Missionen); zeigt einen Start-Button im Kopf.
       appUrl: z.string().startsWith('/').optional(),
-      // Beschriftung des Start-Buttons; ohne Angabe „Missionen starten“.
+      // Beschriftung des Start-Buttons; ohne Angabe „Missionen starten“. Zusammen mit demoUrl
+      // zeigt sie den Button auch für eine App auf eigener Subdomain.
       appLabel: z.string().optional(),
       demoUrl: z.url().optional(),
       repoUrl: z.url().optional(),

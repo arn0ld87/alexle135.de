@@ -1,0 +1,24 @@
+number: null
+needs: bootcamp
+title: Die Urlaubsvideos
+goal: Megabyte in Gigabyte umrechnen
+xp: 45
+lesson: null
+mission: |
+  Lies ein, wie viele Videos Du aufgenommen hast und wie groß jedes im Schnitt ist, in Megabyte.
+
+  Gib aus, wie viel Gigabyte das zusammen sind. Ein Gigabyte sind 1000 Megabyte. Bei `12` und `350` lautet die Ausgabe `4.2 GB`
+hints:
+  - 'Rechne erst alles in Megabyte zusammen.'
+  - 'Teile durch `1000.0`, damit die Nachkommastellen bleiben.'
+tests:
+  - name: 12 Videos
+    stdin: "12\n350"
+    expected: |
+      4.2 GB
+  - name: Nur eins
+    hidden: true
+    note: Auch weniger als ein Gigabyte muss stimmen.
+    stdin: "1\n85"
+    expected: |
+      0.085 GB

@@ -1,0 +1,38 @@
+number: 4
+title: Ausweis drucken
+goal: Variablen in einen Text einsetzen
+xp: 45
+lesson:
+  analogy: |
+    Auf einem Formular steht „Name: ____, Raum: ____“. Der gedruckte Teil bleibt immer gleich. In die Lücken schreibst Du für jede Person etwas anderes.
+  term: String-Interpolation
+  explanation: |
+    Genau solche Lücken kannst Du in einen Text bauen. Vor das erste Anführungszeichen kommt ein `$`. Jede Lücke steht in geschweiften Klammern, und darin der Name einer Variable.
+
+    C# füllt die Lücken aus, bevor der Text erscheint. Der Fachbegriff ist String-Interpolation. „Einsetzen“ trifft es genauso.
+  example: |
+    string stadt = "Leipzig";
+    int grad = 21;
+    Console.WriteLine($"In {stadt} sind es {grad} Grad.");
+mission: |
+  Drucke den Ausweis in einer Zeile. Mit den Werten, die schon da sind, soll er so aussehen:
+
+  `Ausweis: Mia, Raum 12`
+
+  Setze `name` und `raum` als Lücken ein.
+hints:
+  - Beginne mit `$"` und schreib zuerst den Text ab, der immer gleich bleibt.
+  - Die erste Lücke ist `{name}`, die zweite `{raum}`.
+  - 'Der Anfang lautet `Console.WriteLine($"Ausweis: {name}, …");`.'
+requiredSyntax:
+  - kind: InterpolatedStringExpression
+    message: Das Ergebnis stimmt. Benutze jetzt noch einen Text mit `$` und Lücken in `{ }`, darum geht es hier.
+tests:
+  - name: Ausweis für Mia
+    given: { name: '"Mia"', raum: '12' }
+    expected: "Ausweis: Mia, Raum 12"
+  - name: Ausweis für jemand anderen
+    hidden: true
+    note: Ich habe `name` und `raum` geändert. Beide müssen als Lücke im Text stehen.
+    given: { name: '"Yusuf"', raum: '304' }
+    expected: "Ausweis: Yusuf, Raum 304"

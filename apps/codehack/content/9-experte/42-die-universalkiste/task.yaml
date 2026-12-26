@@ -1,0 +1,85 @@
+number: 42
+title: Die Universalkiste
+goal: Eine generische Klasse schreiben
+xp: 160
+lesson:
+  analogy: |
+    Eine Umzugskiste ist für alles da. Du schreibst „Bücher“ darauf, und ab dann kommen nur noch Bücher hinein. Die Kiste selbst musste dafür niemand neu erfinden.
+  term: Generische Klasse
+  explanation: |
+    `List<string>` und `List<int>` sind dieselbe Klasse mit verschiedener Aufschrift. So etwas kannst Du selbst bauen. Hinter den Klassennamen schreibst Du `<T>`. `T` ist ein Platzhalter für einen Typ.
+
+    In der Klasse benutzt Du `T` wie einen normalen Typ. Erst beim Anlegen legst Du fest, was es ist: `new Paar<int>(3, 4)`. Ab dann passt der Compiler auf, dass nichts Falsches hineinkommt.
+  example: |
+    Paar<string> team = new Paar<string>("Mia", "Tarek");
+    Console.WriteLine(team.Links);
+    Paar<int> punkte = new Paar<int>(3, 4);
+    Console.WriteLine(punkte.Links + punkte.Rechts);
+
+    class Paar<T>
+    {
+        public T Links { get; }
+        public T Rechts { get; }
+
+        public Paar(T links, T rechts)
+        {
+            Links = links;
+            Rechts = rechts;
+        }
+    }
+mission: |
+  Schreib eine Klasse `Kiste<T>`, die beliebig viele Dinge vom selben Typ aufnimmt.
+
+  `Rein(T ding)` legt etwas obenauf. `Raus()` nimmt das oberste Ding heraus und gibt es zurück. Was zuletzt hineinkam, kommt also zuerst heraus. `Anzahl` ist eine Eigenschaft und nennt, wie viel gerade drin ist.
+
+  Ist die Kiste leer, wirft `Raus` eine `InvalidOperationException` mit dem Grund `Kiste ist leer`.
+hints:
+  - In der Kiste steckt eine private `List<T>`. Sie erledigt die meiste Arbeit.
+  - Das oberste Ding liegt auf dem letzten Platz der Liste, also bei `Count - 1`.
+  - 'In `Raus` merkst Du Dir das Ding mit `T ding = inhalt[inhalt.Count - 1];`, entfernst es mit `RemoveAt` und gibst es zurück. Davor prüfst Du, ob die Kiste leer ist.'
+tests:
+  - name: Bücher
+    probe: |
+      Kiste<string> kiste = new Kiste<string>();
+      kiste.Rein("Netzwerke");
+      kiste.Rein("Linux");
+      Console.WriteLine(kiste.Anzahl);
+      Console.WriteLine(kiste.Raus());
+      Console.WriteLine(kiste.Anzahl);
+    expected: |
+      2
+      Linux
+      1
+  - name: Zahlen
+    hidden: true
+    note: Die Kiste muss mit jedem Typ funktionieren, auch mit Zahlen.
+    probe: |
+      Kiste<int> kiste = new Kiste<int>();
+      kiste.Rein(20);
+      kiste.Rein(22);
+      Console.WriteLine(kiste.Raus() + kiste.Raus());
+    expected: "42"
+  - name: Leere Kiste
+    hidden: true
+    note: Aus einer leeren Kiste lässt sich nichts herausnehmen. Prüfe die Art der Ausnahme und ihren Grund.
+    probe: |
+      Kiste<double> kiste = new Kiste<double>();
+      try
+      {
+          kiste.Raus();
+          Console.WriteLine("Nichts passiert");
+      }
+      catch (InvalidOperationException e)
+      {
+          Console.WriteLine(e.Message);
+      }
+    expected: Kiste ist leer
+  - name: Zwei Kisten
+    hidden: true
+    note: Jede Kiste hat ihren eigenen Inhalt.
+    probe: |
+      Kiste<int> a = new Kiste<int>();
+      Kiste<int> b = new Kiste<int>();
+      a.Rein(1);
+      Console.WriteLine(b.Anzahl);
+    expected: "0"

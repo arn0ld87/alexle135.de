@@ -1,0 +1,55 @@
+number: null
+title: Der Datenstrom
+goal: Ein ganzes Log mit LINQ auswerten
+xp: 190
+lesson: null
+mission: |
+  Der Datenstrom reißt nicht ab. Schreib eine Methode `Auswertung`, die eine `List<string>` mit Logzeilen bekommt und eine `List<string>` zurückgibt.
+
+  Eine Zeile sieht so aus: `08:15 ERROR web1 Platte voll`. Uhrzeit, Stufe und Server sind einzelne Wörter, danach folgt die Meldung. Zeilen mit weniger als drei Wörtern sind kaputt. Überspring sie.
+
+  Zähle nur Zeilen der Stufe `ERROR` und gib die drei Server mit den meisten Fehlern zurück, zum Beispiel `web1: 2`. Der schlimmste steht vorn, bei Gleichstand entscheidet der Name von A bis Z.
+
+  Gibt es keinen Fehler, enthält die Liste nur den Eintrag `Alles ruhig`.
+hints: []
+tests:
+  - name: Zwei Server mit Fehlern
+    probe: |
+      List<string> log = new List<string> { "08:15 ERROR web1 Platte voll", "08:16 INFO web1 Neustart", "08:20 ERROR db1 Verbindung weg", "08:21 ERROR web1 Platte voll" };
+      foreach (string zeile in Auswertung(log)) Console.WriteLine(zeile);
+    expected: |
+      web1: 2
+      db1: 1
+  - name: Kein Fehler
+    probe: |
+      List<string> log = new List<string> { "08:15 INFO web1 Start", "08:16 WARN web1 Es wird warm" };
+      foreach (string zeile in Auswertung(log)) Console.WriteLine(zeile);
+    expected: Alles ruhig
+  - name: Kaputte Zeilen
+    hidden: true
+    note: Zeilen mit weniger als drei Wörtern dürfen nichts abstürzen lassen. Das Wort ERROR in einer Meldung zählt nicht.
+    probe: |
+      List<string> log = new List<string> { "", "08:15", "ERROR web1", "08:16 ERROR nas", "08:17 INFO web1 kein ERROR mehr" };
+      foreach (string zeile in Auswertung(log)) Console.WriteLine(zeile);
+    expected: "nas: 1"
+  - name: Vier Server, drei Plätze
+    hidden: true
+    note: Nur die drei schlimmsten kommen in die Liste. Bei Gleichstand entscheidet der Name.
+    probe: |
+      List<string> log = new List<string> { "1 ERROR d x", "2 ERROR c x", "3 ERROR b x", "4 ERROR a x", "5 ERROR d x" };
+      foreach (string zeile in Auswertung(log)) Console.WriteLine(zeile);
+    expected: |
+      d: 2
+      a: 1
+      b: 1
+  - name: Ein leeres Log
+    hidden: true
+    note: Wo keine Zeile ist, ist auch kein Fehler.
+    probe: foreach (string zeile in Auswertung(new List<string>())) Console.WriteLine(zeile);
+    expected: Alles ruhig
+boss:
+  name: Der Datenstrom
+  seconds: 600
+  intro: |
+    Zeile um Zeile rauscht vorbei, schneller, als ein Mensch lesen kann. Irgendwo darin steckt die Antwort. Bau ein Sieb, das zur Flut passt.
+  victory: Der Datenstrom wird zum Bach. Drei Namen liegen auf dem Grund, sauber sortiert.

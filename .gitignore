@@ -257,3 +257,6 @@ docs/plans/design030726.md
 
 # Missions-Image (scripts/mission-image/build.sh), zu groß für Git
 public/missions/linux/
+
+# CodeHack, gebaut von scripts/build-codehack.sh aus apps/codehack
+public/codehack/

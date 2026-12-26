@@ -1,0 +1,52 @@
+number: 29
+title: Subnetz-Rechner
+goal: Netz, Broadcast und Hosts finden
+xp: 150
+lesson:
+  analogy: |
+    Eine Straße mit 256 Hausnummern wird in gleich große Blöcke geteilt. In jedem Block ist das erste Haus das Schild mit dem Blocknamen und das letzte der Lautsprecher für alle. Wohnen kann man nur dazwischen.
+  term: Blockgröße
+  explanation: |
+    Bei einem Präfix von `/24` bis `/30` ändert sich nur die letzte Zahl der IP-Adresse. Bei `/24` ist der Block 256 Adressen groß. Mit jedem weiteren Schritt halbiert er sich: `/25` hat 128, `/26` hat 64 und so weiter.
+
+    Die Netzadresse ist der Anfang des Blocks, in dem die Adresse liegt. Eine Division ohne Rest hilft beim Finden: `77 / 64 * 64` ergibt `64`.
+
+    Die Broadcast-Adresse ist die letzte im Block. Für Geräte bleiben alle Adressen außer diesen beiden.
+  example: |
+    // In welchem Zehnerblock liegt die 47?
+    int block = 10;
+    int anfang = 47 / block * block;
+    int ende = anfang + block - 1;
+    Console.WriteLine($"{anfang} bis {ende}");
+mission: |
+  Schreib eine Methode `Subnetz`. Sie bekommt eine IP-Adresse als `string` und ein Präfix von 24 bis 30 als `int`. Zurück kommt ein `string`.
+
+  `Subnetz("192.168.10.77", 26)` ergibt:
+
+  `Netz 192.168.10.64, Broadcast 192.168.10.127, 62 Hosts`
+hints:
+  - Zerlege die Adresse mit `Split('.')`. Die ersten drei Teile bleiben, nur mit dem vierten rechnest Du.
+  - Die Blockgröße findest Du mit einer Schleife. Beginne bei 256 und halbiere einmal für jeden Schritt über 24.
+  - 'Mit `int netz = letzte / block * block;` hast Du den Anfang. Der Broadcast ist `netz + block - 1`, die Hosts sind `block - 2`.'
+tests:
+  - name: Ein Netz mit /26
+    probe: Console.WriteLine(Subnetz("192.168.10.77", 26));
+    expected: Netz 192.168.10.64, Broadcast 192.168.10.127, 62 Hosts
+  - name: Das ganze Netz mit /24
+    probe: Console.WriteLine(Subnetz("192.168.1.200", 24));
+    expected: Netz 192.168.1.0, Broadcast 192.168.1.255, 254 Hosts
+  - name: Das kleinste Netz
+    hidden: true
+    note: Bei `/30` ist der Block nur 4 Adressen groß.
+    probe: Console.WriteLine(Subnetz("10.0.0.9", 30));
+    expected: Netz 10.0.0.8, Broadcast 10.0.0.11, 2 Hosts
+  - name: Genau am Anfang
+    hidden: true
+    note: Ist die Adresse selbst schon der Anfang des Blocks, bleibt sie die Netzadresse.
+    probe: Console.WriteLine(Subnetz("172.16.5.128", 25));
+    expected: Netz 172.16.5.128, Broadcast 172.16.5.255, 126 Hosts
+  - name: Ein Block in der Mitte
+    hidden: true
+    note: Bei `/28` ist der Block 16 Adressen groß.
+    probe: Console.WriteLine(Subnetz("172.16.5.33", 28));
+    expected: Netz 172.16.5.32, Broadcast 172.16.5.47, 14 Hosts

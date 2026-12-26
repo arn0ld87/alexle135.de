@@ -1,0 +1,44 @@
+number: null
+title: Der Baumeister
+goal: Ein Problem in Methoden zerlegen
+xp: 150
+lesson: null
+mission: |
+  Der Baumeister plant Serverräume und akzeptiert nur saubere Einzelteile. Schreib drei Methoden, die aufeinander aufbauen:
+
+  `Flaeche` bekommt Breite und Länge in ganzen Metern und gibt die Fläche als `int` zurück.
+
+  `Racks` bekommt eine Fläche und gibt zurück, wie viele Serverschränke hineinpassen. Jeder braucht 3 Quadratmeter, halbe Schränke gibt es nicht.
+
+  `Bauplan` bekommt Breite und Länge und gibt einen `string` zurück. Bei 4 mal 5 Metern lautet er `20 qm, 6 Racks`. Passt kein einziger Schrank hinein, lautet er `Zu klein`.
+hints: []
+tests:
+  - name: Die Fläche
+    probe: Console.WriteLine(Flaeche(4, 5) + Flaeche(2, 3));
+    expected: "26"
+  - name: Die Schränke
+    probe: Console.WriteLine(Racks(20));
+    expected: "6"
+  - name: Der ganze Plan
+    probe: Console.WriteLine(Bauplan(4, 5));
+    expected: 20 qm, 6 Racks
+  - name: Eine Abstellkammer
+    hidden: true
+    note: In einen winzigen Raum passt kein Schrank.
+    probe: Console.WriteLine(Bauplan(1, 2));
+    expected: Zu klein
+  - name: Gerade groß genug
+    hidden: true
+    note: Bei genau 3 Quadratmetern passt ein Schrank hinein.
+    probe: |
+      Console.WriteLine(Racks(3));
+      Console.WriteLine(Bauplan(3, 1));
+    expected: |
+      1
+      3 qm, 1 Racks
+boss:
+  name: Der Baumeister
+  seconds: 600
+  intro: |
+    Er klopft gegen jede Wand und hört, ob dahinter gepfuscht wurde. Eine einzige lange Methode würde er sofort abreißen. Gib ihm drei, die für sich stehen.
+  victory: Der Baumeister klopft noch einmal. Kein hohles Geräusch. Er reicht Dir seinen Helm.

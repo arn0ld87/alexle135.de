@@ -1,0 +1,55 @@
+number: null
+title: Der Datenfresser
+goal: Zerlegen, sammeln, auswerten
+xp: 140
+lesson: null
+mission: |
+  Irgendein Gerät frisst die ganze Bandbreite. Lies Zeilen der Form `Gerät;Megabyte` ein, bis `ende` kommt. Rund um beide Teile können Leerzeichen stehen, und Geräte tauchen mehrfach auf.
+
+  Gib für jedes Gerät die Summe aus, in der Reihenfolge, in der die Geräte zum ersten Mal vorkommen. Nenn am Schluss das Gerät mit dem höchsten Verbrauch. Bei Gleichstand zählt das frühere.
+
+  Aus `Laptop;200`, `TV;500` und `Laptop;400` wird:
+
+  `Laptop: 600`
+
+  `TV: 500`
+
+  `Datenfresser: Laptop`
+hints: []
+tests:
+  - name: Laptop gegen Fernseher
+    stdin: "Laptop;200\nTV;500\nLaptop;400\nende"
+    expected: |
+      Laptop: 600
+      TV: 500
+      Datenfresser: Laptop
+  - name: Drei Geräte
+    stdin: "Handy;50\nKonsole;900\nHandy;25\nTablet;100\nende"
+    expected: |
+      Handy: 75
+      Konsole: 900
+      Tablet: 100
+      Datenfresser: Konsole
+  - name: Leerzeichen überall
+    hidden: true
+    note: Leerzeichen am Rand machen aus einem Laptop kein neues Gerät.
+    stdin: "Laptop ; 10\n  Laptop;20 \nTV; 5\nende"
+    expected: |
+      Laptop: 30
+      TV: 5
+      Datenfresser: Laptop
+  - name: Gleichstand
+    hidden: true
+    note: Bei Gleichstand gewinnt das Gerät, das zuerst vorkam.
+    stdin: "Drucker;5\nKamera;30\nUhr;30\nende"
+    expected: |
+      Drucker: 5
+      Kamera: 30
+      Uhr: 30
+      Datenfresser: Kamera
+boss:
+  name: Der Datenfresser
+  seconds: 600
+  intro: |
+    Das Netz ist langsam, und niemand will es gewesen sein. Der Datenfresser versteckt sich hinter vielen kleinen Portionen. Zähl sie zusammen, dann fliegt er auf.
+  victory: Der Datenfresser gibt ein letztes Megabyte wieder her. Das Netz atmet auf.

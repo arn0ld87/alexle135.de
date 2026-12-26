@@ -1,0 +1,30 @@
+/* What CodeHack adds to Systemwerk. */
+html { scroll-padding-top: 5rem; }
+body { min-height: 100dvh; }
+#app { display: flex; min-height: 100dvh; flex-direction: column; }
+main { flex: 1; padding-bottom: var(--space-10); }
+h1:focus { outline: none; }
+button { font-family: inherit; }
+input[type='checkbox'], input[type='radio'] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.stack > * + * { margin-top: var(--space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.actions .axb[data-variant='ghost'] { padding-inline: 0; }
+.muted { color: var(--muted); }
+.small { font-size: var(--ds-text-sm); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.code-block {
+  margin: 0; padding: var(--space-4); overflow-x: auto; border: 1px solid var(--line);
+  background: var(--panel); font: 0.9375rem/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.enter { animation: enter var(--dur-slow) var(--ease-out) backwards; }
+
+/* Colors for the code, from the shop. They stay inside the editor. */
+[data-skin='amber'] { --panel: #17130c; --panel-text: #f3e6cf; --panel-accent: #f5b954; --panel-muted: #b3a48a; --panel-edge: #7d6f58; --danger: #ff9d8f; }
+[data-skin='phosphor'] { --panel: #14181a; --panel-text: #e7e4da; --panel-accent: #4ade80; --panel-muted: #8b968e; --panel-edge: #657169; }
+[data-skin='lilac'] { --panel: #15121a; --panel-text: #ebe6f3; --panel-accent: #c9a8f5; --panel-muted: #a79db5; --panel-edge: #736889; }
+[data-skin='paper'] { --panel: #eeeee6; --panel-text: #252620; --panel-accent: #1f5f80; --panel-muted: #5f6158; --panel-edge: #747a67; --danger: #a3281a; }

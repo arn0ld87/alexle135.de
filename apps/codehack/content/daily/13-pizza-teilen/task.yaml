@@ -1,0 +1,24 @@
+number: null
+needs: bootcamp
+title: Pizza teilen
+goal: Einen Betrag aufteilen
+xp: 45
+lesson: null
+mission: |
+  Lies zwei ganze Zahlen ein, den Preis einer Bestellung in Euro und die Zahl der Personen. Dazu kommen immer 3 Euro Trinkgeld.
+
+  Gib aus, was jede Person zahlt. Bei `42` und `6` lautet die Ausgabe `Jeder zahlt 7.5 Euro`
+hints:
+  - 'Das Trinkgeld kommt vor dem Teilen dazu. Dafür brauchst Du Klammern.'
+  - 'Teile eine Kommazahl, zum Beispiel mit `(preis + 3.0) / personen`.'
+tests:
+  - name: Zu sechst
+    stdin: "42\n6"
+    expected: |
+      Jeder zahlt 7.5 Euro
+  - name: Zu viert
+    hidden: true
+    note: Das Trinkgeld wird auf alle aufgeteilt.
+    stdin: "22\n4"
+    expected: |
+      Jeder zahlt 6.25 Euro

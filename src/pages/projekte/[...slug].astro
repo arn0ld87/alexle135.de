@@ -90,6 +90,14 @@ const schema = projectSchema;
         </p>
       )}
 
+      {!project.data.appUrl && project.data.demoUrl && project.data.appLabel && (
+        <p>
+          <a href={project.data.demoUrl} class="axb" data-variant="primary">
+            {project.data.appLabel} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      )}
+
       {project.data.techStack && project.data.techStack.length > 0 && (
         <p class="ds-fact">Tech Stack: {project.data.techStack.join(' · ')}</p>
       )}

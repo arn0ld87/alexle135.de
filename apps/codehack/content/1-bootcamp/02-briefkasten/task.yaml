@@ -1,0 +1,36 @@
+number: 2
+title: Der beschriftete Briefkasten
+goal: Einen Wert in einer Variable merken
+xp: 35
+lesson:
+  analogy: |
+    An einem Briefkasten steht ein Name, und drinnen liegt etwas. Willst Du wissen, was drin ist, brauchst Du nur den Namen. Den Inhalt kann man austauschen, das Schild bleibt.
+  term: Variable
+  explanation: |
+    So ein Kasten heißt beim Programmieren Variable. Beim Anlegen sagst Du zuerst, was hineinpasst. `string` bedeutet Text. Danach kommen der Name, ein `=` und der Inhalt.
+
+    Beim Benutzen schreibst Du nur den Namen, ohne Anführungszeichen. Mit Anführungszeichen würde C# den Namen selbst ausgeben.
+  example: |
+    string gruss = "Guten Morgen";
+    Console.WriteLine(gruss);
+mission: |
+  Lege eine `string`-Variable mit dem Namen `nachricht` an. Hinein kommt der Text `Treffen um neun`.
+
+  Gib den Inhalt der Variable zweimal aus, jedes Mal in einer eigenen Zeile.
+hints:
+  - Du brauchst drei Anweisungen. Eine legt die Variable an, zwei geben sie aus.
+  - 'Die Variable legst Du so an: `string nachricht = "Treffen um neun";`'
+  - 'In die Klammern von `Console.WriteLine` gehört nur der Name: `nachricht`.'
+tests:
+  - name: Die Nachricht erscheint zweimal
+    given: { nachricht: '"Treffen um neun"' }
+    expected: |
+      Treffen um neun
+      Treffen um neun
+  - name: Ein anderer Inhalt
+    hidden: true
+    note: Ich habe eine andere Nachricht in Deine Variable gelegt. Gib die Variable aus, nicht den festen Text.
+    given: { nachricht: '"Der Drucker brennt"' }
+    expected: |
+      Der Drucker brennt
+      Der Drucker brennt

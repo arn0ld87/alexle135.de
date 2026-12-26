@@ -1,0 +1,48 @@
+number: 12
+title: Schicht A oder B?
+goal: Mit dem Rest rechnen
+xp: 75
+lesson:
+  analogy: |
+    Du verteilst 13 Bonbons an 4 Kinder. Jedes bekommt 3, und 1 bleibt übrig. Dieser Rest verrät Dir, ob es glatt aufging: Bei 12 Bonbons wäre er 0.
+  term: Der Rest mit %
+  explanation: |
+    Das Zeichen `%` heißt Modulo und liefert den Rest einer Division. `13 % 4` ergibt `1`, `12 % 4` ergibt `0`.
+
+    Damit findest Du heraus, ob eine Zahl gerade ist (`zahl % 2 == 0`) oder ob etwas jedes dritte, vierte oder zehnte Mal dran ist.
+  example: |
+    int bonbons = 13;
+    Console.WriteLine(bonbons % 4);
+    if (bonbons % 2 == 0)
+    {
+        Console.WriteLine("Gerade Zahl");
+    }
+mission: |
+  Zwei Teams wechseln sich jede Woche ab. Lies die Kalenderwoche ein. In ungeraden Wochen gibst Du `Schicht A` aus, in geraden `Schicht B`.
+
+  In jeder vierten Woche (4, 8, 12 und so weiter) kommt eine zweite Zeile dazu: `Wartung`
+hints:
+  - Ob eine Zahl gerade ist, verrät der Rest beim Teilen durch 2.
+  - Die Wartung ist eine eigene Frage. Sie braucht ein eigenes `if` hinter dem ersten, kein `else if`.
+  - 'Die beiden Bedingungen lauten `woche % 2 == 0` und `woche % 4 == 0`.'
+tests:
+  - name: Woche 7
+    stdin: "7"
+    expected: Schicht A
+  - name: Woche 8
+    stdin: "8"
+    expected: |
+      Schicht B
+      Wartung
+  - name: Gerade, aber keine Wartung
+    hidden: true
+    note: Nicht jede gerade Woche ist eine Wartungswoche.
+    stdin: "10"
+    expected: Schicht B
+  - name: Spät im Jahr
+    hidden: true
+    note: Die Regel gilt das ganze Jahr, nicht nur für die ersten Wochen.
+    stdin: "52"
+    expected: |
+      Schicht B
+      Wartung

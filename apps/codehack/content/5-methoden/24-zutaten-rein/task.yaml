@@ -1,0 +1,52 @@
+number: 24
+title: Zutaten rein
+goal: Einer Methode Werte mitgeben
+xp: 90
+lesson:
+  analogy: |
+    Ein Mixer macht immer dasselbe, nur kommt etwas anderes heraus, je nachdem, was Du hineinwirfst. Banane und Milch oder Erdbeere und Joghurt, der Knopf bleibt derselbe.
+  term: Parameter
+  explanation: |
+    In den runden Klammern einer Methode legst Du fest, was man ihr mitgeben muss. Jeder Parameter hat einen Typ und einen Namen, mehrere trennst Du mit Komma.
+
+    In der Methode benutzt Du ihn wie eine normale Variable. Beim Aufruf gibst Du die Werte in derselben Reihenfolge an.
+  example: |
+    Mixe("Banane", 2);
+    Mixe("Erdbeere", 8);
+
+    void Mixe(string obst, int anzahl)
+    {
+        Console.WriteLine($"{anzahl} Mal {obst} im Mixer");
+    }
+mission: |
+  Schreib eine Methode `Melde`. Sie bekommt den Namen eines Geräts als `string` und seine Temperatur als `int`.
+
+  Sie gibt beides in einer Zeile aus. Ab 80 Grad hängt sie ein Ausrufezeichen an.
+
+  `Melde("Router", 45)` ergibt `Router: 45 Grad`, `Melde("Server", 92)` ergibt `Server: 92 Grad!`
+hints:
+  - Du brauchst zwei Parameter, erst den Text, dann die Zahl.
+  - In der Methode entscheidet ein `if`, welche der beiden Zeilen ausgegeben wird.
+  - 'Der Kopf lautet `void Melde(string geraet, int grad)`.'
+tests:
+  - name: Router und Server
+    probe: |
+      Melde("Router", 45);
+      Melde("Server", 92);
+    expected: |
+      Router: 45 Grad
+      Server: 92 Grad!
+  - name: Genau 80 Grad
+    hidden: true
+    note: Ab 80 schließt die 80 ein.
+    probe: Melde("Switch", 80);
+    expected: "Switch: 80 Grad!"
+  - name: Andere Geräte
+    hidden: true
+    note: Benutze die Parameter, keine festen Werte.
+    probe: |
+      Melde("Kühlschrank", 4);
+      Melde("Außensensor", -12);
+    expected: |
+      Kühlschrank: 4 Grad
+      Außensensor: -12 Grad

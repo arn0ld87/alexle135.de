@@ -1,0 +1,34 @@
+number: null
+needs: entscheidungen
+title: Das Schaltjahr
+goal: Regeln mit Ausnahmen
+xp: 60
+lesson: null
+mission: |
+  Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist. Ausnahme: Ist es durch 100 teilbar, ist es keins. Ausnahme von der Ausnahme: Ist es durch 400 teilbar, ist es doch eins.
+
+  Lies ein Jahr ein und gib `Schaltjahr` oder `Normales Jahr` aus.
+hints:
+  - 'Teilbar heißt, dass der Rest 0 ist, also `jahr % 4 == 0`.'
+  - 'Prüfe die seltenste Regel zuerst: 400, dann 100, dann 4.'
+tests:
+  - name: Das Jahr 2028
+    stdin: "2028"
+    expected: |
+      Schaltjahr
+  - name: Das Jahr 2027
+    stdin: "2027"
+    expected: |
+      Normales Jahr
+  - name: Das Jahr 1900
+    hidden: true
+    note: 1900 ist durch 100 teilbar, aber nicht durch 400.
+    stdin: "1900"
+    expected: |
+      Normales Jahr
+  - name: Das Jahr 2000
+    hidden: true
+    note: 2000 ist durch 400 teilbar.
+    stdin: "2000"
+    expected: |
+      Schaltjahr
