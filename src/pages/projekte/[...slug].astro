@@ -68,7 +68,7 @@ const schema = projectSchema;
   <article class="v2-shell max-w-5xl mx-auto pb-20 md:pb-28">
 
     <header class="ds-pagehead space-y-6 mb-12">
-      {project.data.role && <p class="ds-fact">{project.data.role}</p>}
+      {!landingpage && project.data.role && <p class="ds-fact">{project.data.role}</p>}
 
       <h1 class="max-w-4xl ds-display-xl text-[color:var(--ink)]">
         {landingpage?.titel ?? project.data.title}
@@ -141,6 +141,10 @@ const schema = projectSchema;
     <div class="v2-prose max-w-[36em] mx-auto">
       <Content />
     </div>
+
+    {landingpage && project.data.role && (
+      <p class="ds-fact mt-16 max-w-[36em] mx-auto">Meine Rolle: {project.data.role}</p>
+    )}
 
     <footer class="mt-32 max-w-3xl mx-auto flex flex-wrap justify-between items-center gap-x-8">
       <a href="/projekte/" class="ds-textlink">← Projekte</a>
