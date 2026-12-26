@@ -107,7 +107,7 @@ Installation über den Paketmanager, dann im Repo einfach:
 lazygit
 ```
 
-Links siehst du Dateien, Branches und Commits, rechts den Diff. `Space` staged, `c` committed, `P` pusht. Das Schöne ist, dass du einzelne Zeilen oder Hunks stagen kannst, ohne dir die `git add -p`-Syntax zu merken. Für FISI-Azubis ist das nebenbei ein guter Weg, Git-Konzepte sichtbar zu machen, statt sie blind zu tippen.
+Links siehst du Dateien, Branches und Commits, rechts den Diff. `Space` staged, `c` committed, `P` pusht. Das Schöne ist, dass du einzelne Zeilen oder Hunks stagen kannst, ohne dir die `git add -p`-Syntax zu merken. Für FISI-Azubis ist das nebenbei ein guter Weg, Git-Konzepte sichtbar zu machen, statt sie blind zu tippen. Die Konzepte selbst erklärt mein [Git-Workflow für Einsteiger](/blog/git-workflow-einsteiger-branching-merge/). Wer den Staging-Bereich ganz loswerden will, schaut sich [Jujutsu](/blog/jujutsu-jj-statt-git/) an.
 
 ## uv: Python-Tooling, das nicht nervt
 

@@ -32,7 +32,7 @@ Meine Node.js-App lief auf einem Server. Jedes Mal nach einem Reboot musste ich:
 1. Per SSH einloggen
 2. Ins Verzeichnis wechseln
 3. `node app.js` ausführen
-4. tmux nutzen, damit es weiterläuft
+4. [tmux](/blog/tmux-terminal-multiplexing-server-admins/) nutzen, damit es weiterläuft
 
 **Das nervte.**
 
@@ -693,6 +693,8 @@ systemd-analyze blame
 - ✅ Abhängigkeiten möglich
 - ✅ Systemd-integriert
 - ✅ Persistent (führt versäumte Jobs nach)
+
+Den ganzen Umstieg mit Übersetzungstabelle zeigt der Artikel [systemd Timer statt Cron](/blog/systemd-timer-cron-alternative-tutorial/).
 
 ### Timer erstellen
 
