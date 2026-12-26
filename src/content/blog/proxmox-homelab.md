@@ -101,7 +101,7 @@ Das war meine größte Sorge, ist aber halb so wild. Im Leerlauf (Idle) zieht de
 
 Für unter 500€ habe ich ein Setup, mit dem ich fast alles simulieren kann, was mir in der Ausbildung begegnet.
 
-Ein eigenes Heimlabor ist Gold wert. Du lernst Dinge, die dir kein Buch beibringen kann: Wie man Fehler sucht, wie Netzwerke wirklich funktionieren und wie man Systeme wartet.
+Ein eigenes Heimlabor ist Gold wert. Du lernst Dinge, die dir kein Buch beibringen kann: Wie man Fehler sucht, wie Netzwerke wirklich funktionieren und wie man Systeme wartet. Was auf so einem Server laufen kann, zeigt [mein Selfhosted-Setup](/blog/selfhosted-setup-2025-ohne-google/).
 
 **Lohnt sich das?** Absolut!
 

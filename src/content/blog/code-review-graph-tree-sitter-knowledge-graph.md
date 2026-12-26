@@ -121,4 +121,6 @@ Drei Sachen stehen bei mir an:
 - `.astro` und `.mdx` sauber parsen. Aktuell hat der Graph dort blinde Flecken.
 - Den Risiko-Score gegen reale Pre-Push-Daten kalibrieren. Aktuell ist er heuristisch, ich will ihn auf meinen Repos verifizieren.
 
+Welche Ausgaben ich dem Agenten außerdem erspare, steht im Artikel zu [Context-Mode](/blog/context-mode-claude-code-token-sparen/).
+
 Grep braucht keiner abzuschaffen. Für Strings bleibt das Tool. Für Struktur ist es das falsche.

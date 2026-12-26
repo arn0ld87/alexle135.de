@@ -71,7 +71,7 @@ Lade dir keine fertigen Decks herunter. Der Lerneffekt ist am größten, wenn du
 Ein Terminal-Multiplexer. Er erlaubt es dir, mehrere Terminal-Sitzungen in einem einzigen Fenster zu verwalten.
 
 **Warum ich es nutze:**
-Ich kann meinen Bildschirm unterteilen: Links läuft der Server, rechts oben schaue ich mir die Logs an und rechts unten editiere ich eine Config-Datei. Außerdem bleiben Sessions erhalten, auch wenn die SSH-Verbindung mal abbricht.
+Ich kann meinen Bildschirm unterteilen: Links läuft der Server, rechts oben schaue ich mir die Logs an und rechts unten editiere ich eine Config-Datei. Außerdem bleiben Sessions erhalten, auch wenn die SSH-Verbindung mal abbricht. Wie das geht, steht in meiner [tmux-Anleitung](/blog/tmux-terminal-multiplexing-server-admins/).
 
 **Typischer Workflow:**
 
@@ -96,7 +96,7 @@ Nicht nur für Code! Ich versioniere damit auch meine Lernprojekte, Skripte und 
 - Meine Cheat-Sheets und Config-Files
 
 **Mein Tipp:**
-Gewöhne dir an, oft zu committen und sinnvolle Commit-Messages zu schreiben. Dein zukünftiges Ich wird dir danken, wenn du nachvollziehen kannst, _warum_ du eine Änderung gemacht hast.
+Gewöhne dir an, oft zu committen und sinnvolle Commit-Messages zu schreiben. Dein zukünftiges Ich wird dir danken, wenn du nachvollziehen kannst, _warum_ du eine Änderung gemacht hast. Für den Einstieg in Branches und Merges gibt es meinen [Git-Workflow für Einsteiger](/blog/git-workflow-einsteiger-branching-merge/).
 
 ## Bonus: Honorable Mentions
 

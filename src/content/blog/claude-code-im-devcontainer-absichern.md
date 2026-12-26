@@ -134,4 +134,4 @@ Wer weniger Rückfragen will, ohne ganz auf Prüfung zu verzichten, schaut sich 
 
 Wenn du nicht Stück für Stück bauen willst, klonst du das `claude-code`-Repo und öffnest es in VS Code. Beim Prompt **Reopen in Container** klicken. Die Referenzkonfiguration besteht aus drei Dateien: `devcontainer.json` für Mounts, Capabilities und Extensions, `Dockerfile` für Basis-Image und Tools, und `init-firewall.sh` für die Egress-Sperre. Du kannst den Ordner in dein eigenes Projekt kopieren und das Dockerfile auf deinen Stack anpassen.
 
-Für mich ist das der ehrlichste Umgang mit Coding-Agenten. Nicht den Flag verteufeln und nicht blind setzen, sondern eine Umgebung bauen, in der das Risiko bekannt und begrenzt ist. Der Agent darf schnell sein. Er darf nur nicht raus.
+Für mich ist das der ehrlichste Umgang mit Coding-Agenten. Nicht den Flag verteufeln und nicht blind setzen, sondern eine Umgebung bauen, in der das Risiko bekannt und begrenzt ist. Der Agent darf schnell sein. Er darf nur nicht raus. Wie viel Schaden zu weite Rechte anrichten können, zeigt der Artikel [CowAgent selbst hosten](/blog/cowagent-selbst-hosten-rechte/).

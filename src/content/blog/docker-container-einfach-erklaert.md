@@ -183,6 +183,8 @@ Und startest alles mit einem Befehl: `docker-compose up`. Alle Container starten
 
 ### Schritt 1: Docker installieren
 
+Die ausführliche Fassung mit dem offiziellen Repository steht in [Docker auf Ubuntu 24.04 installieren](/blog/docker-ubuntu-setup/). Wer ohne Daemon arbeiten will, schaut sich [Podman](/blog/podman-docker-alternative-2025/) an.
+
 **Ubuntu/Debian:**
 
 ```bash
@@ -378,7 +380,7 @@ docker run -p 8081:80 nginx
 - 10-100 Container: Docker Swarm (oder Kubernetes).
 - 100+ Container: Kubernetes.
 
-**Für Einsteiger gilt:** Fang mit Docker an. Kubernetes kommt später.
+**Für Einsteiger gilt:** Fang mit Docker an. [Kubernetes brauchst du](/blog/kubernetes-realitaet/) wahrscheinlich lange nicht.
 
 ## Best Practices
 

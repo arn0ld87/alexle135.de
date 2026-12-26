@@ -173,6 +173,8 @@ sudo /usr/local/bin/pg-backup.sh
 
 ## Schritt 3: Automatisierung mit systemd
 
+Warum ich dafür keinen Cronjob nehme, steht in [systemd Timer statt Cron](/blog/systemd-timer-cron-alternative-tutorial/).
+
 ### Service-Datei erstellen
 
 ```bash

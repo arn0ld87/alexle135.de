@@ -687,7 +687,7 @@ tmux hat meine Arbeit mit Servern komplett verändert.
 **Lohnt sich?** Absolut. tmux ist Standard für Server-Admins.
 
 **Mein Tipp:**
-Fang mit einer einfachen Session an. Wenn du das Konzept verstanden hast, lerne Windows. Dann Panes.
+Fang mit einer einfachen Session an. Wenn du das Konzept verstanden hast, lerne Windows. Dann Panes. Was sonst noch in mein Terminal gehört, steht in [Das Terminal 2026](/blog/modernes-terminal-2026-cli-tools/).
 
 Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
