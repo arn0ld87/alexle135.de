@@ -16,17 +16,19 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: apps/codehack/public/_framework
-        key: codehack-runner-v1-${{ hashFiles('apps/codehack/runner/**', 'apps/codehack/scripts/build-runner.ts') }}
+        key: codehack-runner-v1-${{ hashFiles('apps/codehack/runner/**', 'apps/codehack/scripts/build-runner.ts', 'apps/codehack/global.json') }}
 
     - name: .NET SDK
       if: steps.runner.outputs.cache-hit != 'true'
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: 10.0.4xx
+        global-json-file: apps/codehack/global.json
 
     - name: Workload für WebAssembly
       if: steps.runner.outputs.cache-hit != 'true'
       shell: bash
+      # Hier gilt global.json. Sonst nimmt dotnet das neueste SDK des Runners, und der Workload passt nicht.
+      working-directory: apps/codehack
       run: dotnet workload install wasm-tools
 
     - name: Bauen
