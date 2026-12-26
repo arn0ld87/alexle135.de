@@ -1,0 +1,74 @@
+number: 33
+title: Bauplan für einen Server
+goal: Eine Klasse schreiben
+xp: 120
+lesson:
+  analogy: |
+    Mit einer Plätzchenform stichst Du viele Plätzchen aus. Die Form selbst kann man nicht essen. Jedes Plätzchen ist ein eigenes Ding: Bekommt eins Schokolade, bleiben die anderen, wie sie sind.
+  term: Klasse und Objekt
+  explanation: |
+    Eine Klasse ist die Form. Sie legt fest, welche Daten ein Ding hat und was es kann. Mit `new` entsteht daraus ein Objekt, also ein Plätzchen.
+
+    Die Daten einer Klasse heißen Eigenschaften, geschrieben mit `{ get; set; }`. `public` macht sie von außen erreichbar. Eine Methode in der Klasse benutzt die Daten ihres eigenen Objekts.
+
+    Klassen stehen in der Datei immer ganz unten, hinter den normalen Anweisungen.
+  example: |
+    Hund bello = new Hund();
+    bello.Name = "Bello";
+    bello.Alter = 4;
+    Console.WriteLine(bello.Vorstellung());
+
+    class Hund
+    {
+        public string Name { get; set; } = "";
+        public int Alter { get; set; }
+
+        public string Vorstellung()
+        {
+            return $"{Name} ist {Alter} Jahre alt";
+        }
+    }
+mission: |
+  Schreib eine Klasse `Server` mit den Eigenschaften `Name` (`string`) und `Ram` (`int`).
+
+  Dazu kommt eine Methode `Beschreibung`, die einen `string` zurückgibt. Für einen Server mit dem Namen `web1` und 64 GB lautet er `web1 mit 64 GB RAM`.
+hints:
+  - Der Hund im Beispiel hat denselben Aufbau, zwei Eigenschaften und eine Methode mit `return`.
+  - Alles, was von außen benutzt wird, braucht `public` davor, auch die Methode.
+  - 'Die Methode gibt `$"{Name} mit {Ram} GB RAM"` zurück.'
+requiredSyntax:
+  - kind: ClassDeclaration
+    message: Schreib eine Klasse mit `class`.
+tests:
+  - name: Ein Server
+    probe: |
+      Server web = new Server();
+      web.Name = "web1";
+      web.Ram = 64;
+      Console.WriteLine(web.Beschreibung());
+    expected: web1 mit 64 GB RAM
+  - name: Zwei Server nebeneinander
+    hidden: true
+    note: Jedes Objekt hat seine eigenen Daten. Benutze kein `static`.
+    probe: |
+      Server a = new Server();
+      a.Name = "db1";
+      a.Ram = 128;
+      Server b = new Server();
+      b.Name = "mail";
+      b.Ram = 16;
+      Console.WriteLine(a.Beschreibung());
+      Console.WriteLine(b.Beschreibung());
+    expected: |
+      db1 mit 128 GB RAM
+      mail mit 16 GB RAM
+  - name: Aufgerüstet
+    hidden: true
+    note: Ändert sich der RAM, muss sich auch die Beschreibung ändern.
+    probe: |
+      Server s = new Server();
+      s.Name = "nas";
+      s.Ram = 8;
+      s.Ram = s.Ram * 4;
+      Console.WriteLine(s.Beschreibung());
+    expected: nas mit 32 GB RAM

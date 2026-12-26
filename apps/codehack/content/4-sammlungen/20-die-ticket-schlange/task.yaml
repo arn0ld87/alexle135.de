@@ -1,0 +1,55 @@
+number: 20
+title: Die Ticket-Schlange
+goal: Eine Liste wachsen und schrumpfen lassen
+xp: 90
+lesson:
+  analogy: |
+    Beim Bäcker stellt man sich hinten an, bedient wird vorn. Geht die erste Person, rücken alle einen Platz auf. Wie lang die Schlange wird, weiß morgens niemand.
+  term: List
+  explanation: |
+    Ein Array hat eine feste Größe, eine `List` wächst mit. In den spitzen Klammern steht, was hineinkommt: `List<string>` ist eine Liste aus Texten.
+
+    `Add` hängt hinten etwas an, `RemoveAt(0)` nimmt den vordersten Wert heraus, `Count` nennt die Anzahl. Auch hier hat der erste Wert den Index 0, und `foreach` funktioniert wie beim Array.
+  example: |
+    List<string> schlange = new List<string>();
+    schlange.Add("Mia");
+    schlange.Add("Tarek");
+    schlange.RemoveAt(0);
+    Console.WriteLine(schlange.Count);
+    Console.WriteLine(schlange[0]);
+mission: |
+  Beim Support kommen Tickets an und werden der Reihe nach erledigt. Lies Zeile für Zeile:
+
+  Bei `neu` steht in der nächsten Zeile der Titel des Tickets. Stell es hinten an.
+
+  Bei `fertig` ist das vorderste Ticket erledigt. Ist die Schlange leer, passiert nichts.
+
+  Bei `ende` gibst Du aus, wie viele Tickets offen sind, zum Beispiel `Offen: 2`, und darunter jeden Titel in einer eigenen Zeile.
+hints:
+  - Das Gerüst kennst Du von der Notbremse, `while (true)` mit einem `break` bei `ende`.
+  - Bei `neu` liest Du innerhalb des `if` noch eine Zeile ein und hängst sie mit `Add` an.
+  - 'Vor dem Entfernen prüfst Du `if (tickets.Count > 0)`. Nach der Schleife kommt die Anzahl, dann ein `foreach` über alle Tickets.'
+tests:
+  - name: Drei neue, eins erledigt
+    stdin: "neu\nDrucker druckt nicht\nneu\nPasswort vergessen\nfertig\nneu\nMaus fehlt\nende"
+    expected: |
+      Offen: 2
+      Passwort vergessen
+      Maus fehlt
+  - name: Alles erledigt
+    stdin: "neu\nWLAN langsam\nfertig\nende"
+    expected: "Offen: 0"
+  - name: Erledigt, obwohl nichts da ist
+    hidden: true
+    note: Kommt `fertig` bei leerer Schlange, darf das Programm nicht abstürzen.
+    stdin: "fertig\nneu\nMonitor flackert\nende"
+    expected: |
+      Offen: 1
+      Monitor flackert
+  - name: Von vorn, nicht von hinten
+    hidden: true
+    note: Erledigt wird immer das älteste Ticket.
+    stdin: "neu\nA\nneu\nB\nneu\nC\nfertig\nfertig\nende"
+    expected: |
+      Offen: 1
+      C

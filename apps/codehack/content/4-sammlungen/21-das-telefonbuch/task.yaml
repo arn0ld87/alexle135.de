@@ -1,0 +1,45 @@
+number: 21
+title: Das Telefonbuch
+goal: Unter einem Schlüssel nachschlagen
+xp: 100
+lesson:
+  analogy: |
+    Im Telefonbuch suchst Du nicht „Eintrag Nummer 512“, sondern einen Namen. Neben dem Namen steht die Nummer. Jeder Name führt zu genau einem Eintrag.
+  term: Dictionary
+  explanation: |
+    Ein `Dictionary` speichert Paare aus Schlüssel und Wert. In den spitzen Klammern stehen beide Typen, erst der Schlüssel, dann der Wert.
+
+    Mit `buch["Mia"] = "112"` legst Du einen Eintrag an oder überschreibst ihn. `buch["Mia"]` liest ihn. Fehlt der Schlüssel, stürzt das Lesen ab. Frag deshalb vorher mit `ContainsKey`.
+  example: |
+    Dictionary<string, int> lager = new Dictionary<string, int>();
+    lager["Maus"] = 12;
+    lager["Kabel"] = 40;
+    if (lager.ContainsKey("Maus"))
+    {
+        Console.WriteLine(lager["Maus"]);
+    }
+mission: |
+  Lies zuerst ein, wie viele Einträge kommen. Jeder Eintrag besteht aus zwei Zeilen, dem Namen und der Durchwahl. Danach folgt ein Name, der gesucht wird.
+
+  Gib die Durchwahl aus oder `Kein Eintrag`, wenn der Name fehlt. Kommt ein Name doppelt vor, gilt die spätere Durchwahl.
+hints:
+  - Eine `for`-Schleife liest die Einträge. In jeder Runde liest Du zwei Zeilen.
+  - 'Mit `buch[name] = nummer;` wird ein doppelter Name von selbst überschrieben. `buch.Add(name, nummer)` würde dabei abstürzen.'
+  - 'Nach der Schleife liest Du den gesuchten Namen und prüfst `if (buch.ContainsKey(gesucht))`.'
+tests:
+  - name: Tarek wird gesucht
+    stdin: "2\nMia\n301\nTarek\n415\nTarek"
+    expected: "415"
+  - name: Niemand mit diesem Namen
+    stdin: "1\nMia\n301\nLena"
+    expected: Kein Eintrag
+  - name: Eine neue Durchwahl
+    hidden: true
+    note: Ein Name kommt zweimal vor. Es gilt der spätere Eintrag.
+    stdin: "3\nMia\n301\nTarek\n415\nMia\n999\nMia"
+    expected: "999"
+  - name: Ein leeres Telefonbuch
+    hidden: true
+    note: Es kann auch null Einträge geben.
+    stdin: "0\nMia"
+    expected: Kein Eintrag

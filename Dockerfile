@@ -19,6 +19,9 @@ RUN test -f public/missions/linux/alpine-state.bin.zst && test -s public/mission
 RUN test -f public/missions/linux/bildschirm/alpine-state.bin.zst \
   && test -s public/missions/linux/bildschirm/VERSION \
   || (echo 'public/missions/linux/bildschirm fehlt: vorher bash scripts/mission-image-gui/build.sh' >&2; exit 1)
+# CodeHack (codehack.alex-schneider.dev), vorher scripts/build-codehack.sh; braucht das .NET SDK.
+RUN test -f public/codehack/index.html \
+  || (echo 'public/codehack fehlt: vorher bash scripts/build-codehack.sh' >&2; exit 1)
 
 ARG PUBLIC_GA_MEASUREMENT_ID
 ENV PUBLIC_GA_MEASUREMENT_ID=$PUBLIC_GA_MEASUREMENT_ID

@@ -1,0 +1,28 @@
+number: null
+needs: entscheidungen
+title: Das Würfelduell
+goal: Drei mögliche Ergebnisse
+xp: 50
+lesson: null
+mission: |
+  Zwei Personen würfeln. Lies beide Augenzahlen ein, die erste und dann die zweite.
+
+  Die höhere Zahl gewinnt. Gib `Eins gewinnt`, `Zwei gewinnt` oder `Gleichstand` aus.
+hints:
+  - 'Es gibt drei Fälle, also brauchst Du `if`, `else if` und `else`.'
+  - 'Hast Du größer und kleiner geprüft, bleibt für `else` nur der Gleichstand.'
+tests:
+  - name: 6 gegen 2
+    stdin: "6\n2"
+    expected: |
+      Eins gewinnt
+  - name: 3 gegen 5
+    stdin: "3\n5"
+    expected: |
+      Zwei gewinnt
+  - name: 4 gegen 4
+    hidden: true
+    note: Beide können dieselbe Zahl würfeln.
+    stdin: "4\n4"
+    expected: |
+      Gleichstand

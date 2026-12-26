@@ -42,7 +42,8 @@ type Pictures = ReadonlyMap<string, Picture>;
 function linksOf({ id, data }: ProjectEntry): HouseLink[] {
   const links: HouseLink[] = [{ label: 'Projekt ansehen', href: `/projekte/${id}/` }];
   if (data.appUrl) links.push({ label: data.appLabel ?? 'Missionen starten', href: data.appUrl });
-  if (data.demoUrl) links.push({ label: 'Demo öffnen', href: data.demoUrl });
+  if (data.demoUrl)
+    links.push({ label: (!data.appUrl && data.appLabel) || 'Demo öffnen', href: data.demoUrl });
   if (data.repoUrl) links.push({ label: 'Quellcode', href: data.repoUrl });
   return links;
 }

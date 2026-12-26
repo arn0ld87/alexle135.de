@@ -11,6 +11,7 @@ export default [
     ignores: [
       '.backup-*/**',
       'dist/**',
+      'apps/**',
       '.astro/**',
       'node_modules/**',
       'public/**',

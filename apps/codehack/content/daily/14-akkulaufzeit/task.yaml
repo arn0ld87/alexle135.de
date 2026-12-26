@@ -1,0 +1,33 @@
+number: null
+needs: schleifen
+title: Der letzte Akku
+goal: Mitzählen, bis nichts mehr geht
+xp: 65
+lesson: null
+mission: |
+  Lies zwei ganze Zahlen ein, den Akkustand in Prozent und den Verbrauch pro Stunde. Gib nach jeder vollen Stunde den Stand aus, solange er über 0 liegt. Danach folgt `Leer`.
+
+  Bei `50` und `20` erscheinen `30`, `10` und `Leer`, jeweils in einer eigenen Zeile.
+hints:
+  - 'Zieh den Verbrauch zuerst einmal ab. Danach läuft eine `while`-Schleife, solange der Stand über 0 liegt.'
+  - 'In der Schleife gibst Du erst aus und ziehst dann ab. `Leer` steht hinter der Schleife.'
+tests:
+  - name: 50 Prozent
+    stdin: "50\n20"
+    expected: |
+      30
+      10
+      Leer
+  - name: Genau auf null
+    hidden: true
+    note: Bei genau 0 ist der Akku leer.
+    stdin: "40\n20"
+    expected: |
+      20
+      Leer
+  - name: Sofort leer
+    hidden: true
+    note: Reicht es keine Stunde, erscheint nur das letzte Wort.
+    stdin: "5\n60"
+    expected: |
+      Leer

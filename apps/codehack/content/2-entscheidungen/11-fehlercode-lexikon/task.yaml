@@ -1,0 +1,67 @@
+number: 11
+title: Das Fehlercode-Lexikon
+goal: Mit switch nachschlagen
+xp: 70
+lesson:
+  analogy: |
+    Am Getränkeautomaten drückst Du 14 und bekommst Wasser, bei 15 kommt Saft. Der Automat stellt nicht lauter Fragen hintereinander, er springt direkt zum richtigen Fach.
+  term: switch
+  explanation: |
+    `switch` vergleicht einen Wert mit mehreren festen Fällen. Jeder Fall beginnt mit `case`, dem Wert und einem Doppelpunkt. Er endet mit `break;`.
+
+    `default` ist das Fach für alles, was nicht aufgeführt ist.
+  example: |
+    int taste = 15;
+    switch (taste)
+    {
+        case 14:
+            Console.WriteLine("Wasser");
+            break;
+        case 15:
+            Console.WriteLine("Saft");
+            break;
+        default:
+            Console.WriteLine("Fach leer");
+            break;
+    }
+mission: |
+  Webserver antworten mit einer Nummer. Lies sie ein und übersetze sie:
+
+  `200` wird zu `Alles in Ordnung`
+
+  `403` wird zu `Zugriff verboten`
+
+  `404` wird zu `Nicht gefunden`
+
+  `500` wird zu `Serverfehler`
+
+  Bei jeder anderen Nummer gibst Du `Unbekannter Code` aus. Benutze `switch`.
+hints:
+  - Du brauchst vier Fälle mit `case` und einen mit `default`.
+  - Vergiss am Ende jedes Falls das `break;` nicht, sonst meldet sich der Compiler.
+  - 'Ein Fall sieht so aus: `case 404:`, darunter `Console.WriteLine("Nicht gefunden");`, darunter `break;`.'
+requiredSyntax:
+  - kind: SwitchStatement|SwitchExpression
+    message: Löse die Aufgabe mit `switch`.
+tests:
+  - name: Code 404
+    stdin: "404"
+    expected: Nicht gefunden
+  - name: Code 200
+    stdin: "200"
+    expected: Alles in Ordnung
+  - name: Kein Zutritt
+    hidden: true
+    note: Prüfe Nummer und Text für verbotenen Zugriff.
+    stdin: "403"
+    expected: Zugriff verboten
+  - name: Der Server hat ein Problem
+    hidden: true
+    note: Prüfe Nummer und Text für den Serverfehler.
+    stdin: "500"
+    expected: Serverfehler
+  - name: Eine fremde Nummer
+    hidden: true
+    note: Für alles, was nicht in der Liste steht, gibt es `default`.
+    stdin: "418"
+    expected: Unbekannter Code

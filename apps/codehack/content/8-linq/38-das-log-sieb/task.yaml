@@ -1,0 +1,54 @@
+number: 38
+title: Das Log-Sieb
+goal: Mit Where und Lambda filtern
+xp: 130
+lesson:
+  analogy: |
+    Beim Nudelkochen kippst Du alles in ein Sieb. Das Wasser fällt durch, die Nudeln bleiben. Du musst nicht jede Nudel einzeln herausfischen, Du sagst nur, was hängen bleiben soll.
+  term: Where und Lambda
+  explanation: |
+    LINQ ist ein Werkzeugkasten für Sammlungen. `Where` ist darin das Sieb. In die Klammer schreibst Du die Regel als Lambda, eine Mini-Methode ohne Namen.
+
+    `zahl => zahl > 10` liest Du so: „Nimm eine `zahl` und sag mir, ob sie größer als 10 ist.“ Links vom Pfeil steht der Name, rechts die Bedingung.
+
+    `ToList()` macht aus dem Ergebnis wieder eine Liste. Ob ein Text einen anderen enthält, fragst Du mit `text.Contains("...")`.
+  example: |
+    List<int> zahlen = new List<int> { 4, 15, 8, 23 };
+    List<int> grosse = zahlen.Where(zahl => zahl > 10).ToList();
+    Console.WriteLine(grosse.Count);
+    Console.WriteLine(string.Join(", ", grosse));
+mission: |
+  Schreib eine Methode `NurFehler`. Sie bekommt eine `List<string>` mit Logzeilen und gibt eine `List<string>` zurück.
+
+  Darin stehen nur die Zeilen, die `ERROR` enthalten, aber nicht `TEST`. Die Reihenfolge bleibt gleich. Benutze ein Lambda.
+hints:
+  - Das Sieb braucht eine Bedingung aus zwei Teilen, verbunden mit `&&`.
+  - „Enthält nicht“ schreibst Du mit einem Ausrufezeichen vor dem Aufruf.
+  - 'Die Methode besteht aus einer Zeile: `return zeilen.Where(z => z.Contains("ERROR") && !z.Contains("TEST")).ToList();`'
+requiredSyntax:
+  - kind: SimpleLambdaExpression|ParenthesizedLambdaExpression
+    message: Filtere mit einem Lambda, also mit `=>` in der Klammer von `Where`.
+tests:
+  - name: Vier Zeilen
+    probe: |
+      List<string> log = new List<string> { "INFO Start", "ERROR Platte voll", "ERROR TEST Probealarm", "ERROR Netz weg" };
+      foreach (string zeile in NurFehler(log)) Console.WriteLine(zeile);
+    expected: |
+      ERROR Platte voll
+      ERROR Netz weg
+  - name: Mitten in der Zeile
+    hidden: true
+    note: '`ERROR` und `TEST` können überall in der Zeile stehen.'
+    probe: |
+      List<string> log = new List<string> { "08:15 ERROR web1", "TEST 08:16 ERROR web2", "08:17 WARN web3" };
+      Console.WriteLine(string.Join("|", NurFehler(log)));
+    expected: 08:15 ERROR web1
+  - name: Nichts zu finden
+    hidden: true
+    note: Gibt es keine passende Zeile, kommt eine leere Liste zurück.
+    probe: |
+      Console.WriteLine(NurFehler(new List<string> { "INFO alles gut" }).Count);
+      Console.WriteLine(NurFehler(new List<string>()).Count);
+    expected: |
+      0
+      0

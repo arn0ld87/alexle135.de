@@ -1,0 +1,54 @@
+number: null
+title: Die Firewall
+goal: Regeln in der richtigen Reihenfolge
+xp: 120
+lesson: null
+mission: |
+  Die Firewall entscheidet über jedes Paket. Lies zwei Zeilen ein: die Portnummer und die Herkunft, `intern` oder `extern`.
+
+  Gib genau ein Wort aus. Es zählt die erste Regel, die passt:
+
+  1. Ports unter 1 oder über 65535 gibt es nicht: `Ungültig`
+
+  2. Port 23 ist unverschlüsselt und immer gesperrt: `Blockiert`
+
+  3. Von außen kommt nur Port 443 durch: `Erlaubt`, alles andere `Blockiert`
+
+  4. Von innen sind Ports unter 1024 `Erlaubt`, alle anderen meldest Du als `Prüfen`
+hints: []
+tests:
+  - name: Webseite von außen
+    stdin: "443\nextern"
+    expected: Erlaubt
+  - name: Port 23 von innen
+    stdin: "23\nintern"
+    expected: Blockiert
+  - name: Port 8080 von innen
+    stdin: "8080\nintern"
+    expected: Prüfen
+  - name: Ein Port, den es nicht gibt
+    hidden: true
+    note: Regel 1 gilt vor allen anderen, und zwar an beiden Enden.
+    stdin: "65536\nextern"
+    expected: Ungültig
+  - name: Port null
+    hidden: true
+    note: Ports beginnen bei 1.
+    stdin: "0\nintern"
+    expected: Ungültig
+  - name: Anderer Port von außen
+    hidden: true
+    note: Von außen ist nur ein einziger Port erlaubt.
+    stdin: "80\nextern"
+    expected: Blockiert
+  - name: Grenze von innen
+    hidden: true
+    note: „Unter 1024“ schließt 1024 nicht ein.
+    stdin: "1024\nintern"
+    expected: Prüfen
+boss:
+  name: Die Firewall
+  seconds: 600
+  intro: |
+    Sie schläft nie, sie blinzelt nie, und sie liest jede Regel von oben nach unten. Wer die Reihenfolge durcheinanderbringt, bleibt draußen.
+  victory: Die Firewall prüft Deine Regeln zweimal. Dann lässt sie Dich durch, mit Eintrag im Protokoll.

@@ -1,0 +1,83 @@
+number: 28
+title: RAID-Rechner
+goal: Nutzbaren Speicher berechnen
+xp: 130
+lesson:
+  analogy: |
+    Du verteilst wichtige Notizen auf mehrere Hefte. Schreibst Du alles doppelt, überlebst Du ein verlorenes Heft, brauchst aber doppelt so viel Papier. Sicherheit kostet Platz.
+  term: RAID
+  explanation: |
+    Ein RAID fasst mehrere gleich große Festplatten zusammen. Wie viel davon nutzbar ist, hängt vom Level ab. `n` ist die Zahl der Platten:
+
+    RAID 0 verteilt nur und nutzt alle `n` Platten, ohne jede Sicherheit. Mindestens 2 Platten.
+
+    RAID 1 legt auf jede Platte dasselbe, nutzbar ist eine. Mindestens 2 Platten.
+
+    RAID 5 opfert den Platz einer Platte für Prüfdaten, RAID 6 den von zwei. Mindestens 3 und 4 Platten.
+
+    RAID 10 spiegelt paarweise, nutzbar ist die Hälfte. Mindestens 4 Platten, und die Zahl muss gerade sein.
+  example: |
+    // Vier Platten mit je 2 TB im RAID 5
+    int platten = 4;
+    int groesse = 2;
+    Console.WriteLine((platten - 1) * groesse);
+mission: |
+  Schreib eine Methode `Netto`. Sie bekommt drei ganze Zahlen, das RAID-Level, die Zahl der Platten und die Größe einer Platte in Terabyte. Sie gibt den nutzbaren Platz als `int` zurück.
+
+  Rechne mit den Levels 0, 1, 5, 6 und 10. Passt die Zahl der Platten nicht zum Level oder gibt es das Level nicht, ist das Ergebnis `0`.
+
+  `Netto(5, 4, 2)` ergibt `6`
+hints:
+  - Behandle jedes Level einzeln. Ein `switch` oder eine Kette aus `if` passt gut.
+  - Prüfe in jedem Fall zuerst, ob genug Platten da sind. Beim RAID 10 kommt die Frage nach der geraden Zahl dazu.
+  - 'Ein Fall sieht so aus: `if (level == 5 && platten >= 3) { return (platten - 1) * groesse; }`. Ganz unten steht `return 0;`.'
+tests:
+  - name: RAID 5 mit vier Platten
+    probe: Console.WriteLine(Netto(5, 4, 2));
+    expected: "6"
+  - name: RAID 0 und RAID 1
+    probe: |
+      Console.WriteLine(Netto(0, 3, 4));
+      Console.WriteLine(Netto(1, 2, 4));
+    expected: |
+      12
+      4
+  - name: RAID 6 und RAID 10
+    hidden: true
+    note: RAID 6 verliert zwei Platten, RAID 10 die Hälfte.
+    probe: |
+      Console.WriteLine(Netto(6, 6, 3));
+      Console.WriteLine(Netto(10, 8, 2));
+    expected: |
+      12
+      8
+  - name: Drei Platten im RAID 1
+    hidden: true
+    note: Im RAID 1 liegt auf jeder Platte dasselbe, egal wie viele es sind.
+    probe: Console.WriteLine(Netto(1, 3, 5));
+    expected: "5"
+  - name: Zu wenige Platten
+    hidden: true
+    note: Jedes Level hat eine Mindestzahl an Platten. Darunter ist das Ergebnis 0.
+    probe: |
+      Console.WriteLine(Netto(0, 1, 4));
+      Console.WriteLine(Netto(1, 1, 4));
+      Console.WriteLine(Netto(5, 2, 4));
+      Console.WriteLine(Netto(6, 3, 4));
+      Console.WriteLine(Netto(10, 2, 4));
+    expected: |
+      0
+      0
+      0
+      0
+      0
+  - name: Fünf Platten im RAID 10
+    hidden: true
+    note: Paare lassen sich nur aus einer geraden Zahl bilden.
+    probe: Console.WriteLine(Netto(10, 5, 2));
+    expected: "0"
+  - name: Ein unbekanntes Level
+    hidden: true
+    note: Für andere Levels ist das Ergebnis 0.
+    probe: Console.WriteLine(Netto(7, 8, 2));
+    expected: "0"

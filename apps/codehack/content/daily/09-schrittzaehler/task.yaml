@@ -1,0 +1,30 @@
+number: null
+needs: schleifen
+title: Der Schrittzähler
+goal: Zählen, was eine Bedingung erfüllt
+xp: 65
+lesson: null
+mission: |
+  Lies für sieben Tage die Schritte ein, jeden Tag in einer eigenen Zeile. Ziel sind mindestens 10000 Schritte am Tag.
+
+  Gib aus, an wie vielen Tagen das Ziel erreicht wurde, zum Beispiel `Tage am Ziel: 3`
+hints:
+  - 'Die Schleife läuft genau siebenmal und liest in jeder Runde eine Zahl.'
+  - 'Ein Zähler vor der Schleife wächst nur, wenn die Zahl groß genug ist.'
+tests:
+  - name: Eine gemischte Woche
+    stdin: "4000\n12000\n10500\n8000\n9999\n15000\n300"
+    expected: |
+      Tage am Ziel: 3
+  - name: Genau getroffen
+    hidden: true
+    note: Mindestens 10000 schließt die 10000 ein.
+    stdin: "10000\n10000\n1\n1\n1\n1\n1"
+    expected: |
+      Tage am Ziel: 2
+  - name: Eine faule Woche
+    hidden: true
+    note: Es kann auch kein einziger Tag sein.
+    stdin: "1\n2\n3\n4\n5\n6\n7"
+    expected: |
+      Tage am Ziel: 0

@@ -1,0 +1,38 @@
+number: 6
+title: Aus Text wird Zahl
+goal: Eine Eingabe in eine Zahl umwandeln
+xp: 50
+lesson:
+  analogy: |
+    Auf zwei Zetteln steht eine 5 und eine 3. Legst Du die Zettel nebeneinander, liest Du 53. Erst wenn Du die Zeichen als Zahlen verstehst, kannst Du sie zusammenzählen und kommst auf 8.
+  term: int.Parse
+  explanation: |
+    `Console.ReadLine()` liefert immer Text, auch wenn jemand Ziffern eintippt. Aus `"5" + "3"` wird deshalb `53`.
+
+    `int.Parse(…)` macht aus dem Text eine ganze Zahl, mit der Du rechnen kannst.
+  example: |
+    string eingabe = Console.ReadLine();
+    int alter = int.Parse(eingabe);
+    Console.WriteLine(alter + 1);
+mission: |
+  In zwei Räumen stehen Computer. Lies zwei Zahlen ein, jede in einer eigenen Zeile. Gib aus, wie viele Computer es zusammen sind.
+
+  Aus den Eingaben `5` und `3` wird `8`.
+hints:
+  - Du musst zweimal einlesen, also brauchst Du `Console.ReadLine()` zweimal.
+  - 'Einlesen und Umwandeln geht in einer Zeile: `int raumA = int.Parse(Console.ReadLine());`'
+  - Mach dasselbe mit `raumB` und gib dann `raumA + raumB` aus.
+tests:
+  - name: 5 und 3 Computer
+    stdin: "5\n3"
+    expected: "8"
+  - name: Größere Räume
+    hidden: true
+    note: Ich habe andere Zahlen eingetippt. Kommt etwas viel zu Großes heraus, hängst Du Text aneinander, statt zu rechnen.
+    stdin: "12\n30"
+    expected: "42"
+  - name: Ein leerer Raum
+    hidden: true
+    note: In einem Raum steht kein einziger Computer.
+    stdin: "0\n17"
+    expected: "17"

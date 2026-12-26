@@ -1,0 +1,11 @@
+int bedarf = int.Parse(Console.ReadLine());
+int groesse = int.Parse(Console.ReadLine());
+int watt = int.Parse(Console.ReadLine());
+int cent = int.Parse(Console.ReadLine());
+int platten = 3;
+while (platten * groesse < bedarf) platten++;
+double kwh = platten * watt * 24 * 365 / 1000.0;
+Console.WriteLine($"Platten: {platten}");
+Console.WriteLine($"Nutzbar: {platten * groesse} TB");
+Console.WriteLine($"Energie: {Math.Round(kwh, 2)} kWh");
+Console.WriteLine($"Kosten: {Math.Round(kwh * cent / 100, 2)} Euro");

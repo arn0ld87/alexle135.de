@@ -1,0 +1,10 @@
+:root { color-scheme: dark; background: #08090a; color: #e8ebed; font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 1rem; }
+label { display: block; margin-top: 1rem; }
+textarea, pre { width: 100%; box-sizing: border-box; background: #121417; color: inherit; border: 1px solid #6b747b; border-radius: 6px; padding: .75rem; font: 1rem/1.5 ui-monospace, monospace; }
+pre { min-height: 6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+button { min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: 6px; background: #b9dcee; color: #08090a; font: inherit; font-weight: 600; }
+button:disabled { opacity: .45; }
+:focus-visible { outline: 3px solid #b9dcee; outline-offset: 2px; }
+.note { color: #aab3b9; }

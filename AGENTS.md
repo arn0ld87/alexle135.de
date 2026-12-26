@@ -43,6 +43,7 @@ Für einzelne Tests: `pnpm exec vitest run path/to/test`. Content-Helper: `pnpm 
 - Bildquellen liegen einmal unter `src/assets/`; Varianten erzeugt der Build über `astro:assets` nur auf vorab gebauten Seiten. Feste Bildadressen bleiben in `public/`.
 - `src/middleware.ts` schützt `/admin/*` und `/api/admin/*`; Admin-Mutationen laufen über `src/lib/adminClient.ts`.
 - `src/pages/api/contact.ts` schreibt nach `contact_messages`; Origin-Check, Rate-Limit und Honeypot nicht abschwächen.
+- `apps/codehack/` ist das C#-Lernspiel auf `codehack.alex-schneider.dev`, ein eigenes Projekt mit npm, Svelte und .NET (siehe `apps/codehack/README.md`). `scripts/build-codehack.sh` baut es nach `public/codehack/` (nicht versioniert), das Homepage-Image liefert es aus, Traefik gibt der Subdomain eine eigene CSP. ESLint, Prettier und `astro check` der Homepage lassen den Ordner aus; geprüft wird er in `.github/workflows/codehack.yml`.
 - `astro.config.mjs` setzt im Dev-Server die CSP aus `src/lib/security-headers.ts`, auch die Missions-CSP der Terminal-Missionen.
 
 ## Hard Rules

@@ -1,0 +1,64 @@
+number: 27
+title: Sicher einlesen
+goal: Falsche Eingaben aushalten
+xp: 110
+lesson:
+  analogy: |
+    Am Pfandautomaten schiebst Du eine Flasche hinein. Er nimmt sie, oder er schiebt sie zurück. Kaputt geht er nicht, auch wenn Du ihm einen Turnschuh gibst.
+  term: TryParse und out
+  explanation: |
+    `int.Parse("abc")` lässt Dein Programm abstürzen. `int.TryParse` versucht es nur und sagt Dir mit `true` oder `false`, ob es geklappt hat.
+
+    Die Zahl selbst kommt über einen zweiten Ausgang heraus. Dafür steht `out int zahl` in der Klammer. Danach kannst Du `zahl` normal benutzen. Hat es nicht geklappt, ist sie 0.
+  example: |
+    string eingabe = "Turnschuh";
+    if (int.TryParse(eingabe, out int zahl))
+    {
+        Console.WriteLine($"Danke für die {zahl}");
+    }
+    else
+    {
+        Console.WriteLine("Das ist keine Zahl");
+    }
+mission: |
+  Schreib eine Methode `LiesPort`. Sie bekommt einen `string` und gibt einen `int` zurück.
+
+  Steht im Text ein gültiger Port von 1 bis 65535, gibt sie ihn zurück. Bei allem anderen, ob Text oder unpassende Zahl, gibt sie `-1` zurück. Abstürzen darf sie nie.
+
+  `LiesPort("8080")` ergibt `8080`, `LiesPort("Tür")` ergibt `-1`
+hints:
+  - Zwei Dinge können schiefgehen. Der Text ist keine Zahl, oder die Zahl liegt außerhalb des Bereichs.
+  - Beide Prüfungen passen mit `&&` in ein `if`. Klappt `TryParse`, darfst Du `port` dahinter schon benutzen.
+  - 'Die Bedingung lautet `int.TryParse(text, out int port) && port >= 1 && port <= 65535`.'
+tests:
+  - name: Eine Zahl und eine Tür
+    probe: |
+      Console.WriteLine(LiesPort("8080"));
+      Console.WriteLine(LiesPort("Tür"));
+    expected: |
+      8080
+      -1
+  - name: Die Grenzen
+    hidden: true
+    note: 1 und 65535 sind gültig, 0 und 65536 nicht.
+    probe: |
+      Console.WriteLine(LiesPort("1"));
+      Console.WriteLine(LiesPort("65535"));
+      Console.WriteLine(LiesPort("0"));
+      Console.WriteLine(LiesPort("65536"));
+    expected: |
+      1
+      65535
+      -1
+      -1
+  - name: Fast eine Zahl
+    hidden: true
+    note: Auch leerer Text, Kommazahlen und riesige Zahlen dürfen nichts abstürzen lassen.
+    probe: |
+      Console.WriteLine(LiesPort(""));
+      Console.WriteLine(LiesPort("4.5"));
+      Console.WriteLine(LiesPort("99999999999999"));
+    expected: |
+      -1
+      -1
+      -1

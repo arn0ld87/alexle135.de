@@ -1,0 +1,49 @@
+number: 22
+title: Logzeile zerlegen
+goal: Text in Teile schneiden
+xp: 100
+lesson:
+  analogy: |
+    Eine Tafel Schokolade hat Rillen. Du brichst sie genau dort und bekommst einzelne Stücke. Krümel am Rand wischst Du weg.
+  term: Split und Trim
+  explanation: |
+    `Split` zerschneidet einen Text an einem Trennzeichen und liefert ein Array aus den Stücken. Das Trennzeichen selbst verschwindet.
+
+    `Trim` entfernt Leerzeichen am Anfang und am Ende. Beides ändert den alten Text nicht, sondern liefert einen neuen.
+  example: |
+    string zeile = "Apfel ;  Birne;Kirsche";
+    string[] teile = zeile.Split(';');
+    Console.WriteLine(teile.Length);
+    Console.WriteLine(teile[1].Trim());
+mission: |
+  Eine Logdatei ist das Tagebuch eines Rechners. Lies eine Zeile daraus ein. Sie besteht aus drei Teilen mit Semikolon dazwischen: Uhrzeit, Stufe und Meldung. Rund um die Teile können Leerzeichen stehen.
+
+  Gib erst Stufe und Meldung aus, dann die Uhrzeit. Aus `08:15 ; ERROR ; Platte voll` wird:
+
+  `ERROR: Platte voll`
+
+  `Zeit: 08:15`
+hints:
+  - Nach dem Zerschneiden liegen Uhrzeit, Stufe und Meldung auf den Plätzen 0, 1 und 2.
+  - Die Leerzeichen am Rand jedes Teils entfernst Du mit `Trim()`.
+  - 'Die erste Ausgabe lautet `Console.WriteLine($"{teile[1].Trim()}: {teile[2].Trim()}");`.'
+tests:
+  - name: Platte voll
+    stdin: "08:15 ; ERROR ; Platte voll"
+    expected: |
+      ERROR: Platte voll
+      Zeit: 08:15
+  - name: Ganz ohne Leerzeichen
+    hidden: true
+    note: Rund um das Semikolon steht hier nichts. Schneide nur am Semikolon.
+    stdin: "23:59;INFO;Backup fertig"
+    expected: |
+      INFO: Backup fertig
+      Zeit: 23:59
+  - name: Viele Leerzeichen
+    hidden: true
+    note: Auch am Anfang und am Ende der Zeile können Leerzeichen stehen.
+    stdin: "   07:00   ;WARN;    Lüfter zu laut   "
+    expected: |
+      WARN: Lüfter zu laut
+      Zeit: 07:00

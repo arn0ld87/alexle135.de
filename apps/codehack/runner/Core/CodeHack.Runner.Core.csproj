@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Guard/CodeHack.Guard.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+  </ItemGroup>
+
+  <!-- Player code compiles against these reference assemblies. The web project keeps the matching implementations untrimmed. -->
+  <ItemGroup>
+    <PlayerReference Include="System.Runtime;System.Console;System.Collections;System.Linq;System.Text.RegularExpressions" />
+  </ItemGroup>
+  <Target Name="EmbedPlayerReferences" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets;ResolveProjectReferences">
+    <ItemGroup>
+      <_RefPack Include="@(ResolvedTargetingPack->'%(Path)')" Condition="'%(ResolvedTargetingPack.RuntimeFrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_RefDir>@(_RefPack)/ref/net10.0</_RefDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_RefDir)/System.Runtime.dll')" Text="Reference assemblies not found in '$(_RefDir)'." />
+    <ItemGroup>
+      <EmbeddedResource Include="@(PlayerReference->'$(_RefDir)/%(Identity).dll')" LogicalName="ref/%(Identity)" />
+      <EmbeddedResource Include="@(_ResolvedProjectReferencePaths)" LogicalName="ref/CodeHack.Guard" />
+    </ItemGroup>
+  </Target>
+</Project>

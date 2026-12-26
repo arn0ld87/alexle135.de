@@ -1,0 +1,88 @@
+number: 41
+title: Absturz abfangen
+goal: Mit Ausnahmen umgehen
+xp: 150
+lesson:
+  analogy: |
+    Im Zirkus hängt unter dem Trapez ein Netz. Niemand plant zu fallen, aber wenn es passiert, geht die Vorstellung weiter. Und wer oben merkt, dass das Seil reißt, ruft laut, statt still zu hoffen.
+  term: Exception, try und catch
+  explanation: |
+    Eine Exception (Ausnahme) meldet, dass etwas nicht weitergehen kann. `throw` löst sie aus, und die Methode bricht sofort ab.
+
+    Was schiefgehen darf, steht im `try`-Block. Passiert es, springt C# in den passenden `catch`-Block. Dort findest Du den Grund in `e.Message`.
+
+    Eine eigene Sorte Exception ist eine Klasse, die von `Exception` erbt. So fängst Du genau Deine Fehler ab und nicht versehentlich alle.
+  example: |
+    try
+    {
+        Springe(12);
+    }
+    catch (NetzException e)
+    {
+        Console.WriteLine($"Aufgefangen: {e.Message}");
+    }
+
+    void Springe(int meter)
+    {
+        if (meter > 10)
+        {
+            throw new NetzException("Zu hoch");
+        }
+        Console.WriteLine("Gelandet");
+    }
+
+    class NetzException : Exception
+    {
+        public NetzException(string grund) : base(grund)
+        {
+        }
+    }
+mission: |
+  Die Klasse `PortException` steht schon da. Schreib zwei Methoden, die beide einen Text bekommen:
+
+  `LiesPort` gibt den Port als `int` zurück. Ist der Text keine ganze Zahl, wirft sie eine `PortException` mit dem Grund `Keine Zahl`. Liegt die Zahl nicht zwischen 1 und 65535, lautet der Grund `Außerhalb`.
+
+  `Pruefe` ruft `LiesPort` auf und gibt einen `string` zurück, `Port 80 ist gültig` oder zum Beispiel `Fehler: Keine Zahl`. Sie fängt die `PortException` ab.
+hints:
+  - Für die Frage, ob es eine Zahl ist, kennst Du `int.TryParse`. Klappt es nicht, wirfst Du.
+  - In `Pruefe` steht der Aufruf im `try`-Block, zusammen mit dem `return` für den guten Fall.
+  - 'Werfen geht so: `throw new PortException("Keine Zahl");`. Abfangen so: `catch (PortException e) { return $"Fehler: {e.Message}"; }`.'
+requiredSyntax:
+  - kind: TryStatement
+    message: Fang den Fehler mit `try` und `catch` ab.
+tests:
+  - name: Gut und schlecht
+    probe: |
+      Console.WriteLine(Pruefe("80"));
+      Console.WriteLine(Pruefe("achtzig"));
+    expected: |
+      Port 80 ist gültig
+      Fehler: Keine Zahl
+  - name: Außerhalb
+    hidden: true
+    note: Auch 0 und 65536 sind keine gültigen Ports.
+    probe: |
+      Console.WriteLine(Pruefe("0"));
+      Console.WriteLine(Pruefe("65536"));
+      Console.WriteLine(Pruefe("65535"));
+    expected: |
+      Fehler: Außerhalb
+      Fehler: Außerhalb
+      Port 65535 ist gültig
+  - name: LiesPort wirft wirklich
+    hidden: true
+    note: Ich habe `LiesPort` selbst aufgerufen. Sie muss eine `PortException` werfen, statt einen Ersatzwert zurückzugeben.
+    probe: |
+      Console.WriteLine(LiesPort("443") + 1);
+      try
+      {
+          LiesPort("");
+          Console.WriteLine("Nichts passiert");
+      }
+      catch (PortException e)
+      {
+          Console.WriteLine(e.Message);
+      }
+    expected: |
+      444
+      Keine Zahl

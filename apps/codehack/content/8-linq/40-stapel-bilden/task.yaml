@@ -1,0 +1,54 @@
+number: 40
+title: Stapel bilden
+goal: Mit GroupBy gruppieren und zählen
+xp: 150
+lesson:
+  analogy: |
+    Am Waschtag sortierst Du den Wäscheberg in Stapel, Helles, Dunkles, Handtücher. Danach zählst Du nicht mehr einzelne Socken, sondern Stapel und wie hoch sie sind.
+  term: GroupBy
+  explanation: |
+    `GroupBy` bildet Stapel. Das Lambda nennt das Merkmal, nach dem sortiert wird. Jeder Stapel kennt sein Merkmal als `Key` und lässt sich mit `Count()` zählen.
+
+    Mit den Stapeln arbeitest Du weiter wie mit jeder Sammlung: sortieren, umformen, filtern.
+  example: |
+    List<string> waesche = new List<string> { "hell", "dunkel", "hell", "hell" };
+    List<string> stapel = waesche
+        .GroupBy(stueck => stueck)
+        .Select(g => $"{g.Key}: {g.Count()} Teile")
+        .ToList();
+    Console.WriteLine(string.Join(", ", stapel));
+mission: |
+  Schreib eine Methode `JeStufe`. Sie bekommt eine `List<string>` mit Logzeilen. Das erste Wort jeder Zeile ist die Stufe, zum Beispiel `ERROR Platte voll`.
+
+  Zurück kommt eine `List<string>` mit einem Eintrag je Stufe, zum Beispiel `ERROR: 3`. Die häufigste Stufe steht vorn, bei Gleichstand entscheidet das Alphabet.
+hints:
+  - Das Merkmal für die Stapel ist das erste Wort. Du bekommst es mit `Split(' ')` und dem Index 0.
+  - Sortiere die Stapel, bevor Du Text aus ihnen machst.
+  - 'Die Kette beginnt mit `zeilen.GroupBy(z => z.Split('' '')[0])`, danach `OrderByDescending(g => g.Count())` und `ThenBy(g => g.Key)`.'
+tests:
+  - name: Ein kurzes Log
+    probe: |
+      List<string> log = new List<string> { "INFO Start", "ERROR Platte voll", "ERROR Netz weg", "WARN Lüfter laut", "ERROR Strom weg", "WARN Akku schwach" };
+      foreach (string zeile in JeStufe(log)) Console.WriteLine(zeile);
+    expected: |
+      ERROR: 3
+      WARN: 2
+      INFO: 1
+  - name: Gleichstand
+    hidden: true
+    note: Kommen Stufen gleich oft vor, entscheidet das Alphabet.
+    probe: |
+      List<string> log = new List<string> { "WARN a", "INFO b", "ERROR c", "DEBUG d", "INFO e" };
+      foreach (string zeile in JeStufe(log)) Console.WriteLine(zeile);
+    expected: |
+      INFO: 2
+      DEBUG: 1
+      ERROR: 1
+      WARN: 1
+  - name: Verräterische Meldung
+    hidden: true
+    note: Es zählt nur das erste Wort, nicht der Rest der Zeile.
+    probe: |
+      List<string> log = new List<string> { "INFO kein ERROR gefunden", "INFO ERROR behoben" };
+      foreach (string zeile in JeStufe(log)) Console.WriteLine(zeile);
+    expected: "INFO: 2"

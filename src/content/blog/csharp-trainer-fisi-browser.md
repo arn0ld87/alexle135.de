@@ -13,6 +13,8 @@ heroImageAlt: 'Zugeklappter Laptop mit Konsolenkabel, Crimpzange und Notizblock.
 author: Alexander Schneider
 ---
 
+> **Nachtrag, Dezember 2026:** Dieser Artikel beschreibt die erste Fassung vom April. Ihr Quellcode ist verloren gegangen, deshalb gibt es das Spiel jetzt als kompletten Neubau: C# läuft direkt im Browser statt über Wandbox, ein Konto braucht es nicht mehr. Du findest es unter [codehack.alex-schneider.dev](https://codehack.alex-schneider.dev/), was anders ist, steht auf der [Projektseite](/projekte/csharp-trainer/).
+
 ## Warum überhaupt?
 
 Ich stecke mitten in der FiSi-Umschulung, und C# ist Teil der AP1. Die Theorie ist klar – aber wo übt man das? Die meisten Online-Kurse sind entweder auf Englisch, brauchen eine lokale Installation oder sind so trocken, dass man nach drei Aufgaben aufgibt.
@@ -100,6 +102,6 @@ Für Accounts und Leaderboard gibt es ein **Supabase**-Backend. Wer sich mit Git
 
 ## Ausprobieren
 
-CodeHack ist kostenlos, braucht keinen Account und läuft in jedem modernen Browser.
+[CodeHack](https://codehack.alex-schneider.dev/) ist kostenlos, braucht keinen Account und läuft in jedem modernen Browser.
 
 Feedback gerne per Mail oder GitHub Issue.
