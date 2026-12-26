@@ -29,11 +29,14 @@
   let status = $state('');
   let input = $state(tests[0]?.stdin ?? '');
   let deadline = $state<number | null>(null);
+  /** Hints opened after solving. They are free, so the save does not count them. */
+  let freeHints = $state(0);
   let secondsLeft = $state(boss?.seconds ?? 0);
   let editor = $state<Editor>();
   let feedback = $state<HTMLElement>();
 
   const progress = $derived(progressOf(game.save, task.id));
+  const openHints = $derived(Math.min(task.hints.length, progress.hints + freeHints));
   const track = $derived(game.tracks.find((one) => one.id === task.track));
   const beyond = $derived(game.tracks.find((one) => one.number === (track?.number ?? 0) + 1)?.title ?? '');
   const needed = $derived(game.tracks.find((one) => one.id === task.needs)?.title);
@@ -79,7 +82,6 @@
   }
 
   async function use(kind: 'run' | 'check', cases: typeof tests): Promise<CheckResult | null> {
-    if (busy) return null;
     busy = kind;
     trouble = '';
     result = trial = reward = null;
@@ -99,6 +101,7 @@
   }
 
   async function run(): Promise<void> {
+    if (busy) return;
     // Runs the player's own program, without the values and calls a test would add.
     const answer = await use('run', [{ name: '', hidden: false, expected: '', ...(readsInput ? { stdin: input } : {}) }]);
     if (answer?.compile.ok) {
@@ -109,11 +112,11 @@
       status = `Fehler in Zeile ${answer.compile.diagnostics[0]?.line}.`;
     }
     if (answer) await show();
-    busy = null;
+    finish();
   }
 
   async function check(): Promise<void> {
-    if (phase !== 'work') return;
+    if (busy || phase !== 'work') return;
     const answer = await use('check', tests);
     if (answer) {
       const passed = isPassed(task, answer);
@@ -139,6 +142,11 @@
           : `Fehler in Zeile ${answer.compile.diagnostics[0]?.line}. ${marks[0]?.text.replaceAll('`', '') ?? ''}`;
       }
     }
+    finish();
+  }
+
+  /** The timer waits for a running program, so the end of the fight may be overdue. */
+  function finish(): void {
     busy = null;
     if (deadline !== null && secondsLeft === 0) lose();
   }
@@ -202,15 +210,15 @@
       <Rich text={task.mission} />
       {#if task.hints.length > 0}
         <h2>Tipps</h2>
-        {#if progress.hints > 0}
+        {#if openHints > 0}
           <ol class="hints">
-            {#each task.hints.slice(0, progress.hints) as hint, i (i)}<li class="enter"><Rich inline text={hint} /></li>{/each}
+            {#each task.hints.slice(0, openHints) as hint, i (i)}<li class="enter"><Rich inline text={hint} /></li>{/each}
           </ol>
         {/if}
-        {#if progress.hints < task.hints.length}
+        {#if openHints < task.hints.length}
           {#if progress.hints === 0 && !progress.solvedOn}<p class="muted small">Ohne Tipps gibt es anderthalbmal so viele XP. Hängst Du fest, nimm einen.</p>{/if}
-          <button class="axb" data-variant="secondary" data-size="sm" type="button" onclick={() => game.openHint(task)}>
-            Tipp {progress.hints + 1} von {task.hints.length} zeigen
+          <button class="axb" data-variant="secondary" data-size="sm" type="button" onclick={() => (progress.solvedOn ? (freeHints += 1) : game.openHint(task))}>
+            Tipp {openHints + 1} von {task.hints.length} zeigen
           </button>
         {/if}
       {/if}

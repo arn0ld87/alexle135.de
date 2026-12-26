@@ -135,6 +135,52 @@ test('running out of time costs nothing, and the boss can be tried again', async
   await expect(page.getByRole('textbox', { name: 'Dein C#-Code' })).toContainText('string name');
 });
 
+test('the boss wins when the time runs out during a trial run', async ({ page }) => {
+  await page.clock.install();
+  await begin(page, 'Hacker Bootcamp überspringen');
+  await page.goto('/#/aufgabe/tuersteher');
+  await page.getByRole('button', { name: 'Antreten' }).click();
+  await write(page, 'while (true) { }');
+  await page.getByRole('button', { name: 'Ausführen' }).click();
+  await expect(page.getByRole('button', { name: 'Läuft' })).toBeVisible();
+  await page.clock.fastForward('10:01');
+  await expect(page.getByText('Die Zeit ist um.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Prüfen' })).toHaveCount(0);
+});
+
+test('impatient clicks do not start a second check', async ({ page }) => {
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/_framework/dotnet.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await begin(page);
+  await page.goto('/#/aufgabe/erstes-signal');
+  await check(page);
+  const waiting = page.getByRole('button', { name: 'C# startet noch' });
+  await waiting.dispatchEvent('click');
+  await page.getByRole('button', { name: 'Ausführen' }).dispatchEvent('click');
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+  await expect(waiting).toBeVisible({ timeout: 1000 });
+  release();
+  await expect(page.getByRole('button', { name: 'Prüfen' })).toBeVisible();
+  const attempts = await page.evaluate(() => JSON.parse(localStorage.getItem('codehack.save')!).tasks['erstes-signal'].attempts);
+  expect(attempts).toBe(1);
+});
+
+test('hints can still be opened after solving', async ({ page }) => {
+  await begin(page);
+  await page.goto('/#/aufgabe/erstes-signal');
+  await write(page, answer('erstes-signal'));
+  await check(page);
+  await expect(page.getByRole('heading', { name: 'Gelöst' })).toBeVisible();
+  await page.getByRole('button', { name: /^Tipp 1 von/ }).click();
+  await expect(page.locator('.hints li')).toHaveCount(1);
+  await page.getByRole('button', { name: /^Tipp 2 von/ }).click();
+  await expect(page.locator('.hints li')).toHaveCount(2);
+});
+
 test('without the timer there is no clock', async ({ page }) => {
   await begin(page, 'Hacker Bootcamp überspringen');
   await page.goto('/#/aufgabe/tuersteher');
