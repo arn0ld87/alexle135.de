@@ -1,0 +1,82 @@
+number: 37
+title: Ein Vertrag für alle
+goal: Verschiedenes gleich behandeln
+xp: 150
+lesson:
+  analogy: |
+    Die Steckdose fragt nicht, ob Du eine Lampe oder einen Mixer anschließt. Hauptsache, der Stecker passt. Die Norm ist ein Vertrag, an den sich beide Seiten halten.
+  term: Interface
+  explanation: |
+    Ein `interface` zählt auf, was eine Klasse können muss, aber nicht, wie. Üblich ist ein großes I am Anfang des Namens.
+
+    `class Lampe : IAnschliessbar` unterschreibt den Vertrag. Danach passt eine Lampe überall hin, wo ein `IAnschliessbar` erwartet wird, zusammen mit ganz anderen Klassen.
+  example: |
+    List<IAnschliessbar> dinge = new List<IAnschliessbar>();
+    dinge.Add(new Lampe());
+    dinge.Add(new Mixer());
+    foreach (IAnschliessbar ding in dinge)
+    {
+        Console.WriteLine(ding.Watt());
+    }
+
+    interface IAnschliessbar
+    {
+        int Watt();
+    }
+
+    class Lampe : IAnschliessbar
+    {
+        public int Watt()
+        {
+            return 9;
+        }
+    }
+
+    class Mixer : IAnschliessbar
+    {
+        public int Watt()
+        {
+            return 600;
+        }
+    }
+mission: |
+  Der Vertrag `IPruefbar` steht schon da. Er verlangt eine Methode `IstOk`. Schreib drei Klassen dazu:
+
+  `Festplatte` bekommt im Konstruktor, zu wie viel Prozent sie belegt ist (`int`). Unter 90 ist sie in Ordnung.
+
+  `Dienst` bekommt im Konstruktor, ob er läuft (`bool`). Läuft er, ist er in Ordnung.
+
+  `Waechter` hat eine Methode `Stoerungen`. Sie bekommt eine `List<IPruefbar>` und gibt als `int` zurück, wie viele davon nicht in Ordnung sind.
+hints:
+  - 'Festplatte und Dienst unterschreiben den Vertrag mit `: IPruefbar`. Der Wächter nicht, er benutzt ihn nur.'
+  - Der Wächter muss nicht wissen, was er vor sich hat. Er ruft bei jedem Teil `IstOk()` auf und zählt mit.
+  - 'In `Stoerungen` steht `foreach (IPruefbar teil in teile)`, darin `if (!teil.IstOk())` und ein Zähler.'
+tests:
+  - name: Eine volle Platte
+    probe: |
+      List<IPruefbar> teile = new List<IPruefbar> { new Festplatte(95), new Festplatte(40), new Dienst(true) };
+      Console.WriteLine(new Waechter().Stoerungen(teile));
+    expected: "1"
+  - name: Jedes Teil für sich
+    hidden: true
+    note: Bei genau 90 Prozent ist eine Festplatte nicht mehr in Ordnung.
+    probe: |
+      Console.WriteLine(new Festplatte(89).IstOk());
+      Console.WriteLine(new Festplatte(90).IstOk());
+      Console.WriteLine(new Dienst(false).IstOk());
+    expected: |
+      True
+      False
+      False
+  - name: Alles gestört
+    hidden: true
+    note: Zähle die Störungen, nicht die gesunden Teile.
+    probe: |
+      List<IPruefbar> teile = new List<IPruefbar> { new Dienst(false), new Dienst(false), new Festplatte(100) };
+      Console.WriteLine(new Waechter().Stoerungen(teile));
+    expected: "3"
+  - name: Nichts zu tun
+    hidden: true
+    note: In einer leeren Liste gibt es keine Störung.
+    probe: Console.WriteLine(new Waechter().Stoerungen(new List<IPruefbar>()));
+    expected: "0"

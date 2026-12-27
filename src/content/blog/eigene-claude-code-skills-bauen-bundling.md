@@ -48,7 +48,7 @@ Direkt, knapp, konkret. Keine Marketingfloskeln.
 
 Das ist die kürzeste vollständige Form. Der Agent liest die `description` beim Session-Start, entscheidet bei einem Nutzerprompt, ob der Skill passt, und lädt erst dann den Body.
 
-Genau dieser Lazy-Load ist der Punkt. Würde ich denselben Text in `CLAUDE.md` packen, wäre er **immer** im Kontext und würde **jede** Session Tokens kosten. Als Skill liegt er auf Disk, kostet nichts, und wird nur geladen, wenn er gebraucht wird.
+Genau dieser Lazy-Load ist der Punkt. Würde ich denselben Text in `CLAUDE.md` packen, wäre er **immer** im Kontext und würde **jede** Session Tokens kosten. Als Skill liegt er auf Disk, kostet nichts, und wird nur geladen, wenn er gebraucht wird. Für Dinge, die der Agent sich über dich merken soll, nehme ich dagegen [Honcho als Langzeitgedächtnis](/blog/honcho-langzeitgedaechtnis-claude-code/).
 
 ## Wo Skills liegen
 

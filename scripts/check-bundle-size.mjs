@@ -9,6 +9,9 @@
  *   - missionRoute:         Chunks, die nur die Missionsroute bei Bedarf nachlädt
  *                           (v86, xterm). Sie zählen nicht zum Gesamt-JS, sondern
  *                           gegen ein eigenes Budget; der Einzelchunk-Deckel gilt weiter.
+ *   - hausRoute:            Chunk des 3D-Hauses, den erst der Klick auf den Startknopf lädt.
+ *                           Eigenes Budget; three.js ist unteilbar, deshalb gilt der
+ *                           Einzelchunk-Deckel hier nicht.
  *
  * Danach prüft es zusätzlich das Bild-Budget (D-27, Plan 02-18) gegen
  * `budgets.images`:
@@ -74,18 +77,20 @@ if (missingImageBudget) {
   process.exit(1);
 }
 const missionRoute = config?.budgets?.missionRoute;
-if (
-  !Array.isArray(missionRoute?.chunkPrefixes) ||
-  missionRoute.chunkPrefixes.length === 0 ||
-  typeof missionRoute?.totalJsGzipKb !== 'number'
-) {
-  console.error(
-    'bundlesize.config.json: budgets.missionRoute braucht chunkPrefixes (Liste) und totalJsGzipKb (Zahl).'
-  );
-  process.exit(1);
+const hausRoute = config?.budgets?.hausRoute;
+for (const [name, route] of Object.entries({ missionRoute, hausRoute })) {
+  if (
+    !Array.isArray(route?.chunkPrefixes) ||
+    route.chunkPrefixes.length === 0 ||
+    typeof route?.totalJsGzipKb !== 'number'
+  ) {
+    console.error(
+      `bundlesize.config.json: budgets.${name} braucht chunkPrefixes (Liste) und totalJsGzipKb (Zahl).`
+    );
+    process.exit(1);
+  }
 }
 const totalBudget = totalKb * 1024;
-const missionBudget = missionRoute.totalJsGzipKb * 1024;
 const chunkBudget = chunkKb * 1024;
 
 function collectJsFiles(dir, files = []) {
@@ -120,11 +125,15 @@ if (assets.length === 0) {
 
 // Basisname ohne Hash: `_astro/libv86.BcYlRnWs.js` → `libv86`.
 const chunkName = (path) => path.split('/').pop().split('.')[0];
-const isMissionChunk = (a) => missionRoute.chunkPrefixes.includes(chunkName(a.path));
-const missionAssets = assets.filter(isMissionChunk);
-const totalGzip = assets.filter((a) => !isMissionChunk(a)).reduce((sum, a) => sum + a.gzip, 0);
-const missionGzip = missionAssets.reduce((sum, a) => sum + a.gzip, 0);
-const largest = assets[0];
+const onRoute = (route) => (a) => route.chunkPrefixes.includes(chunkName(a.path));
+const routes = [
+  { key: 'missionRoute', label: 'Missionsroute-JS', route: missionRoute },
+  { key: 'hausRoute', label: '3D-Haus-JS', route: hausRoute },
+];
+const totalGzip = assets
+  .filter((a) => !routes.some(({ route }) => onRoute(route)(a)))
+  .reduce((sum, a) => sum + a.gzip, 0);
+const largest = assets.find((a) => !onRoute(hausRoute)(a));
 
 console.log('Bundle-Size-Gate (gzip)\n');
 console.log(`JS-Assets: ${assets.length}`);
@@ -144,20 +153,20 @@ if (totalGzip > totalBudget) {
   failures.push(`Gesamt-JS ${kb(totalGzip)} überschreitet Budget ${kb(totalBudget)}`);
 }
 
-const missionPct = ((missionGzip / missionBudget) * 100).toFixed(0);
-console.log(
-  `Missionsroute-JS:   ${kb(missionGzip)} / Budget ${kb(missionBudget)} (${missionPct}%)  [${missionAssets
-    .map((a) => chunkName(a.path))
-    .join(', ')}]`
-);
-if (missionGzip > missionBudget) {
-  failures.push(`Missionsroute-JS ${kb(missionGzip)} überschreitet Budget ${kb(missionBudget)}`);
-}
-// Veraltete Einträge fallen auf, statt still nichts mehr auszunehmen.
-for (const prefix of missionRoute.chunkPrefixes) {
-  if (!missionAssets.some((a) => chunkName(a.path) === prefix)) {
-    failures.push(`budgets.missionRoute: kein Chunk "${prefix}" im Build gefunden`);
-  }
+for (const { key, label, route } of routes) {
+  const routeAssets = assets.filter(onRoute(route));
+  const gzip = routeAssets.reduce((sum, a) => sum + a.gzip, 0);
+  const budget = route.totalJsGzipKb * 1024;
+  console.log(
+    `${`${label}:`.padEnd(20)}${kb(gzip)} / Budget ${kb(budget)} (${((gzip / budget) * 100).toFixed(0)}%)  [${routeAssets
+      .map((a) => chunkName(a.path))
+      .join(', ')}]`
+  );
+  if (gzip > budget) failures.push(`${label} ${kb(gzip)} überschreitet Budget ${kb(budget)}`);
+  // Veraltete Einträge fallen auf, statt still nichts mehr auszunehmen.
+  for (const prefix of route.chunkPrefixes)
+    if (!routeAssets.some((a) => chunkName(a.path) === prefix))
+      failures.push(`budgets.${key}: kein Chunk "${prefix}" im Build gefunden`);
 }
 
 const chunkPct = ((largest.gzip / chunkBudget) * 100).toFixed(0);

@@ -101,7 +101,7 @@ Erwartung: PM2 startet die App (Cluster‑Instanzen online) und die App ist nur 
 
 ## 4) Nginx: Saubere Config (Best Practice)
 
-Setze `root` direkt auf den Client‑Ordner, so wird die Config sauber und robust:
+Setze `root` direkt auf den Client‑Ordner, so wird die Config sauber und robust. Die Grundlagen dazu stehen in [Nginx als Reverse Proxy mit HTTPS](/blog/nginx-reverse-proxy-einrichten-ssl/).
 
 Datei: `/etc/nginx/sites-available/example.com` (Auszug)
 

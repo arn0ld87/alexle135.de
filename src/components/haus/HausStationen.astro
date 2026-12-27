@@ -1,0 +1,39 @@
+---
+/** Dieselben Texte, die im 3D-Haus an den Stationen eines Zimmers stehen. */
+import type { HouseStation } from '../../haus/content';
+
+interface Props {
+  stationen: HouseStation[];
+}
+
+const { stationen } = Astro.props;
+---
+
+{
+  stationen.map(({ id, title, text, points, links }) => (
+    <section class="zone" aria-labelledby={`station-${id}`}>
+      <h2 id={`station-${id}`} class="ds-display-m">
+        {title}
+      </h2>
+      {text.map((absatz) => (
+        <p>{absatz}</p>
+      ))}
+      {points && (
+        <ul class="punkte">
+          {points.map((punkt) => (
+            <li>
+              {punkt.label && <strong>{punkt.label}.</strong>} {punkt.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {links.length > 0 && (
+        <p class="links">
+          {links.map(({ label, href }) => (
+            <a href={href}>{label}</a>
+          ))}
+        </p>
+      )}
+    </section>
+  ))
+}

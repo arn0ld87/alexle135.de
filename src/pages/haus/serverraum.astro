@@ -1,0 +1,26 @@
+---
+import V2Layout from '../../layouts/V2Layout.astro';
+import HausStationen from '../../components/haus/HausStationen.astro';
+import HausZimmer from '../../components/haus/HausZimmer.astro';
+import { roomById } from '../../haus/plan';
+import { buildStations } from '../../haus/build-content';
+import { houseArticles } from '../../lib/hausInhalte';
+
+export const prerender = true;
+
+const stationen = buildStations(await houseArticles()).filter(({ room }) => room === 'serverraum');
+---
+
+<V2Layout
+  title="Serverraum im 3D-Haus: Homelab und Infrastruktur"
+  description="Der Serverraum im begehbaren 3D-Haus von alex-schneider.dev: Homelab, VPS, Tailnet und DNS-Filter, allgemein erklärt."
+  canonical={roomById('serverraum').page}
+>
+  <HausZimmer
+    zimmer="serverraum"
+    lead="Hier steht, worauf meine Projekte laufen: das Homelab und die Infrastruktur dahinter."
+    start="Serverraum betreten"
+  >
+    <HausStationen stationen={stationen} />
+  </HausZimmer>
+</V2Layout>

@@ -1,0 +1,40 @@
+number: 3
+title: Rechnen mit Ports
+goal: Mit ganzen Zahlen rechnen
+xp: 40
+lesson:
+  analogy: |
+    In einer Mehrfachsteckdose sind sechs Plätze, vier sind belegt. Du rechnest im Kopf: sechs minus vier, also zwei frei. Kommt eine zweite Steckdose dazu, rechnest Du neu, aber auf dieselbe Art.
+  term: int
+  explanation: |
+    Für ganze Zahlen gibt es Variablen vom Typ `int`. Zahlen schreibst Du ohne Anführungszeichen.
+
+    Gerechnet wird mit `+`, `-`, `*` (mal) und `/` (geteilt). Das Ergebnis kannst Du in einer neuen Variable merken oder gleich ausgeben.
+  example: |
+    int plaetze = 6;
+    int belegt = 4;
+    int frei = plaetze - belegt;
+    Console.WriteLine(frei);
+mission: |
+  Ein Switch verteilt das Netzwerk an viele Geräte. Jede Buchse daran heißt Port. Die ersten beiden Variablen stehen schon da.
+
+  Gib in der ersten Zeile aus, wie viele Ports frei sind.
+
+  Gib in der zweiten Zeile aus, wie viele Ports zwei solche Switches zusammen haben.
+hints:
+  - Rechne mit den Namen der Variablen, nicht mit den Zahlen 24 und 17.
+  - Frei sind alle Ports ohne die belegten, also `ports - belegt`.
+  - 'Die zweite Zeile ist `Console.WriteLine(ports * 2);`.'
+tests:
+  - name: 24 Ports, 17 belegt
+    given: { ports: '24', belegt: '17' }
+    expected: |
+      7
+      48
+  - name: Ein größerer Switch
+    hidden: true
+    note: Ich habe die Zahlen in `ports` und `belegt` geändert. Rechne mit den Variablen, dann stimmt es immer.
+    given: { ports: '48', belegt: '5' }
+    expected: |
+      43
+      96

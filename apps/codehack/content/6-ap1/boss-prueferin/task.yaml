@@ -1,0 +1,61 @@
+number: null
+title: Die Prüferin
+goal: Ein ganzes Szenario durchrechnen
+xp: 170
+lesson: null
+mission: |
+  Ein Betrieb braucht ein neues Speichersystem mit RAID 5. Lies vier ganze Zahlen ein, jede in einer Zeile: den benötigten Platz in TB, die Größe einer Platte in TB, die Leistung einer Platte in Watt und den Strompreis in Cent pro kWh.
+
+  Finde die kleinste passende Zahl an Platten. RAID 5 braucht mindestens drei, und der Platz einer Platte geht für Prüfdaten weg. Das System läuft 24 Stunden am Tag, 365 Tage im Jahr.
+
+  Bei `14`, `4`, `8` und `30`:
+
+  `Platten: 5`
+
+  `Nutzbar: 16 TB`
+
+  `Energie: 350.4 kWh`
+
+  `Kosten: 105.12 Euro`
+
+  Runde Energie und Kosten auf zwei Stellen. Abschließende Nullen fallen weg.
+hints: []
+tests:
+  - name: 14 TB aus 4er-Platten
+    stdin: "14\n4\n8\n30"
+    expected: |
+      Platten: 5
+      Nutzbar: 16 TB
+      Energie: 350.4 kWh
+      Kosten: 105.12 Euro
+  - name: 30 TB aus 8er-Platten
+    stdin: "30\n8\n10\n25"
+    expected: |
+      Platten: 5
+      Nutzbar: 32 TB
+      Energie: 438 kWh
+      Kosten: 109.5 Euro
+  - name: Es passt genau
+    hidden: true
+    note: Geht der Platz glatt auf, ist keine zusätzliche Platte nötig.
+    stdin: "12\n4\n5\n40"
+    expected: |
+      Platten: 4
+      Nutzbar: 12 TB
+      Energie: 175.2 kWh
+      Kosten: 70.08 Euro
+  - name: Ein kleiner Bedarf
+    hidden: true
+    note: RAID 5 braucht mindestens drei Platten, auch wenn weniger Platz genügt.
+    stdin: "2\n4\n6\n30"
+    expected: |
+      Platten: 3
+      Nutzbar: 8 TB
+      Energie: 157.68 kWh
+      Kosten: 47.3 Euro
+boss:
+  name: Die Prüferin
+  seconds: 600
+  intro: |
+    Sie lächelt freundlich und legt Dir ein Blatt hin. „Lesen Sie in Ruhe“, sagt sie und startet die Uhr. Zerleg die Aufgabe in kleine Schritte, dann verliert das Blatt seinen Schrecken.
+  victory: Die Prüferin setzt unten rechts ein Häkchen. „Das kann man so stehen lassen“, sagt sie. Aus ihrem Mund ist das viel.

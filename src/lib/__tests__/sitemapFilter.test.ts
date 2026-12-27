@@ -17,6 +17,8 @@ describe('isExcludedFromSitemap', () => {
     '/apps/compose-builder/',
     '/projekte/windows-terminal-missionen/app/',
     '/blog/terminal-demo/',
+    '/haus/werkstatt/',
+    '/haus/daten.json',
   ])('schließt %s aus', (pathname) => {
     expect(isExcludedFromSitemap(pathname)).toBe(true);
   });
@@ -25,6 +27,7 @@ describe('isExcludedFromSitemap', () => {
     '/',
     '/kontakt/',
     '/apps/',
+    '/haus/',
     '/apps/ihk-radar/',
     '/apps/roi-rechner/',
     '/kompetenzen/',

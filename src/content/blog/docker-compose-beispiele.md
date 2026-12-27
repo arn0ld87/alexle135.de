@@ -160,7 +160,7 @@ WORDPRESS_DB_PASSWORD=bitte-aendern
 
 Browser: http://localhost:8080
 
-Für echte Produktion würde ich zusätzlich einen Reverse Proxy, Backups und Update-Routinen davor setzen. Als lokaler Teststack ist das hier aber völlig okay.
+Für echte Produktion würde ich zusätzlich einen [Reverse Proxy mit HTTPS](/blog/nginx-reverse-proxy-einrichten-ssl/), [Datenbank-Backups](/blog/postgresql-backup-strategien-restore/) und Update-Routinen davor setzen. Als lokaler Teststack ist das hier aber völlig okay.
 
 ## Stack 3: PostgreSQL + pgAdmin
 
@@ -215,7 +215,7 @@ Das ist einer dieser Fehler, den man einmal macht und dann hoffentlich nie wiede
 
 ## Stack 4: Traefik Reverse Proxy
 
-Wenn mehrere Apps hinter einer Domain oder mehreren Subdomains laufen sollen, wird es ohne Reverse Proxy schnell hässlich. Dann ist Traefik praktisch.
+Wenn mehrere Apps hinter einer Domain oder mehreren Subdomains laufen sollen, wird es ohne Reverse Proxy schnell hässlich. Dann ist Traefik praktisch. Wie ich ihn mit HTTPS betreibe, steht in [Traefik v3 hinter Docker](/blog/traefik-v3-docker-reverse-proxy/).
 
 ```yaml
 services:

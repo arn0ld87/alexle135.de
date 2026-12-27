@@ -102,7 +102,8 @@ Fließtext und Bedienelemente setzen 400 und 700, Titel setzen 500 in der Breite
 
 ## Layout
 
-- Shell: `--shell-max` 1240 px, `--shell-narrow` 760 px für Text- und Blogspalten, `--shell-pad` fließend zwischen 20 und 44 px. Die Klasse `ds-shell` setzt Breite und seitlichen Innenabstand.
+- Shell: `--shell-max` 1240 px, `--shell-narrow` 760 px für schmale Textspalten, `--shell-pad` fließend zwischen 20 und 44 px. Die Klasse `ds-shell` setzt Breite und seitlichen Innenabstand.
+- Lange Artikel (Blog und Projekte): Text, Bilder, Tabellen und Code beginnen an der Kante der Überschrift. Nur der Fließtext ist auf `--measure` (37em, gemessen im Mittel rund 75 Zeichen) begrenzt, alles andere nutzt die Inhaltsspalte (`v2-article`, `v2-prose--article`). Ab 1280 px und vier H2 steht rechts ein mitlaufendes Inhaltsverzeichnis (`src/components/TableOfContents.astro`) in eigener Spalte.
 - Abstandsraster: 4 px. `--space-1` (4 px) bis `--space-12` (128 px) in den Stufen 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 104, 128 px.
 - `--section-gap`: fließend 48 bis 64 px zwischen Abschnitten.
 - Linienstärke: `--border-hair` 1 px, `--border-thick` 1,5 px.

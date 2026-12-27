@@ -1,0 +1,46 @@
+number: 25
+title: Ergebnis zurück
+goal: Mit return antworten
+xp: 100
+lesson:
+  analogy: |
+    Du fragst an der Theke, was drei Kugeln Eis kosten. Die Person rechnet und sagt Dir die Zahl. Was Du damit machst, ist Deine Sache: bezahlen, weitersagen oder eine Kugel abbestellen.
+  term: return
+  explanation: |
+    Eine Methode kann ein Ergebnis zurückgeben. Statt `void` steht dann der Typ des Ergebnisses vor dem Namen, zum Beispiel `int`.
+
+    `return` nennt das Ergebnis und beendet die Methode sofort. Zurückgeben ist nicht dasselbe wie ausgeben: Auf dem Bildschirm erscheint erst etwas, wenn Du das Ergebnis selbst ausgibst.
+  example: |
+    int preis = Eispreis(3);
+    Console.WriteLine($"Das macht {preis} Euro");
+
+    int Eispreis(int kugeln)
+    {
+        return kugeln * 2;
+    }
+mission: |
+  Schreib eine Methode `Restplatz`. Sie bekommt zwei ganze Zahlen, die Größe einer Festplatte und den belegten Platz, beides in Gigabyte.
+
+  Sie gibt zurück, wie viel noch frei ist. Ist mehr belegt, als hineinpasst, gibt sie `0` zurück. Sie gibt selbst nichts auf dem Bildschirm aus.
+
+  `Restplatz(500, 380)` ergibt `120`
+hints:
+  - Der Kopf beginnt mit `int`, weil eine ganze Zahl zurückkommt.
+  - Prüfe zuerst den Sonderfall, dass zu viel belegt ist. Nach einem `return` läuft der Rest der Methode nicht mehr.
+  - 'Der Sonderfall lautet `if (belegt > gesamt) { return 0; }`, danach kommt `return gesamt - belegt;`.'
+tests:
+  - name: 500 Gigabyte, 380 belegt
+    probe: Console.WriteLine(Restplatz(500, 380));
+    expected: "120"
+  - name: Weiterrechnen
+    hidden: true
+    note: Ich habe mit dem Ergebnis gerechnet. Die Methode muss es zurückgeben und darf es nicht selbst ausgeben.
+    probe: |
+      int zusammen = Restplatz(100, 40) + Restplatz(50, 25);
+      Console.WriteLine(zusammen);
+    expected: "85"
+  - name: Überfüllt
+    hidden: true
+    note: Freier Platz kann nicht negativ sein.
+    probe: Console.WriteLine(Restplatz(200, 260));
+    expected: "0"

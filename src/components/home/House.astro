@@ -1,0 +1,104 @@
+---
+/**
+ * Hinweis auf das begehbare 3D-Haus unter `/haus/`. Der Abschnitt ist ein Bild mit Links: Die
+ * 3D-Ansicht lädt erst auf der Zielseite und dort erst nach Klick auf den Startknopf.
+ *
+ * Das Bild ist eine Aufnahme aus dem Haus (`scripts/haus/shots.mjs … --clean`). Es liegt in zwei
+ * WebP-Breiten in `public/media/haus/`, weil `astro:assets` auf der SSR-Startseite keine Varianten
+ * erzeugt. Die Zimmer stehen in `src/haus/plan.ts`.
+ */
+import { ROOMS } from '../../haus/plan';
+
+const rooms = ROOMS.filter(({ id }) => id !== 'flur');
+---
+
+<section class="house" id="haus" aria-labelledby="house-title">
+  <img
+    class="house__shot"
+    src="/media/haus/bibliothek-1440.webp"
+    srcset="/media/haus/bibliothek-720.webp 720w, /media/haus/bibliothek-1440.webp 1440w"
+    sizes="100vw"
+    width="1440"
+    height="720"
+    alt="Bibliothek im 3D-Haus: ein beleuchtetes Eichenregal mit Blogartikeln als Büchern, davor ein Sessel mit Stehlampe"
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="house__copy">
+    <h2 id="house-title" class="home-h2">Diese Website als Haus</h2>
+    <div>
+      <p class="home-text">
+        Du kannst durch die Seite auch durchlaufen. In der Werkstatt stehen meine Projekte, in der
+        Bibliothek die Blogartikel als Bücher, und am Briefkasten schreibst Du mir. Wer nicht laufen
+        will, springt über das Menü direkt in ein Zimmer.
+      </p>
+      <div class="house__acts">
+        <a class="home-btn" href="/haus/">Zum Haus</a>
+        <a class="home-go" href="/blog/website-als-3d-haus/">So ist es gebaut</a>
+      </div>
+      <ul class="house__rooms" aria-label="Zimmer">
+        {
+          rooms.map((room) => (
+            <li>
+              <a class="home-go" href={room.path}>
+                {room.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .house {
+    padding: clamp(5rem, 11vw, 10rem) var(--page-pad);
+  }
+
+  .house__shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2;
+    object-fit: cover;
+  }
+
+  .house__copy {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 1.4rem clamp(2rem, 5vw, 6rem);
+    margin-top: clamp(1.8rem, 4vw, 3.5rem);
+  }
+
+  .house__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.8rem;
+    margin-top: 1.8rem;
+  }
+
+  .house__rooms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+    margin-top: 1.6rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.8rem;
+  }
+
+  .house__rooms a {
+    text-decoration-color: var(--line);
+  }
+
+  @media (max-width: 800px) {
+    .house__shot {
+      aspect-ratio: 4 / 3;
+    }
+
+    .house__copy {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

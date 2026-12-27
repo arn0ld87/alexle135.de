@@ -58,6 +58,9 @@ export default defineConfig({
         // Reine Daten-/Konstanten-Dateien (Missionsdefinitionen, Zertifikate)
         // enthalten keine Logik — analog zu content.config.ts kein Testziel.
         'src/data/**',
+        // 3D-Haus: Zeichnen, Shader und Canvas-Text brauchen WebGL, das jsdom nicht hat. Die
+        // Bedienung prüft e2e/17-haus.spec.ts; Grundriss, Plätze, Wege und Dateiformat bleiben drin.
+        'src/haus/{stage,shading,labels,house,entry}.ts',
         // Build-/CI-Tooling, nicht Teil des ausgelieferten Runtime-Codes.
         'scripts/**',
         '*.config.{js,cjs,mjs,ts}',

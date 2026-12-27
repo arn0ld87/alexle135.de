@@ -1,0 +1,54 @@
+number: 43
+title: Nur was passt
+goal: Einen Platzhalter einschränken
+xp: 170
+lesson:
+  analogy: |
+    Zum Wettrennen darf jeder antreten, Mensch, Hund oder Schildkröte. Es gibt nur eine Bedingung: Man muss die Zeiten vergleichen können. Ein Stein scheidet aus.
+  term: where T
+  explanation: |
+    Auch einzelne Methoden können einen Platzhalter haben: `T Erstes<T>(List<T> werte)`. Meist erkennt C# beim Aufruf selbst, wofür `T` steht.
+
+    Über ein beliebiges `T` weiß C# aber nichts, auch nicht, ob man es vergleichen kann. `where T : IComparable<T>` macht das zur Bedingung. Dann gibt es `a.CompareTo(b)`: Das Ergebnis ist größer als 0, wenn `a` nach `b` kommt, 0 bei Gleichstand und sonst kleiner als 0.
+  example: |
+    Console.WriteLine(Groesser(3, 8));
+    Console.WriteLine(Groesser("Apfel", "Birne"));
+
+    T Groesser<T>(T a, T b) where T : IComparable<T>
+    {
+        if (a.CompareTo(b) > 0)
+        {
+            return a;
+        }
+        return b;
+    }
+mission: |
+  Schreib eine generische Methode `Spanne`. Sie bekommt eine `List<T>` und gibt einen `string` mit dem kleinsten und dem größten Wert zurück.
+
+  Für die Zahlen 7, 2 und 9 lautet er `2 bis 9`. Mit Texten klappt es genauso, dort zählt das Alphabet. Ist die Liste leer, lautet er `leer`.
+hints:
+  - Du kennst das Muster von der Höchstlast. Hier führst Du zwei Merker, einen für den kleinsten und einen für den größten Wert.
+  - Statt `<` und `>` benutzt Du `CompareTo` und vergleichst das Ergebnis mit 0.
+  - 'Der Kopf lautet `string Spanne<T>(List<T> werte) where T : IComparable<T>`.'
+tests:
+  - name: Drei Zahlen
+    probe: Console.WriteLine(Spanne(new List<int> { 7, 2, 9 }));
+    expected: 2 bis 9
+  - name: Texte
+    probe: Console.WriteLine(Spanne(new List<string> { "Mia", "Anh", "Tarek" }));
+    expected: Anh bis Tarek
+  - name: Kommazahlen
+    hidden: true
+    note: Die Methode muss mit jedem vergleichbaren Typ funktionieren.
+    probe: Console.WriteLine(Spanne(new List<double> { -1.5, -7.25, -3 }));
+    expected: -7.25 bis -1.5
+  - name: Ein einziger Wert
+    hidden: true
+    note: Bei einem Wert sind der kleinste und der größte gleich.
+    probe: Console.WriteLine(Spanne(new List<int> { 5 }));
+    expected: 5 bis 5
+  - name: Leere Liste
+    hidden: true
+    note: In einer leeren Liste gibt es keinen ersten Wert.
+    probe: Console.WriteLine(Spanne(new List<int>()));
+    expected: leer

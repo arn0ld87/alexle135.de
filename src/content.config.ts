@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { PROJEKT_OBJEKTE } from './haus/objects';
 
 // --- Content Collections ---
 // glob() erzeugt IDs aus dem Dateinamen (URL-freundlich, lowercase) — gleiches
@@ -36,6 +37,19 @@ const projects = defineCollection({
       role: z.string().optional(),
       meinTeil: projektMeinTeilSchema,
       frameLabel: z.string().optional(),
+      // Landingpage: eigener Titel, Meta-Beschreibung und Einstieg der Detailseite. `title` und
+      // `summary` bleiben der Projektname und der Text in Listen, Karten und JSON-LD.
+      landingpage: z
+        .object({
+          titel: z.string().trim().min(20).max(60),
+          beschreibung: z.string().trim().min(70).max(160),
+          einstieg: z.string().trim().min(40).max(300),
+          // Zweiter Link neben dem Start-Button, springt zu einem Abschnitt der Seite.
+          nebenlink: z
+            .object({ label: z.string().trim().min(3), href: z.string().regex(/^#[a-z0-9-]+$/) })
+            .optional(),
+        })
+        .optional(),
       heroImage: image().optional(),
       heroImageAlt: z.string().max(160).optional(),
       publishedAt: z.date().optional(),
@@ -46,13 +60,17 @@ const projects = defineCollection({
       status: z.enum(['planning', 'in-progress', 'completed', 'archived']).default('completed'),
       // Interne Route einer eigenen App (z. B. Missionen); zeigt einen Start-Button im Kopf.
       appUrl: z.string().startsWith('/').optional(),
-      // Beschriftung des Start-Buttons; ohne Angabe „Missionen starten“.
+      // Beschriftung des Start-Buttons; ohne Angabe „Missionen starten“. Zusammen mit demoUrl
+      // zeigt sie den Button auch für eine App auf eigener Subdomain.
       appLabel: z.string().optional(),
       demoUrl: z.url().optional(),
       repoUrl: z.url().optional(),
       featured: z.boolean().default(false),
       trailer: projektTrailerSchema.optional(),
       ogImage: projektOgImageSchema.optional(),
+      objekt: z.enum(PROJEKT_OBJEKTE).optional(),
+      // Kurzes Schild am Objekt in der Werkstatt, z. B. „Eingestellt“.
+      schild: z.string().trim().min(2).max(16).optional(),
     }),
 });
 

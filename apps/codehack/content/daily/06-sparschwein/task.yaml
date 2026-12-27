@@ -1,0 +1,30 @@
+number: null
+needs: schleifen
+title: Das Sparschwein
+goal: Wiederholen, bis es reicht
+xp: 60
+lesson: null
+mission: |
+  Du sparst auf einen Raspberry Pi. Lies zwei ganze Zahlen ein, den Preis und den Betrag, den Du jede Woche zurücklegst.
+
+  Gib aus, nach wie vielen Wochen das Geld reicht. Bei `80` und `15` sind das `Wochen: 6`
+hints:
+  - 'Leg zwei Variablen an, das Gesparte und die Wochen. Beide beginnen bei 0.'
+  - 'Solange das Gesparte kleiner ist als der Preis, kommt eine Woche dazu.'
+tests:
+  - name: 80 Euro, 15 pro Woche
+    stdin: "80\n15"
+    expected: |
+      Wochen: 6
+  - name: Es passt genau
+    hidden: true
+    note: Ist der Preis genau erreicht, brauchst Du keine weitere Woche.
+    stdin: "60\n20"
+    expected: |
+      Wochen: 3
+  - name: Schon in einer Woche
+    hidden: true
+    note: Auch wenn viel übrig bleibt, dauert es eine Woche.
+    stdin: "5\n50"
+    expected: |
+      Wochen: 1

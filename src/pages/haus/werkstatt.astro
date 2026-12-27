@@ -1,0 +1,49 @@
+---
+import V2Layout from '../../layouts/V2Layout.astro';
+import { getCollection } from 'astro:content';
+import HausZimmer from '../../components/haus/HausZimmer.astro';
+import { roomById } from '../../haus/plan';
+import { buildContent } from '../../haus/build-content';
+import { sortProjects } from '../../lib/projectOrder';
+
+export const prerender = true;
+
+const { projects } = buildContent(sortProjects(await getCollection('projects')));
+const zonen = (['Web', 'Infrastruktur', 'KI'] as const).map((zone) => ({
+  zone,
+  eintraege: projects.filter((project) => project.zone === zone),
+}));
+---
+
+<V2Layout
+  title="Werkstatt im 3D-Haus: Projekte"
+  description="Die Werkstatt im begehbaren 3D-Haus von alex-schneider.dev: Jedes Projekt steht als eigenes Objekt auf der Werkbank."
+  canonical={roomById('werkstatt').page}
+>
+  <HausZimmer
+    zimmer="werkstatt"
+    lead="Hier steht jedes Projekt als eigenes Objekt auf der Werkbank. Ohne 3D findest Du dieselben Projekte in der Liste."
+    start="Werkstatt betreten"
+  >
+    {
+      zonen.map(({ zone, eintraege }) => (
+        <section class="zone" aria-labelledby={`zone-${zone}`}>
+          <h2 id={`zone-${zone}`} class="ds-display-m">
+            {zone}
+          </h2>
+          <ul>
+            {eintraege.map((project) => (
+              <li>
+                <h3>
+                  <a href={`/projekte/${project.id}/`}>{project.title}</a>
+                  {project.schild && <span class="schild">{project.schild}</span>}
+                </h3>
+                <p>{project.summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </HausZimmer>
+</V2Layout>

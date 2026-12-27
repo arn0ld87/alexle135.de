@@ -10,6 +10,7 @@ tags:
 heroImage: ../../assets/projects/roi-rechner-app.webp
 heroImageAlt: 'ROI-Rechner mit einem Beispiel: Server-Backups, 120 Stunden und 6.000 Euro Ersparnis im Jahr.'
 publishedAt: 2025-11-19
+objekt: tischrechner
 ---
 
 ## Was das ist

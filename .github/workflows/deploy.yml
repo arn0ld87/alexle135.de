@@ -14,6 +14,8 @@ on:
       - 'scripts/mission-image/**'
       - 'scripts/mission-image-gui/**'
       - '.github/actions/mission-assets/**'
+      - '.github/actions/codehack/**'
+      - 'scripts/build-codehack.sh'
 
 permissions:
   contents: read
@@ -48,9 +50,28 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # CodeHack (apps/codehack) braucht das .NET SDK, das im Homepage-Image nichts verloren hat.
+  # Das Ergebnis sind statische Dateien, die wie die Missions-Assets als Artefakt weitergehen.
+  codehack:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: CodeHack bauen
+        uses: ./.github/actions/codehack
+
+      - name: CodeHack hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codehack
+          path: public/codehack/
+          retention-days: 1
+          if-no-files-found: error
+
   # Der Server ist arm64 (armserver) — das Image entsteht nativ auf einem arm64-Runner statt per QEMU.
   image:
-    needs: mission-assets
+    needs: [mission-assets, codehack]
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -69,6 +90,12 @@ jobs:
           name: mission-assets
           path: public/missions/linux/
 
+      - name: CodeHack laden
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: codehack
+          path: public/codehack/
+
       - name: Image-Tag bestimmen
         id: meta
         run: |
@@ -80,7 +107,7 @@ jobs:
 
       - name: Login ghcr.io
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -128,7 +155,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Connect to Tailscale
-        uses: tailscale/github-action@d1b6cd204f8dceda5b3eaad7f1f767be390056cd # v4.2.0
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -491,6 +518,27 @@ jobs:
               echo "SMOKE|cache vmdatei|immutable|pass|ok"
             else
               echo "SMOKE|cache vmdatei|immutable|fail|kein 200 oder kein immutable"; overall=1
+            fi
+
+            # CodeHack: Seite und C#-Laufzeit müssen da sein, mit der eigenen strengen CSP. Beim
+            # ersten Deploy holt Traefik noch das Zertifikat, deshalb bis zu drei Minuten Geduld.
+            spiel=https://codehack.alex-schneider.dev
+            for _ in $(seq 1 18); do
+              code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${spiel}/" || echo 000)"
+              [[ "${code}" == "200" ]] && break
+              sleep 10
+            done
+            csp="$(curl -s -D - -o /dev/null --max-time 15 "${spiel}/" | grep -i '^content-security-policy:' | tr -d '\r' || true)"
+            wasm="$(docker exec alexle135-v2 sh -c 'ls /app/dist/client/codehack/_framework | grep wasm$ | head -1')"
+            typ="$(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 15 "${spiel}/_framework/${wasm}" || echo 000)"
+            if [[ "${code}" != "200" ]]; then
+              echo "SMOKE|codehack|${code}|fail|Seite nicht erreichbar"; overall=1
+            elif ! printf '%s' "${csp}" | grep -qF "script-src 'self' 'wasm-unsafe-eval';"; then
+              echo "SMOKE|codehack|${code}|fail|falsche CSP"; overall=1
+            elif [[ "${typ}" != "200 application/wasm" ]]; then
+              echo "SMOKE|codehack|${typ}|fail|C#-Laufzeit fehlt"; overall=1
+            else
+              echo "SMOKE|codehack|${code}|pass|ok"
             fi
 
             echo "CONTAINER_STATUS_START"

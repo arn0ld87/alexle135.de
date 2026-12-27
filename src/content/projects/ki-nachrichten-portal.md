@@ -10,6 +10,7 @@ tags:
   - GitHub Actions
 heroImage: ../../assets/projects/ki-nachrichten-portal-foto.webp
 heroImageAlt: 'Mit Schnur gebündelter Stapel gefalteter Zeitungen.'
+objekt: zeitungen
 ---
 
 ## Was das ist

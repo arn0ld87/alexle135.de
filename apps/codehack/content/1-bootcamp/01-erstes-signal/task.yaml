@@ -1,0 +1,34 @@
+number: 1
+title: Erstes Signal
+goal: Text auf dem Bildschirm ausgeben
+xp: 30
+lesson:
+  analogy: |
+    Stell Dir die Durchsage am Bahnhof vor. Jemand spricht ins Mikrofon, und alle hören genau diese Worte. Nicht mehr und nicht weniger.
+
+    Dein Programm hat auch so ein Mikrofon. Was Du hineingibst, erscheint auf dem Bildschirm.
+  term: Anweisung
+  explanation: |
+    Das Mikrofon heißt `Console.WriteLine`. In die Klammern kommt der Text, in Anführungszeichen. Am Ende steht ein Semikolon, so wie ein Punkt am Ende eines Satzes.
+
+    Eine solche Zeile nennt man eine Anweisung. Der Computer arbeitet Anweisungen von oben nach unten ab.
+  example: |
+    Console.WriteLine("Der Zug hat Verspätung.");
+mission: |
+  Sende zwei Zeilen, genau so geschrieben:
+
+  `Signal steht.`
+
+  `Ich lerne C#.`
+hints:
+  - Du brauchst zwei Anweisungen untereinander, für jede Zeile eine.
+  - Schau Dir das Beispiel an. Nur der Text zwischen den Anführungszeichen muss sich ändern.
+  - 'Die erste Zeile lautet `Console.WriteLine("Signal steht.");`. Die zweite baust Du genauso.'
+requiredSyntax:
+  - kind: InvocationExpression
+    message: Benutze `Console.WriteLine`.
+tests:
+  - name: Beide Zeilen kommen an
+    expected: |
+      Signal steht.
+      Ich lerne C#.

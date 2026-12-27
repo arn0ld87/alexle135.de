@@ -108,7 +108,7 @@ Statt blind dem Hype zu folgen, empfehle ich diesen Lernpfad:
 
 1.  **Docker Basics:** Verstehe Container, Images, Volumes und Netzwerke.
 2.  **Docker Compose:** Lerne, wie man Multi-Container-Apps baut und managed.
-3.  **Reverse Proxy:** Verstehe Traefik oder Nginx, HTTPS und Load-Balancing.
+3.  **Reverse Proxy:** Verstehe [Traefik](/blog/traefik-v3-docker-reverse-proxy/) oder [Nginx](/blog/nginx-reverse-proxy-einrichten-ssl/), HTTPS und Load-Balancing.
 4.  **Monitoring:** Lerne, wie man Logs und Metriken sammelt.
 
 Erst wenn du das alles beherrschst und wirklich an Grenzen stößt, dann schau dir Kubernetes an.

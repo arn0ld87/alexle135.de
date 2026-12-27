@@ -124,7 +124,7 @@ Mein Projekt: alexle135.de
 
 - Server aufsetzen (Ubuntu, SSH, Firewall)
 - Docker & Docker Compose
-- Nginx als Reverse Proxy
+- [Nginx als Reverse Proxy](/blog/nginx-reverse-proxy-einrichten-ssl/)
 - SSL-Zertifikate mit Certbot
 - Git Workflows
 - Automatisierung (GitHub Actions)

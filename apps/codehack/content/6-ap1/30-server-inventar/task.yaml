@@ -1,0 +1,62 @@
+number: 30
+title: Server-Inventar
+goal: Datensätze auswerten
+xp: 130
+lesson:
+  analogy: |
+    Bei der Inventur gehst Du mit Klemmbrett durchs Lager. Regal für Regal machst Du Striche in mehreren Spalten: vorhanden, kaputt, nachbestellen. Am Ende zählst Du die Striche.
+  term: Datensatz
+  explanation: |
+    Ein Datensatz fasst zusammen, was zu einer Sache gehört. In einer Textdatei steht oft ein Datensatz pro Zeile, die Felder sind mit Semikolon getrennt.
+
+    Beim Auswerten gehst Du jede Zeile einmal durch und führst mehrere Zähler und Summen gleichzeitig. Was erst am Ende ausgegeben wird, sammelst Du in einer Liste.
+  example: |
+    string zeile = "Schrauben;250;ja";
+    string[] felder = zeile.Split(';');
+    int menge = int.Parse(felder[1]);
+    bool vorhanden = felder[2] == "ja";
+    Console.WriteLine($"{felder[0]}: {menge}, vorhanden: {vorhanden}");
+mission: |
+  Lies Zeilen der Form `Name;RAM in GB;Status` ein, bis `ende` kommt. Der Status ist `online` oder `offline`.
+
+  Gib aus, wie viele Server online sind und wie viel RAM diese zusammen haben. Danach folgt jeder Server, der offline ist, in einer eigenen Zeile.
+
+  Aus `web1;32;online`, `db1;64;online` und `web2;32;offline` wird:
+
+  `Online: 2 von 3`
+
+  `RAM online: 96 GB`
+
+  `Offline: web2`
+hints:
+  - Du brauchst drei Zahlen (alle, online, RAM) und eine Liste für die Namen der ausgefallenen Server.
+  - In der Schleife zerlegst Du die Zeile mit `Split(';')` und schaust auf das dritte Feld.
+  - 'Ist `felder[2] == "online"`, erhöhst Du den Zähler und rechnest den RAM dazu. Sonst kommt der Name mit `Add` in die Liste. Ausgegeben wird erst nach der Schleife.'
+tests:
+  - name: Drei Server
+    stdin: "web1;32;online\ndb1;64;online\nweb2;32;offline\nende"
+    expected: |
+      Online: 2 von 3
+      RAM online: 96 GB
+      Offline: web2
+  - name: Alles läuft
+    stdin: "mail;16;online\nende"
+    expected: |
+      Online: 1 von 1
+      RAM online: 16 GB
+  - name: Alles steht
+    hidden: true
+    note: Sind alle Server offline, ist die Summe 0, und jeder Name bekommt seine eigene Zeile.
+    stdin: "a;8;offline\nb;8;offline\nende"
+    expected: |
+      Online: 0 von 2
+      RAM online: 0 GB
+      Offline: a
+      Offline: b
+  - name: Kein Server
+    hidden: true
+    note: Kommt sofort `ende`, gibt es nichts zu zählen.
+    stdin: "ende"
+    expected: |
+      Online: 0 von 0
+      RAM online: 0 GB

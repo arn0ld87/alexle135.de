@@ -10,6 +10,7 @@ tags:
   - IT-Grundlagen
 heroImage: ../../assets/projects/m2-schnittstelle-foto.webp
 heroImageAlt: 'M.2-SSD, halb in ihren Steckplatz auf der Hauptplatine geschoben.'
+objekt: mainboard
 ---
 
 ## Was das ist

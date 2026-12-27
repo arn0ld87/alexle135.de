@@ -180,6 +180,8 @@ dialog {
 
   --shell-max: 1240px;
   --shell-narrow: 760px;
+  /* Zeilenlänge langer Texte: im Browser gemessen im Mittel rund 75 Zeichen. */
+  --measure: 37em;
   --shell-pad: clamp(1.25rem, 0.5rem + 3vw, 2.75rem);
   /* Seitenrand der randlosen Abschnitte der Startseite (Hero, Linux-Krimi). */
   --page-pad: clamp(1.25rem, 4.5vw, 5rem);

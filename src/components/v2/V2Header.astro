@@ -1,8 +1,9 @@
 ---
+import LogoMark from './LogoMark.astro';
 import Wordmark from './Wordmark.astro';
 
 // V2Header.astro
-// Kopfzeile: Name links, Navigation rechts. Ab 1024 px eine Leiste, darunter ein Menü per
+// Kopfzeile: Logo und Name links, Navigation rechts. Ab 1024 px eine Leiste, darunter ein Menü per
 // details/summary (ohne JavaScript bedienbar). Auf der Startseite (`overlay`) liegt sie über dem
 // Hero-Bild; überall sonst klebt sie oben und trägt eine eigene Fläche.
 interface Props {
@@ -32,6 +33,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
       aria-label="Alex-Schneider.dev, Startseite"
       class="site-header__brand"
     >
+      <LogoMark class="site-header__logo" />
       <Wordmark class="site-header__wordmark" />
     </a>
 
@@ -96,7 +98,7 @@ const isActive = (href: string) => currentPath.startsWith(href);
     min-height: 4rem;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: clamp(0.75rem, 4vw, 1.5rem);
   }
 
   .site-header--overlay .site-header__bar {
@@ -111,13 +113,20 @@ const isActive = (href: string) => currentPath.startsWith(href);
     font-weight: 600;
     font-stretch: 112%;
     text-decoration: none;
-    gap: 0.625rem;
+    gap: clamp(0.5rem, 2.5vw, 0.625rem);
+  }
+
+  .site-header__brand :global(.site-header__logo) {
+    display: block;
+    flex: none;
+    width: clamp(1.625rem, 8vw, 1.875rem);
+    height: auto;
   }
 
   /* Schmal genug, dass bei 320 px der Menüknopf daneben passt */
   .site-header__brand :global(.site-header__wordmark) {
     display: block;
-    width: clamp(11.5rem, 58vw, 15rem);
+    width: clamp(9rem, 100vw - 11rem, 15rem);
     height: auto;
   }
 

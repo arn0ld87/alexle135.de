@@ -1,0 +1,30 @@
+number: null
+needs: schleifen
+title: Das Treppenhaus
+goal: Schritt für Schritt ausgeben
+xp: 60
+lesson: null
+mission: |
+  Lies ein, wie viele Stufen eine Treppe hat. Jede ist 18 cm hoch. Gib für jede Stufe aus, wie hoch Du dort stehst.
+
+  Bei `3` erscheinen `Stufe 1: 18 cm`, `Stufe 2: 36 cm` und `Stufe 3: 54 cm`, jeweils in einer eigenen Zeile.
+hints:
+  - 'Eine `for`-Schleife von 1 bis zur Zahl der Stufen passt gut.'
+  - 'Die Höhe ist die Nummer der Stufe mal 18.'
+tests:
+  - name: Drei Stufen
+    stdin: "3"
+    expected: |
+      Stufe 1: 18 cm
+      Stufe 2: 36 cm
+      Stufe 3: 54 cm
+  - name: Fünf Stufen
+    hidden: true
+    note: Die Zahl der Stufen kommt aus der Eingabe.
+    stdin: "5"
+    expected: |
+      Stufe 1: 18 cm
+      Stufe 2: 36 cm
+      Stufe 3: 54 cm
+      Stufe 4: 72 cm
+      Stufe 5: 90 cm

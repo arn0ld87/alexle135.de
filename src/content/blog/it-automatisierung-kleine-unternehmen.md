@@ -1,6 +1,6 @@
 ---
 title: 'IT-Automatisierung für kleine Unternehmen: 5 Prozesse'
-summary: Wie kleine Unternehmen und Selbstständige durch einfache IT-Automatisierung 3-5 Stunden pro Woche sparen können
+summary: Fünf Abläufe, die sich in kleinen Unternehmen automatisieren lassen, von Backups bis zu Rechnungen, mit einer Beispielrechnung zum Nachrechnen
 tags:
   - Automatisierung
   - Business
@@ -10,6 +10,7 @@ tags:
 heroImage: ../../assets/blog/motiv-automation.webp
 heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 publishedAt: 2025-11-15
+updatedAt: 2026-12-26
 author: Alexander Schneider
 ---
 
@@ -25,15 +26,7 @@ Einfache, pragmatische IT-Automatisierung. Wir reden hier nicht von riesigen Sys
 
 ## Warum Automatisierung?
 
-Die Zahlen sprechen eine klare Sprache:
-
-- Du sparst **3-5 Stunden pro Woche** (pro Mitarbeiter).
-- Du reduzierst Routineaufgaben um **30-50%**.
-- Weniger manuelle Eingaben bedeuten **weniger Fehler**.
-- Du gewinnst **mehr Zeit** für deine Kunden.
-
-**Ein Rechenbeispiel:**
-Ein 5-Mann-Unternehmen spart durch Automatisierung etwa 20 Stunden pro Woche. Das sind über 1.000 Arbeitsstunden im Jahr. Bei einem fiktiven Stundenlohn von 50€ entspricht das einer Ersparnis von **50.000€**.
+Wer Daten nur einmal eingibt, macht weniger Fehler und hat mehr Zeit für seine Kunden. Wie viel Zeit das ist, hängt vom Betrieb ab. Weiter unten steht eine Beispielrechnung mit angenommenen Werten, die du durch deine eigenen ersetzen kannst.
 
 ## Die 5 wichtigsten Automatisierungen
 
@@ -48,7 +41,7 @@ Vollautomatische, tägliche Backups ohne jeglichen manuellen Aufwand.
 **Was wird gesichert:**
 Kundendaten, Projektdateien, E-Mails, Datenbanken und Website-Inhalte.
 
-**Mein Setup für Kunden:**
+**So würde ich es einrichten:**
 Tägliches Backup um 3 Uhr nachts, verschlüsselt, mit 30 Tagen Aufbewahrungszeit und automatischer Prüfung der Integrität.
 
 **Der Nutzen:**
@@ -134,7 +127,7 @@ Lexoffice oder sevDesk für die Buchhaltung, oder Google Docs + Zapier für indi
 
 ### Mit IT-Dienstleister (z.B. mir)
 
-**Kosten:** Einmaliges Setup (500-2.000€) + monatliche Betreuung (100-300€).
+**Kosten:** Auf Anfrage, je nach Umfang.
 **Zeitaufwand:** Nur 1-2 Stunden Abstimmung für dich.
 **Geeignet für:** Unternehmen, die sich auf ihr Kerngeschäft konzentrieren wollen und keine IT-Experten sind.
 
@@ -145,7 +138,7 @@ Bedarfsanalyse, Tool-Auswahl, professionelles Setup, Schulung deines Teams und l
 
 ## Beispiel-Rechnung: Lohnt sich das?
 
-Nehmen wir eine kleine Werbeagentur mit 5 Mitarbeitern.
+Nehmen wir eine kleine Werbeagentur mit 5 Mitarbeitern. Alle Werte sind angenommen, keine Messwerte.
 
 **Durch Automatisierung gesparte Zeit:**
 
@@ -184,11 +177,11 @@ Frag dich einfach: Machst du täglich immer wieder die gleichen Handgriffe? Hast
 
 ---
 
-## Meine Services
+## Unterstützung auf Anfrage
 
-Ich unterstütze kleine Unternehmen in Leipzig & Umgebung bei der IT-Automatisierung.
+Auf Anfrage unterstütze ich kleine Unternehmen in Leipzig und Umgebung bei der IT-Automatisierung. Ob und wann es passt, klären wir vorab.
 
-**Mein Angebot:**
+**Wobei ich helfen kann:**
 
 - Kostenloses Erstgespräch zur Bedarfsanalyse
 - Auswahl und Einrichtung der passenden Tools
@@ -214,4 +207,4 @@ IT-Automatisierung ist kein Luxus mehr, sondern ein Wettbewerbsvorteil. Sie sche
 
 - [Simpliby: Automatisierung für kleine Unternehmen](https://simpliby.com/automatisierung-fuer-kleine-unternehmen-und-selbstaendige/)
 - [Greifwerk: Vorteile Digitalisierung](https://greifwerk.com/vorteile-digitalisierung-und-automatisierung-kleine-unternehmen/)
-- Eigene Projekterfahrung
+- Beispielrechnung: eigene Annahmen

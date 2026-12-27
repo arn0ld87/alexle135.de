@@ -1,0 +1,39 @@
+number: 5
+title: Wer ist da?
+goal: Eine Eingabe lesen
+xp: 45
+lesson:
+  analogy: |
+    Es klingelt, und Du fragst durch die Tür: „Wer ist da?“ Dann wartest Du. Erst wenn die Antwort kommt, geht es weiter. Und Du merkst sie Dir, sonst war die Frage umsonst.
+  term: Eingabe
+  explanation: |
+    `Console.ReadLine()` wartet auf eine Zeile, die jemand eintippt. Die Klammern bleiben leer. Die Antwort legst Du am besten sofort in eine `string`-Variable.
+
+    Hier im Spiel tippt der Test für Dich. Welche Eingabe er benutzt, siehst Du nach dem Ausführen.
+  example: |
+    string tier = Console.ReadLine();
+    Console.WriteLine($"Du magst also {tier}.");
+mission: |
+  Lies einen Namen ein und begrüße die Person. Bei der Eingabe `Mia` soll erscheinen:
+
+  `Willkommen, Mia!`
+
+  Gib nur diese eine Zeile aus, keine Frage davor.
+hints:
+  - Du brauchst zwei Anweisungen, erst einlesen, dann ausgeben.
+  - 'Die erste Zeile lautet `string name = Console.ReadLine();`.'
+  - Für die Begrüßung nimmst Du einen Text mit `$` und der Lücke `{name}`. Achte auf Komma und Ausrufezeichen.
+tests:
+  - name: Mia klingelt
+    stdin: Mia
+    expected: Willkommen, Mia!
+  - name: Jemand anderes klingelt
+    hidden: true
+    note: Ich habe einen anderen Namen eingetippt. Dein Programm muss den eingelesenen Namen benutzen.
+    stdin: Oleksandra
+    expected: Willkommen, Oleksandra!
+  - name: Ein Name aus zwei Teilen
+    hidden: true
+    note: Ein Name kann auch Leerzeichen enthalten. Gib die ganze Eingabe aus.
+    stdin: Jan Peter
+    expected: Willkommen, Jan Peter!

@@ -1,4 +1,5 @@
 dist/
+apps/
 pnpm-lock.yaml
 .astro/
 node_modules/

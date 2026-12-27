@@ -1,0 +1,43 @@
+number: 32
+title: Was kostet der Serverraum?
+goal: Aus Watt werden Euro
+xp: 130
+lesson:
+  analogy: |
+    Ein tropfender Wasserhahn wirkt harmlos. Stell einen Eimer darunter und warte ein Jahr, dann siehst Du, was ein paar Tropfen pro Minute ausmachen. Beim Strom ist es genauso.
+  term: Leistung und Energie
+  explanation: |
+    Watt ist die Leistung, also wie stark der Hahn gerade tropft. Energie ist, was im Eimer landet: Leistung mal Zeit. Abgerechnet wird sie in Kilowattstunden (kWh).
+
+    1000 Watt, eine Stunde lang, sind 1 kWh. Ein Gerät mit 200 Watt braucht dafür fünf Stunden.
+
+    Achte beim Teilen auf die Typen. `1500 / 1000` ergibt `1`, `1500 / 1000.0` ergibt `1.5`.
+  example: |
+    // Ein Wasserkocher mit 2200 Watt läuft 3 Stunden im Monat
+    double kwh = 2200 * 3 / 1000.0;
+    Console.WriteLine(kwh);
+    Console.WriteLine(Math.Round(kwh * 30 / 100, 2));
+mission: |
+  Schreib eine Methode `Jahreskosten`. Sie bekommt drei ganze Zahlen, die Leistung in Watt, die Stunden pro Tag und den Preis in Cent pro kWh.
+
+  Sie gibt als `double` zurück, was der Strom in einem Jahr mit 365 Tagen kostet, in Euro und auf zwei Stellen gerundet.
+
+  `Jahreskosten(500, 24, 30)` ergibt `1314`
+hints:
+  - Rechne zuerst die Energie eines Jahres in kWh aus, dann den Preis.
+  - Der Preis kommt in Cent. Für Euro teilst Du durch 100.
+  - 'Die Energie ist `watt * stunden * 365 / 1000.0`. Der Punkt mit der Null ist wichtig, sonst fehlt der Rest.'
+tests:
+  - name: Ein Server rund um die Uhr
+    probe: Console.WriteLine(Jahreskosten(500, 24, 30));
+    expected: "1314"
+  - name: Nur zur Arbeitszeit
+    hidden: true
+    note: Hier geht die Rechnung nicht glatt auf. Verlierst Du beim Teilen Nachkommastellen?
+    probe: Console.WriteLine(Jahreskosten(350, 10, 32));
+    expected: "408.8"
+  - name: Ein winziger Verbraucher
+    hidden: true
+    note: Auch wenige Watt kosten über ein Jahr etwas.
+    probe: Console.WriteLine(Jahreskosten(3, 24, 35));
+    expected: "9.2"

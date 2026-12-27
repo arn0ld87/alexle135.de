@@ -8,6 +8,11 @@
       "chunkPrefixes": ["libv86", "xterm"],
       "totalJsGzipKb": 176
     },
+    "hausRoute": {
+      "$comment": "3D-Haus (2026-12-25, docs/adr/0010): three.js und die Bedienung lädt erst der Klick auf den Startknopf unter /haus/. Ist 144,7 KB gzip, Budget = Ist + ~15 %.",
+      "chunkPrefixes": ["house"],
+      "totalJsGzipKb": 167
+    },
     "images": {
       "maxRasterFileKb": 1038,
       "astroRasterTotalKb": 13487,

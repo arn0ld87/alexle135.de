@@ -1,0 +1,54 @@
+number: 44
+title: Muster im Rauschen
+goal: Mit regulären Ausdrücken suchen
+xp: 180
+lesson:
+  analogy: |
+    Du suchst in einem Stapel Briefe nach Telefonnummern. Welche genau, weißt Du nicht, aber wie sie aussehen: erst eine Null, dann Ziffern, dann vielleicht ein Strich. Dein Auge sucht die Form, nicht den Inhalt.
+  term: Regulärer Ausdruck
+  explanation: |
+    Ein regulärer Ausdruck, kurz Regex, beschreibt eine Form. `\d` steht für eine Ziffer, `\S` für ein Zeichen, das kein Leerzeichen ist. Ein `+` dahinter heißt „eins oder mehr“, ein `?` heißt „kann fehlen“.
+
+    Runde Klammern bilden eine Gruppe, die Du einzeln herausholen kannst. Mit `(?<name>...)` bekommt sie einen Namen. `(?:...)` fasst nur zusammen, ohne etwas zu merken.
+
+    Vor den Text gehört ein `@`, damit C# die Schrägstriche in Ruhe lässt. Und ganz oben in der Datei steht `using System.Text.RegularExpressions;`.
+  example: |
+    using System.Text.RegularExpressions;
+
+    Match treffer = Regex.Match("Raum 204, Etage 2", @"Raum (?<nummer>\d+)");
+    if (treffer.Success)
+    {
+        Console.WriteLine(treffer.Groups["nummer"].Value);
+    }
+mission: |
+  Jemand probiert Passwörter durch. Schreib eine Methode `Angreifer`, die eine Logzeile bekommt und einen `string` zurückgibt.
+
+  Eine verdächtige Zeile enthält `Failed password for root from 10.0.0.5 port 22`. Gibt es den Namen auf dem Server gar nicht, steht `invalid user` davor: `Failed password for invalid user admin from 10.0.0.7 port 22`.
+
+  Gib Name und Adresse zurück, hier `root von 10.0.0.5` und `admin von 10.0.0.7`. Bei allen anderen Zeilen lautet die Antwort `unauffällig`.
+hints:
+  - Du brauchst zwei Gruppen, eine für den Namen und eine für die Adresse. Beide bestehen aus Zeichen, die keine Leerzeichen sind.
+  - Der Teil `invalid user ` kann fehlen. Fass ihn mit `(?:...)` zusammen und häng ein `?` an.
+  - 'Das Muster lautet `@"Failed password for (?:invalid user )?(?<name>\S+) from (?<ip>\S+)"`.'
+tests:
+  - name: Angriff auf root
+    probe: Console.WriteLine(Angreifer("Failed password for root from 10.0.0.5 port 22"));
+    expected: root von 10.0.0.5
+  - name: Ein Name, den es nicht gibt
+    probe: Console.WriteLine(Angreifer("Failed password for invalid user admin from 10.0.0.7 port 22"));
+    expected: admin von 10.0.0.7
+  - name: Alles in Ordnung
+    hidden: true
+    note: Eine erfolgreiche Anmeldung ist unauffällig.
+    probe: |
+      Console.WriteLine(Angreifer("Accepted password for mia from 10.0.0.9 port 22"));
+      Console.WriteLine(Angreifer(""));
+    expected: |
+      unauffällig
+      unauffällig
+  - name: Mit Datum davor
+    hidden: true
+    note: Die verdächtige Stelle kann mitten in der Zeile stehen. Zähle also keine Wörter ab.
+    probe: |
+      Console.WriteLine(Angreifer("Mar 03 08:15:02 web1 sshd[812]: Failed password for backup from 203.0.113.44 port 51022 ssh2"));
+    expected: backup von 203.0.113.44

@@ -14,6 +14,7 @@ heroImage: ../../assets/projects/ticket-routing-foto.webp
 heroImageAlt: 'Altes Sortierregal für Post mit einzelnen Zetteln in den Fächern.'
 publishedAt: 2025-11-20
 featured: true
+objekt: postregal
 ---
 
 ## Was das ist

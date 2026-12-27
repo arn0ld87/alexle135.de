@@ -30,6 +30,11 @@ const SIZE_LIMIT_OVERRIDES = [
     limit: 320 * 1024,
   },
   {
+    ext: 'js',
+    pattern: /_astro\/house\..+\.js$/,
+    limit: 680 * 1024,
+  },
+  {
     ext: 'css',
     pattern: /_astro\/V2Layout\..+\.css$/,
     limit: 220 * 1024,
@@ -156,6 +161,7 @@ async function main() {
   console.log('\n📐 Override-Limits:');
   console.log(`   JS (libv86, nur Missionsroute): max ${formatSize(400 * 1024)}`);
   console.log(`   JS (xterm, nur Missionsroute): max ${formatSize(320 * 1024)}`);
+  console.log(`   JS (house, nur 3D-Haus): max ${formatSize(680 * 1024)}`);
   console.log(`   CSS (V2 layout stylesheet): max ${formatSize(220 * 1024)}`);
   console.log(`   HTML (Blogseiten): max ${formatSize(180 * 1024)}`);
 

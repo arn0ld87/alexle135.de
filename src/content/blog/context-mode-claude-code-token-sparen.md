@@ -14,7 +14,7 @@ heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus
 author: Alexander Schneider
 ---
 
-Ich habe lange angenommen, dass Token-Kosten in Claude Code von der Aufgabe abhängen. Große Aufgabe, große Rechnung, fertig. Drei Wochen genauer hinschauen haben das geändert. Token-Kosten hängen am Tool-Verhalten. Der Agent ist nicht teuer, weil er denkt. Er ist teuer, weil er `cat large-log.txt` ausführt und dann mit 80.000 Tokens Rohdaten im Kontext weiterarbeitet.
+Ich habe lange angenommen, dass Token-Kosten in Claude Code von der Aufgabe abhängen. Große Aufgabe, große Rechnung, fertig. Drei Wochen genauer hinschauen haben das geändert. Token-Kosten hängen am Tool-Verhalten, und daran, [wie lange der Prompt-Cache hält](/blog/prompt-cache-pause-kosten-claude-code/). Der Agent ist nicht teuer, weil er denkt. Er ist teuer, weil er `cat large-log.txt` ausführt und dann mit 80.000 Tokens Rohdaten im Kontext weiterarbeitet.
 
 Hier setzt `context-mode` an. Ich nenne es seit einem Monat das Sandbox-Pattern für Agenten, und die Antworten werden seitdem besser, während die Token-Kosten fallen.
 
