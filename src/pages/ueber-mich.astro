@@ -132,7 +132,7 @@ const kiProjekte = [
           </p>
         </section>
 
-        <section class="grid gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16">
+        <section class="space-y-8">
           <div class="space-y-5">
             <h2 class="ds-display-l text-[color:var(--ink)]">
               Mich interessiert das System hinter der Folie.
@@ -141,14 +141,14 @@ const kiProjekte = [
               Mich treibt die Frage, warum ein System stabil läuft und wo genau es auseinanderfällt. Ich will verstehen, wie sich Infrastruktur so bauen lässt, dass sie nicht jede Woche Aufmerksamkeit braucht. Was als Fummelei mit ein paar Servern und einem alten Switch im Keller angefangen hat, ist heute mein Berufsweg.
             </p>
           </div>
-          <ul class="space-y-3 text-[color:var(--muted)] xl:pt-3">
+          <ul class="max-w-[58ch] space-y-3 text-[color:var(--muted)]">
             {focusAreas.map((item) => (
               <li>{item}</li>
             ))}
           </ul>
         </section>
 
-        <section class="grid gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16">
+        <section class="space-y-8">
           <div class="space-y-5">
             <h2 class="ds-display-l text-[color:var(--ink)]">
               {HOMELAB.titel}
@@ -157,7 +157,7 @@ const kiProjekte = [
               {HOMELAB.text}
             </p>
           </div>
-          <ul class="space-y-3 text-[color:var(--muted)] xl:pt-3">
+          <ul class="max-w-[58ch] space-y-3 text-[color:var(--muted)]">
             {HOMELAB.teile.map((teil) => (
               <li>{teil.satz}</li>
             ))}
@@ -225,7 +225,7 @@ const kiProjekte = [
           </div>
         </section>
 
-        <section class="grid gap-8 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-16">
+        <section class="space-y-8">
           <div class="space-y-5">
             <h2 class="ds-display-l text-[color:var(--ink)]">
               {UEBER_MICH.suche.titel}
@@ -234,7 +234,7 @@ const kiProjekte = [
               {UEBER_MICH.suche.text}
             </p>
           </div>
-          <ul class="space-y-3 text-[color:var(--muted)] xl:pt-3">
+          <ul class="max-w-[58ch] space-y-3 text-[color:var(--muted)]">
             {UEBER_MICH.suche.punkte.map((field) => (
               <li>{field}</li>
             ))}
