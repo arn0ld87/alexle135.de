@@ -1,0 +1,9 @@
+- { id: bootcamp, number: 1, title: Hacker Bootcamp, summary: "Ausgeben, merken, rechnen, einlesen. Hier brauchst Du kein Vorwissen." }
+- { id: entscheidungen, number: 2, title: Entscheidungen, summary: "Dein Programm wählt selbst, was es tut." }
+- { id: schleifen, number: 3, title: Schleifen, summary: "Wiederholen, ohne sich zu wiederholen." }
+- { id: sammlungen, number: 4, title: Sammlungen und Text, summary: "Viele Werte auf einmal, und Text in Teilen." }
+- { id: methoden, number: 5, title: Methoden, summary: "Eigene Befehle bauen." }
+- { id: ap1, number: 6, title: AP1-Werkstatt, summary: "RAID, Subnetz, Backup und Strom. Angelehnt an AP1-Themen, selbst geschrieben." }
+- { id: objekte, number: 7, title: Objektorientierung, summary: "Baupläne für eigene Dinge." }
+- { id: linq, number: 8, title: LINQ und Fehler, summary: "Daten sieben und Abstürze abfangen." }
+- { id: experte, number: 9, title: Experte, summary: "Generics, Regex und das Finale." }

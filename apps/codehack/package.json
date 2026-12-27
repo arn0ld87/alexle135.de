@@ -1,0 +1,42 @@
+{
+  "name": "codehack",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:runner": "node scripts/build-runner.ts",
+    "build:runner:aot": "node scripts/build-runner.ts aot",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "build": "npm run check && vite build",
+    "serve": "node scripts/serve.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.19.5",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "svelte": "^5.63.0",
+    "zod": "^4.6.7"
+  }
+}

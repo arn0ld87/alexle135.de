@@ -1,0 +1,23 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { tocHeadings } from '../lib/toc';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const entries = tocHeadings(Astro.props.headings);
+---
+
+{entries.length > 0 && (
+  <nav class="toc" aria-label="Inhaltsverzeichnis">
+    <p class="ds-fact">Inhalt</p>
+    <ul>
+      {entries.map((heading) => (
+        <li>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

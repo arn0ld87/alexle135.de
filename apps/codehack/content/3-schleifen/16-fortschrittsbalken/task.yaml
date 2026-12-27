@@ -1,0 +1,51 @@
+number: 16
+title: Der Fortschrittsbalken
+goal: Eine Schleife in der Schleife
+xp: 90
+lesson:
+  analogy: |
+    Beim Fliesenlegen gehst Du Reihe für Reihe vor. In jeder Reihe legst Du Fliese für Fliese. Erst wenn eine Reihe fertig ist, beginnt die nächste.
+  term: Verschachtelte Schleifen
+  explanation: |
+    Eine Schleife darf in einer anderen stehen. Die innere läuft komplett durch, bevor die äußere ihre nächste Runde beginnt.
+
+    `Console.Write` gibt Text aus, ohne die Zeile zu beenden. Mit `Console.WriteLine()` und leeren Klammern beendest Du sie dann.
+  example: |
+    for (int reihe = 1; reihe <= 2; reihe++)
+    {
+        for (int fliese = 1; fliese <= 5; fliese++)
+        {
+            Console.Write("o");
+        }
+        Console.WriteLine();
+    }
+mission: |
+  Lies ein, aus wie vielen Schritten eine Installation besteht. Zeichne für jeden Schritt einen Balken. `#` steht für erledigt, `.` für offen. Jeder Balken ist so breit, wie es Schritte gibt.
+
+  Bei `3` erscheinen drei Zeilen: `#..`, dann `##.`, dann `###`
+hints:
+  - Die äußere Schleife zählt die Schritte. In jeder Runde entsteht eine Zeile.
+  - In Zeile `s` stehen `s` Rauten und danach `schritte - s` Punkte. Dafür kannst Du zwei innere Schleifen nacheinander benutzen.
+  - 'Oder eine innere Schleife von 1 bis `schritte`: Ist `i <= s`, kommt `#`, sonst `.`. Danach `Console.WriteLine();`.'
+tests:
+  - name: Drei Schritte
+    stdin: "3"
+    expected: |
+      #..
+      ##.
+      ###
+  - name: Fünf Schritte
+    hidden: true
+    note: Breite und Zahl der Zeilen hängen von der Eingabe ab.
+    stdin: "5"
+    expected: |
+      #....
+      ##...
+      ###..
+      ####.
+      #####
+  - name: Ein einziger Schritt
+    hidden: true
+    note: Bei einem Schritt gibt es nur einen Balken, und der ist voll.
+    stdin: "1"
+    expected: "#"

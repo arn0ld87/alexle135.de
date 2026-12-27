@@ -1,0 +1,64 @@
+number: 26
+title: Der Passwort-Prüfer
+goal: Eine Ja-Nein-Frage als Methode
+xp: 110
+lesson:
+  analogy: |
+    Vor dem Urlaub gehst Du Deine Packliste durch. Pass dabei? Ladekabel dabei? Du hakst ab, während Du in den Koffer schaust. Erst wenn alle Haken da sind, geht der Koffer zu.
+  term: bool-Methode
+  explanation: |
+    Eine Methode mit dem Typ `bool` beantwortet eine Frage mit `true` oder `false`. Ihr Aufruf passt direkt in ein `if`.
+
+    Ein Text besteht aus einzelnen Zeichen vom Typ `char`. Mit `foreach` gehst Du sie der Reihe nach durch. `char.IsDigit(zeichen)` fragt nach einer Ziffer, `char.IsUpper(zeichen)` nach einem Großbuchstaben. Die Länge steht in `text.Length`.
+  example: |
+    Console.WriteLine(HatZiffer("Raum 12"));
+
+    bool HatZiffer(string text)
+    {
+        foreach (char zeichen in text)
+        {
+            if (char.IsDigit(zeichen))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+mission: |
+  Schreib eine Methode `IstSicher`. Sie bekommt ein Passwort als `string` und gibt einen `bool` zurück.
+
+  `true` gibt es nur, wenn alle drei Regeln erfüllt sind: mindestens 12 Zeichen, mindestens eine Ziffer, mindestens ein Großbuchstabe.
+
+  `IstSicher("Kaffee")` ergibt `False`, `IstSicher("Kaffeetasse7")` ergibt `True`. So schreibt C# die beiden Werte, wenn man sie ausgibt.
+hints:
+  - Leg vor der Schleife zwei `bool`-Variablen an, beide `false`. Sie sind Deine Haken auf der Packliste.
+  - Findest Du beim Durchgehen eine Ziffer oder einen Großbuchstaben, setzt Du den passenden Haken auf `true`.
+  - 'Am Ende verknüpfst Du alles: `return passwort.Length >= 12 && ziffer && gross;`.'
+tests:
+  - name: Kurz und länger
+    probe: |
+      Console.WriteLine(IstSicher("Kaffee"));
+      Console.WriteLine(IstSicher("Kaffeetasse7"));
+    expected: |
+      False
+      True
+  - name: Ein Zeichen zu kurz
+    hidden: true
+    note: 11 Zeichen reichen nicht, 12 schon.
+    probe: Console.WriteLine(IstSicher("Kaffeetass7"));
+    expected: "False"
+  - name: Ohne Ziffer
+    hidden: true
+    note: Lang allein genügt nicht, es fehlt eine Ziffer.
+    probe: Console.WriteLine(IstSicher("KaffeetasseMitHenkel"));
+    expected: "False"
+  - name: Ohne Großbuchstaben
+    hidden: true
+    note: Hier fehlt ein Großbuchstabe.
+    probe: Console.WriteLine(IstSicher("kaffeetasse2027"));
+    expected: "False"
+  - name: Die Ziffer steht vorn
+    hidden: true
+    note: Ziffer und Großbuchstabe können überall stehen, nicht nur am Ende oder am Anfang.
+    probe: Console.WriteLine(IstSicher("7 tassen Kaffee"));
+    expected: "True"

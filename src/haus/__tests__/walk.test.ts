@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOORS, roomAt, roomById, roomByPath, ROOMS } from '../plan';
+import { canSeeRoom, DOORS, roomAt, roomById, roomByPath, ROOMS } from '../plan';
 import { Walk } from '../walk';
 
 const hall = roomById('flur').stand;
@@ -42,12 +42,20 @@ describe('Walk', () => {
     expect(at).toEqual({ x: 2.7, z: 4.1 });
   });
 
-  it('lässt niemanden in ein Zimmer, das noch geschlossen ist', () => {
+  it('führt vom Flur in jedes Zimmer und wieder zurück', () => {
     const walk = furnished();
-    for (const room of ROOMS.filter(({ open }) => !open)) {
-      const { x, z } = room.bounds;
-      expect(walk.canStand({ x: (x[0] + x[1]) / 2, z: (z[0] + z[1]) / 2 })).toBe(false);
+    for (const { stand } of ROOMS) {
+      expect(walk.path(hall, stand)?.at(-1)).toMatchObject({ x: stand.x, z: stand.z });
+      expect(walk.path(stand, hall)?.at(-1)).toMatchObject({ x: hall.x, z: hall.z });
     }
+  });
+
+  it('tritt nach einer Nahaufnahme erst vom Möbel zurück', () => {
+    const walk = furnished();
+    let at = { x: -3.4, z: 6.7 };
+    expect(walk.canStand(at)).toBe(false);
+    for (let i = 0; i < 60 && !walk.canStand(at); i++) at = walk.move(at, 0.02, 0);
+    expect(walk.canStand(at)).toBe(true);
   });
 
   it('sieht durch die Tür, aber nicht durch die Wand', () => {
@@ -83,5 +91,14 @@ describe('plan', () => {
       new Set(ROOMS.map(({ id }) => id).filter((id) => id !== 'flur'))
     );
     expect(() => roomById('keller' as never)).toThrow();
+  });
+
+  it('zeigt andere Zimmer nur, wenn der Blick durch beide Türen passt', () => {
+    // gegenüberliegende Türen
+    expect(canSeeRoom({ x: -1, z: 6.6 }, 'werkstatt', 'wohnzimmer')).toBe(true);
+    // zwei Türen in derselben Wand
+    expect(canSeeRoom({ x: -1, z: 6.6 }, 'werkstatt', 'serverraum')).toBe(false);
+    expect(canSeeRoom({ x: 1.75, z: 11.9 }, 'briefkasten', 'bibliothek')).toBe(false);
+    for (const { id } of ROOMS) expect(canSeeRoom({ x: 1.5, z: 5 }, 'flur', id)).toBe(true);
   });
 });

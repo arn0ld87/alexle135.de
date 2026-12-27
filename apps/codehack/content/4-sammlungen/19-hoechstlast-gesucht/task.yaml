@@ -1,0 +1,55 @@
+number: 19
+title: Höchstlast gesucht
+goal: Alle Werte durchgehen und den größten finden
+xp: 90
+lesson:
+  analogy: |
+    Du suchst den höchsten Turm einer Stadt. Du merkst Dir den ersten, den Du siehst, und gehst weiter. Ist der nächste höher, merkst Du Dir ab jetzt den. Am Ende hast Du den höchsten im Kopf.
+  term: foreach
+  explanation: |
+    `foreach` nimmt nacheinander jeden Wert aus einer Sammlung. Du brauchst keinen Index und kannst Dich nicht verzählen.
+
+    Für das Maximum brauchst Du eine Variable für den bisher größten Wert und ein `if`, das sie bei Bedarf austauscht.
+  example: |
+    int[] tuerme = new int[] { 41, 68, 55 };
+    int hoechster = tuerme[0];
+    foreach (int turm in tuerme)
+    {
+        if (turm > hoechster)
+        {
+            hoechster = turm;
+        }
+    }
+    Console.WriteLine(hoechster);
+mission: |
+  Im Array `lasten` steht die Auslastung eines Servers für jede Stunde, in Prozent. Geh alle Werte mit `foreach` durch.
+
+  Gib den höchsten Wert aus und darunter, in wie vielen Stunden die Last bei 80 oder mehr lag.
+
+  Mit den Werten im Startcode sind das `Höchstlast: 91` und `Stunden ab 80: 2`
+hints:
+  - Du kannst beides in derselben Schleife erledigen, das Maximum und das Zählen.
+  - Leg vor der Schleife zwei Variablen an, eine für den höchsten Wert und eine für die Anzahl.
+  - 'In der Schleife stehen zwei getrennte `if`: `if (last > hoechste)` und `if (last >= 80)`.'
+requiredSyntax:
+  - kind: ForEachStatement
+    message: Geh die Werte mit `foreach` durch.
+tests:
+  - name: Ein normaler Tag
+    expected: |
+      Höchstlast: 91
+      Stunden ab 80: 2
+  - name: Gleich am Anfang
+    hidden: true
+    note: Ich habe andere Werte in `lasten` gelegt. Der höchste steht jetzt ganz vorn, und ein Wert ist genau 80.
+    given: { lasten: 'new int[] { 99, 80, 12, 79 }' }
+    expected: |
+      Höchstlast: 99
+      Stunden ab 80: 2
+  - name: Eine ruhige Nacht
+    hidden: true
+    note: Hier liegt kein einziger Wert über 80.
+    given: { lasten: 'new int[] { 3, 5, 8 }' }
+    expected: |
+      Höchstlast: 8
+      Stunden ab 80: 0

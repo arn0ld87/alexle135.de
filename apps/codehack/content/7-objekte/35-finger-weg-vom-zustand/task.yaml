@@ -1,0 +1,108 @@
+number: 35
+title: Finger weg vom Zustand
+goal: Daten vor falschen Werten schützen
+xp: 130
+lesson:
+  analogy: |
+    Am Geldautomaten greifst Du nicht selbst in den Tresor. Du drückst Tasten, und der Automat prüft, ob Dein Wunsch erlaubt ist. Den Kontostand darfst Du sehen, aber nicht überschreiben.
+  term: Kapselung
+  explanation: |
+    Mit `private` schützt Du Daten vor Zugriff von außen. `{ get; private set; }` heißt: Lesen dürfen alle, ändern nur die Klasse selbst.
+
+    Änderungen laufen dann über Methoden. Dort prüfst Du die Regeln an einer einzigen Stelle, und niemand kommt daran vorbei.
+  example: |
+    Konto konto = new Konto();
+    konto.Einzahlen(50);
+    Console.WriteLine(konto.Abheben(80));
+    Console.WriteLine(konto.Stand);
+
+    class Konto
+    {
+        public int Stand { get; private set; }
+
+        public void Einzahlen(int betrag)
+        {
+            if (betrag > 0)
+            {
+                Stand += betrag;
+            }
+        }
+
+        public bool Abheben(int betrag)
+        {
+            if (betrag <= 0 || betrag > Stand)
+            {
+                return false;
+            }
+            Stand -= betrag;
+            return true;
+        }
+    }
+mission: |
+  Schreib eine Klasse `Drucker` mit der Eigenschaft `Papier`. Alle dürfen sie lesen, ändern darf sie nur der Drucker. Am Anfang ist er leer.
+
+  `Nachfuellen(int blatt)` legt Papier ein. In den Drucker passen höchstens 250 Blatt, der Rest bleibt draußen. Zahlen unter 1 bewirken nichts.
+
+  `Drucke(int seiten)` gibt einen `bool` zurück. Reicht das Papier, verbraucht er es und meldet `true`. Sonst verbraucht er nichts und meldet `false`. Auch bei Zahlen unter 1 kommt `false`.
+hints:
+  - Der Aufbau gleicht dem Konto im Beispiel, dazu kommt die Obergrenze.
+  - Rechne beim Nachfüllen erst alles dazu. Liegt der Wert dann über 250, setzt Du ihn auf 250.
+  - 'Die Eigenschaft lautet `public int Papier { get; private set; }`.'
+tests:
+  - name: Füllen und drucken
+    probe: |
+      Drucker d = new Drucker();
+      d.Nachfuellen(100);
+      Console.WriteLine(d.Drucke(30));
+      Console.WriteLine(d.Papier);
+    expected: |
+      True
+      70
+  - name: Zu wenig Papier
+    probe: |
+      Drucker d = new Drucker();
+      d.Nachfuellen(10);
+      Console.WriteLine(d.Drucke(11));
+      Console.WriteLine(d.Papier);
+    expected: |
+      False
+      10
+  - name: Zu viel Papier
+    hidden: true
+    note: Mehr als 250 Blatt passen nicht hinein, auch nicht in mehreren Schritten.
+    probe: |
+      Drucker d = new Drucker();
+      d.Nachfuellen(200);
+      d.Nachfuellen(200);
+      Console.WriteLine(d.Papier);
+    expected: "250"
+  - name: Unsinnige Zahlen
+    hidden: true
+    note: Mit negativen Zahlen darf niemand den Stand verändern.
+    probe: |
+      Drucker d = new Drucker();
+      d.Nachfuellen(20);
+      d.Nachfuellen(-5);
+      Console.WriteLine(d.Drucke(-3));
+      Console.WriteLine(d.Drucke(0));
+      Console.WriteLine(d.Papier);
+    expected: |
+      False
+      False
+      20
+  - name: Bis zum letzten Blatt
+    hidden: true
+    note: Reicht das Papier genau, wird gedruckt.
+    probe: |
+      Drucker d = new Drucker();
+      d.Nachfuellen(5);
+      Console.WriteLine(d.Drucke(5));
+      Console.WriteLine(d.Papier);
+    expected: |
+      True
+      0
+  - name: Griff ins Papierfach
+    hidden: true
+    note: '`Papier` muss eine Eigenschaft sein, die man von außen lesen, aber nicht setzen kann.'
+    probe: Console.WriteLine(typeof(Drucker).GetProperty("Papier") is { } papier && papier.GetSetMethod() is null);
+    expected: "True"

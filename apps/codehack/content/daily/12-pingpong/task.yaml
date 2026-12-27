@@ -1,0 +1,42 @@
+number: null
+needs: schleifen
+title: Ping und Pong
+goal: Schleife und Rest zusammen
+xp: 70
+lesson: null
+mission: |
+  Lies eine Zahl ein und zähle von 1 bis zu ihr hoch, jede Zahl in einer eigenen Zeile. Dabei gelten drei Regeln:
+
+  Ist die Zahl durch 3 teilbar, steht dort `Ping`. Ist sie durch 5 teilbar, steht dort `Pong`. Ist sie durch beides teilbar, steht dort `PingPong`.
+hints:
+  - 'In der Schleife entscheidest Du für jede Zahl neu, was erscheint.'
+  - 'Prüfe zuerst den Fall, in dem beides stimmt: `i % 3 == 0 && i % 5 == 0`.'
+tests:
+  - name: Bis 5
+    stdin: "5"
+    expected: |
+      1
+      2
+      Ping
+      4
+      Pong
+  - name: Bis 15
+    hidden: true
+    note: Bei der 15 gelten beide Regeln auf einmal.
+    stdin: "15"
+    expected: |
+      1
+      2
+      Ping
+      4
+      Pong
+      Ping
+      7
+      8
+      Ping
+      Pong
+      11
+      Ping
+      13
+      14
+      PingPong

@@ -1,0 +1,47 @@
+number: 8
+title: Zugang erlaubt?
+goal: Mit if und else entscheiden
+xp: 60
+lesson:
+  analogy: |
+    An der Achterbahn steht ein Schild: Wer mindestens 1,40 m groß ist, darf mitfahren. Alle anderen warten unten. Eine Frage, zwei mögliche Wege.
+  term: if und else
+  explanation: |
+    Hinter `if` steht in runden Klammern eine Bedingung. Stimmt sie, läuft der Block in den geschweiften Klammern darunter. Stimmt sie nicht, läuft der Block hinter `else`.
+
+    Vergleichen kannst Du mit `<` (kleiner), `>` (größer), `<=` (höchstens), `>=` (mindestens), `==` (gleich) und `!=` (ungleich).
+  example: |
+    int groesse = 128;
+    if (groesse >= 140)
+    {
+        Console.WriteLine("Einsteigen");
+    }
+    else
+    {
+        Console.WriteLine("Unten warten");
+    }
+mission: |
+  Lies eine Sicherheitsstufe als ganze Zahl ein. In den Serverraum darf, wer mindestens Stufe 3 hat.
+
+  Gib dann `Zugang erlaubt` aus, sonst `Zugang verweigert`.
+hints:
+  - Lies zuerst die Zahl ein, so wie im Bootcamp mit `int.Parse(Console.ReadLine())`.
+  - Mindestens 3 heißt, dass die 3 selbst dazugehört. Welches Vergleichszeichen passt?
+  - 'Die Bedingung lautet `if (stufe >= 3)`. In den ersten Block kommt die Erlaubnis, in den Block hinter `else` die Absage.'
+tests:
+  - name: Stufe 5
+    stdin: "5"
+    expected: Zugang erlaubt
+  - name: Stufe 1
+    stdin: "1"
+    expected: Zugang verweigert
+  - name: Genau an der Grenze
+    hidden: true
+    note: Mindestens heißt, dass der Grenzwert selbst dazugehört.
+    stdin: "3"
+    expected: Zugang erlaubt
+  - name: Knapp daneben
+    hidden: true
+    note: Eine Stufe unter der Grenze reicht nicht.
+    stdin: "2"
+    expected: Zugang verweigert

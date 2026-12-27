@@ -103,9 +103,9 @@ function skylight(kit: Kit) {
   }
 }
 
-/** Steel lining; closed rooms get a door leaf, the workshop stays open. */
+/** Steel lining around every opening. */
 function entrance(kit: Kit, door: Door) {
-  const { span, height: h, side, room } = door;
+  const { span, height: h, side } = door;
   const w = span[1] - span[0];
   const mid = (span[0] + span[1]) / 2;
   const place: Record<Door['side'], [Vec3, number]> = {
@@ -122,17 +122,6 @@ function entrance(kit: Kit, door: Door) {
     kit.box('steel', [t, h, deep], [w / 2 - t / 2, 0, back]);
     kit.box('steel', [w, t, deep], [0, h - t, back]);
     kit.box('steel', [w, 0.012, deep], [0, 0, back]);
-    if (roomById(room).open) return;
-    const leaf = w - 2 * t - 0.008;
-    kit.box('oakDark', [leaf, h - t - 0.012, 0.045], [0, 0.012, -0.055], { across: false });
-    if (room === 'briefkasten') {
-      // front door: tall narrow pane with the night outside
-      kit.box('steel', [0.2, 1.62, 0.052], [0.22, 0.36, -0.054]);
-      kit.box('glass', [0.16, 1.58, 0.058], [0.22, 0.38, -0.054]);
-    }
-    kit.box('steelLight', [0.022, 1.1, 0.022], [-leaf / 2 + 0.09, 0.55, 0.012], { bevel: 0.006 });
-    for (const y of [0.7, 1.48])
-      kit.box('steelLight', [0.014, 0.014, 0.04], [-leaf / 2 + 0.09, y, -0.012]);
   });
   sign(kit, door);
 }

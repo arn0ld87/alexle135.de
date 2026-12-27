@@ -1,0 +1,24 @@
+number: null
+needs: bootcamp
+title: Die Kabelrolle
+goal: Cent in Euro umrechnen
+xp: 40
+lesson: null
+mission: |
+  Netzwerkkabel wird nach Metern verkauft. Lies zwei ganze Zahlen ein, die Länge in Metern und den Preis pro Meter in Cent.
+
+  Gib den Preis in Euro aus. Bei `25` und `90` lautet die Ausgabe `Preis: 22.5 Euro`
+hints:
+  - 'Länge mal Preis ergibt Cent. Für Euro teilst Du durch 100.'
+  - 'Teile durch `100.0`, sonst schneidet C# alles hinter dem Komma ab.'
+tests:
+  - name: 25 Meter zu 90 Cent
+    stdin: "25\n90"
+    expected: |
+      Preis: 22.5 Euro
+  - name: Ein kurzes Stück
+    hidden: true
+    note: Auch kleine Beträge müssen genau stimmen.
+    stdin: "3\n45"
+    expected: |
+      Preis: 1.35 Euro

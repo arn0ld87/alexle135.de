@@ -1,0 +1,30 @@
+number: null
+needs: bootcamp
+title: Wetter in Amerika
+goal: Eine Formel übertragen
+xp: 45
+lesson: null
+mission: |
+  In den USA misst man in Fahrenheit. Die Formel lautet: Celsius mal 9, geteilt durch 5, plus 32.
+
+  Lies eine ganze Zahl in Grad Celsius ein. Bei `21` lautet die Ausgabe `69.8 Fahrenheit`
+hints:
+  - 'Übertrag die Formel Schritt für Schritt, C# rechnet Punkt vor Strich.'
+  - 'Mit `5.0` statt `5` bleiben die Nachkommastellen erhalten.'
+tests:
+  - name: Ein Sommertag
+    stdin: "21"
+    expected: |
+      69.8 Fahrenheit
+  - name: Unter null
+    hidden: true
+    note: Die Formel gilt auch für Minusgrade.
+    stdin: "-7"
+    expected: |
+      19.4 Fahrenheit
+  - name: Kochendes Wasser
+    hidden: true
+    note: Hier geht die Rechnung glatt auf.
+    stdin: "100"
+    expected: |
+      212 Fahrenheit

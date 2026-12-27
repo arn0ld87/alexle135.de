@@ -78,7 +78,7 @@ Alibaba nennt für das Modell 61,7 Prozent auf SWE-bench Pro und stellt daneben 
 
 Zum Tempo gibt es eine Messung von DataCamp: 122 bis 142 Token pro Sekunde auf einer RTX 5090, allerdings mit einer speziell für Nvidia aufbereiteten Datei eines Drittanbieters und nicht mit den GGUF-Dateien aus der Tabelle.
 
-Anleitungen, wie du Qwen3.8 mit Ollama oder llama.cpp startest, gibt es auf Deutsch inzwischen genug, unter anderem direkt bei Unsloth. Die wiederhole ich hier nicht.
+Anleitungen, wie du Qwen3.8 mit Ollama oder llama.cpp startest, gibt es auf Deutsch inzwischen genug, unter anderem direkt bei Unsloth. Die wiederhole ich hier nicht. Ein kleines Modell ohne Grafikkarte zeige ich in [Olala mini 7A1B auf der CPU](/blog/olala-mini-7a1b-cpu-llama-cpp/).
 
 ## Was ich daraus mitnehme
 

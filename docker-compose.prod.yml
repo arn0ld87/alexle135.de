@@ -144,6 +144,40 @@ services:
       - 'traefik.http.routers.alexle135-vmdateien.tls.certresolver=letsencrypt'
       - 'traefik.http.routers.alexle135-vmdateien.service=alexle135'
       - 'traefik.http.routers.alexle135-vmdateien.middlewares=alexle135-headers@docker,alexle135-immutable@docker'
+      # ── CodeHack (apps/codehack) auf eigener Subdomain ──
+      # Das Spiel liegt als statische Dateien im selben Image unter /codehack/. Eigener Host heißt
+      # eigene CSP: strenger als die der Homepage, dazu nur wasm-unsafe-eval für C# im Browser.
+      # Der Text ist identisch zu apps/codehack/scripts/serve.ts (Test: traefik-codehack.test.ts).
+      - 'traefik.http.middlewares.alexle135-codehack-pfad.addprefix.prefix=/codehack'
+      - "traefik.http.middlewares.alexle135-codehack-headers.headers.customResponseHeaders.Content-Security-Policy=default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.stsSeconds=63072000'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.stsIncludeSubdomains=true'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.stsPreload=true'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.forceSTSHeader=true'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.contentTypeNosniff=true'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.referrerPolicy=strict-origin-when-cross-origin'
+      - 'traefik.http.middlewares.alexle135-codehack-headers.headers.permissionsPolicy=camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+      - 'traefik.http.routers.alexle135-codehack.rule=Host(`codehack.alex-schneider.dev`)'
+      - 'traefik.http.routers.alexle135-codehack.entrypoints=websecure'
+      - 'traefik.http.routers.alexle135-codehack.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.alexle135-codehack.service=alexle135'
+      - 'traefik.http.routers.alexle135-codehack.middlewares=alexle135-compress@docker,alexle135-codehack-headers@docker,alexle135-codehack-pfad@docker'
+      # Dateien mit Inhalts-Hash im Namen, sieben Tage wie bei den VM-Dateien oben.
+      - 'traefik.http.routers.alexle135-codehack-dateien.rule=Host(`codehack.alex-schneider.dev`) && (PathPrefix(`/assets/`) || PathRegexp(`^/_framework/.+\.[a-z0-9]{10}\.[a-z]+$$`))'
+      - 'traefik.http.routers.alexle135-codehack-dateien.priority=100'
+      - 'traefik.http.routers.alexle135-codehack-dateien.entrypoints=websecure'
+      - 'traefik.http.routers.alexle135-codehack-dateien.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.alexle135-codehack-dateien.service=alexle135'
+      - 'traefik.http.routers.alexle135-codehack-dateien.middlewares=alexle135-compress@docker,alexle135-codehack-headers@docker,alexle135-immutable@docker,alexle135-codehack-pfad@docker'
+      # Unter der Homepage fehlen dem Spiel die richtigen Pfade und die CSP, also weiterleiten.
+      - 'traefik.http.middlewares.alexle135-codehack-umzug.redirectregex.regex=^https?://[^/]+/codehack.*'
+      - 'traefik.http.middlewares.alexle135-codehack-umzug.redirectregex.replacement=https://codehack.alex-schneider.dev/'
+      - 'traefik.http.routers.alexle135-codehack-umzug.rule=(Host(`alex-schneider.dev`) || Host(`alexle135.de`)) && (Path(`/codehack`) || PathPrefix(`/codehack/`))'
+      - 'traefik.http.routers.alexle135-codehack-umzug.priority=100'
+      - 'traefik.http.routers.alexle135-codehack-umzug.entrypoints=websecure'
+      - 'traefik.http.routers.alexle135-codehack-umzug.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.alexle135-codehack-umzug.service=alexle135'
+      - 'traefik.http.routers.alexle135-codehack-umzug.middlewares=alexle135-codehack-umzug@docker'
 
 networks:
   proxy:

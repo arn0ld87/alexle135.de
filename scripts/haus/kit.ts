@@ -138,9 +138,7 @@ export class Kit {
       surface: name,
       tag: options.tag,
       chart: options.chart,
-      position: Float32Array.from(geometry.attributes.position.array),
-      normal: Float32Array.from(geometry.attributes.normal.array),
-      uv,
+      ...withoutSlivers(geometry.attributes.position.array, geometry.attributes.normal.array, uv),
     });
   }
 
@@ -317,6 +315,58 @@ export class Kit {
   /** Keep visitors out of a rectangle on the floor (world coordinates). */
   block(x: [number, number], z: [number, number]) {
     this.obstacles.push({ x, z });
+  }
+}
+
+/**
+ * Turned and extruded shapes contain triangles without an area where points coincide. They have no
+ * normal, and a single one of them would spread "not a number" through the light of a whole room.
+ */
+function withoutSlivers(position: ArrayLike<number>, normal: ArrayLike<number>, uv: Float32Array) {
+  const out = { position: [] as number[], normal: [] as number[], uv: [] as number[] };
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < position.length; i += 9) {
+    a.fromArray(position, i);
+    b.fromArray(position, i + 3).sub(a);
+    c.fromArray(position, i + 6).sub(a);
+    const face = b.cross(c);
+    if (!(face.length() > 1e-12)) continue;
+    face.normalize();
+    for (let k = 0; k < 3; k++) {
+      const at = i + k * 3;
+      const n = [normal[at], normal[at + 1], normal[at + 2]];
+      const usable = Math.hypot(...n) > 0.5;
+      out.position.push(position[at], position[at + 1], position[at + 2]);
+      out.normal.push(...(usable ? n : face.toArray()));
+      out.uv.push(uv[(at / 3) * 2], uv[(at / 3) * 2 + 1]);
+    }
+  }
+  return {
+    position: Float32Array.from(out.position),
+    normal: Float32Array.from(out.normal),
+    uv: Float32Array.from(out.uv),
+  };
+}
+
+/** Puts parts into another kit at a smaller scale, for models of large things. */
+export class KitScale extends Kit {
+  private readonly target: Kit;
+  private readonly matrix: THREE.Matrix4;
+
+  constructor(target: Kit, scale: number, at: Vec3) {
+    super();
+    this.target = target;
+    this.matrix = new THREE.Matrix4().makeScale(scale, scale, scale).setPosition(...at);
+  }
+
+  override add(
+    name: SurfaceName,
+    source: THREE.BufferGeometry,
+    matrix: THREE.Matrix4,
+    options: PartOptions = {}
+  ): void {
+    const small = source.clone().applyMatrix4(this.matrix.clone().multiply(matrix));
+    this.target.add(name, small, new THREE.Matrix4(), options);
   }
 }
 

@@ -1,0 +1,82 @@
+number: null
+title: Die Architektin
+goal: Ein kleines Modell aus mehreren Klassen
+xp: 180
+lesson: null
+mission: |
+  Die Architektin will ein Rack planen, bevor jemand etwas anschließt. Schreib vier Klassen:
+
+  `Geraet` bekommt einen Namen im Konstruktor und zeigt ihn als `Name`. Die Methode `Watt` gibt `50` zurück und darf ersetzt werden.
+
+  `Server` erbt von `Geraet` und bekommt Name und Zahl der Prozessoren. Er braucht 100 Watt und dazu 80 je Prozessor.
+
+  `Switch` erbt von `Geraet` und bekommt Name und Zahl der Ports. Er braucht 20 Watt und dazu 2 je Port.
+
+  `Rack` bekommt die Zahl seiner Plätze. `Einbauen(Geraet geraet)` gibt `true` zurück, wenn noch Platz war, sonst `false`. `Frei` ist eine Eigenschaft mit der Zahl der freien Plätze. `Leistung()` gibt die Watt aller eingebauten Geräte zusammen zurück.
+hints: []
+tests:
+  - name: Server und Switch
+    probe: |
+      Console.WriteLine(new Server("web", 2).Watt());
+      Console.WriteLine(new Switch("core", 24).Watt());
+      Console.WriteLine(new Geraet("Lampe").Watt());
+    expected: |
+      260
+      68
+      50
+  - name: Einbauen
+    probe: |
+      Rack rack = new Rack(3);
+      Console.WriteLine(rack.Einbauen(new Server("web", 1)));
+      Console.WriteLine(rack.Frei);
+    expected: |
+      True
+      2
+  - name: Die ganze Leistung
+    probe: |
+      Rack rack = new Rack(4);
+      rack.Einbauen(new Server("db", 4));
+      rack.Einbauen(new Switch("s1", 48));
+      rack.Einbauen(new Geraet("Lüfter"));
+      Console.WriteLine(rack.Leistung());
+    expected: "586"
+  - name: Kein Platz mehr
+    hidden: true
+    note: Was nicht mehr hineinpasst, zählt weder beim Platz noch bei der Leistung.
+    probe: |
+      Rack rack = new Rack(1);
+      Console.WriteLine(rack.Einbauen(new Switch("a", 10)));
+      Console.WriteLine(rack.Einbauen(new Server("b", 1)));
+      Console.WriteLine(rack.Frei);
+      Console.WriteLine(rack.Leistung());
+    expected: |
+      True
+      False
+      0
+      40
+  - name: Ein leeres Rack
+    hidden: true
+    note: Ohne Geräte fließt kein Strom.
+    probe: |
+      Rack rack = new Rack(42);
+      Console.WriteLine(rack.Frei);
+      Console.WriteLine(rack.Leistung());
+    expected: |
+      42
+      0
+  - name: Der Name kommt an
+    hidden: true
+    note: Auch Server und Switch haben über `Geraet` einen Namen.
+    probe: |
+      Geraet g = new Server("mail", 1);
+      Console.WriteLine(g.Name);
+      Console.WriteLine(new Switch("s9", 8).Name);
+    expected: |
+      mail
+      s9
+boss:
+  name: Die Architektin
+  seconds: 600
+  intro: |
+    Auf ihrem Tisch liegt kein Code, nur ein großes Blatt mit Kästen und Pfeilen. „Wer verwandt ist, teilt sich die Arbeit“, sagt sie. Zeichne Dir den Plan auf, bevor Du schreibst.
+  victory: Die Architektin legt Dein Blatt über ihres und hält beide gegen das Licht. Die Linien liegen genau aufeinander.

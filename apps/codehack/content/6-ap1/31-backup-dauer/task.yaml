@@ -1,0 +1,43 @@
+number: 31
+title: Wie lange dauert das Backup?
+goal: Mit Bit, Byte und GiB rechnen
+xp: 130
+lesson:
+  analogy: |
+    Ein Rezept aus den USA verlangt Cups und Unzen, Deine Waage zeigt Gramm. Bevor Du etwas vergleichst, rechnest Du alles in dieselbe Einheit um. Sonst wird der Kuchen flach.
+  term: Bit, Byte und GiB
+  explanation: |
+    Dateien misst man in Byte, Leitungen in Bit pro Sekunde. Ein Byte hat 8 Bit.
+
+    1 GB sind genau 1.000.000.000 Byte. 1 GiB rechnet in Schritten von 1024 und ist etwas größer: 1024 mal 1024 mal 1024 Byte. Bei Netzen gilt immer die Tausend: 1 Mbit/s sind 1.000.000 Bit pro Sekunde.
+
+    `Math.Round(zahl, 1)` rundet auf eine Stelle hinter dem Komma. Schreib große Faktoren als Kommazahl, also `1024.0`, sonst passt das Ergebnis nicht mehr in einen `int`.
+  example: |
+    // Wie viele Sekunden brauchen 50 MB bei 100 Mbit/s?
+    double bit = 50 * 1000.0 * 1000.0 * 8;
+    double sekunden = bit / (100 * 1000.0 * 1000.0);
+    Console.WriteLine(Math.Round(sekunden, 1));
+mission: |
+  Schreib eine Methode `BackupMinuten`. Sie bekommt die Größe des Backups in GiB und das Tempo der Leitung in Mbit/s, beides als `double`.
+
+  Sie gibt als `double` zurück, wie viele Minuten die Übertragung dauert, gerundet auf eine Stelle hinter dem Komma.
+
+  `BackupMinuten(100, 1000)` ergibt `14.3`
+hints:
+  - Rechne in drei Schritten, erst GiB in Bit, dann Sekunden, dann Minuten.
+  - Aus GiB werden Bit mit dreimal 1024 und einmal 8. Aus Mbit werden Bit mit 1000 mal 1000.
+  - 'Die Sekunden sind `gib * 1024.0 * 1024.0 * 1024.0 * 8 / (mbit * 1000.0 * 1000.0)`. Teile durch 60 und runde erst ganz am Ende.'
+tests:
+  - name: 100 GiB über Gigabit
+    probe: Console.WriteLine(BackupMinuten(100, 1000));
+    expected: "14.3"
+  - name: Ein kleines Backup
+    hidden: true
+    note: 1 GiB ist mehr als 1 GB. Rechne beim Speicher mit 1024.
+    probe: Console.WriteLine(BackupMinuten(1, 100));
+    expected: "1.4"
+  - name: Eine lange Nacht
+    hidden: true
+    note: Runde erst das Endergebnis, nicht die Zwischenschritte.
+    probe: Console.WriteLine(BackupMinuten(500, 250));
+    expected: "286.3"

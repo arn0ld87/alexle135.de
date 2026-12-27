@@ -4,6 +4,7 @@ metaDescription: 'FiSi GUI prüft Projektantrag und Doku fürs IHK-Abschlussproj
 summary: 'Mein Prüfwerkzeug fürs IHK-Abschlussprojekt findet ohne KI fünf von neun eingebauten Fehlern, mit KI alle neun. Was das heißt, wohin deine Daten gehen und was noch nicht geht.'
 tldr: 'FiSi GUI prüft Antrag und Doku und rechnet die Wirtschaftlichkeit nach, ohne KI, API-Key oder Konto. Fürs Fachgespräch und für inhaltliche Fehler kannst du eine KI dazuschalten. Kostenlos, MIT-Lizenz, noch voller Baustellen.'
 publishedAt: 2026-12-24
+updatedAt: 2026-12-26
 format: 'Projektbericht'
 tags:
   - FiSi
@@ -20,7 +21,7 @@ faq:
   - question: 'Wohin gehen meine Unterlagen?'
     answer: 'Ohne KI verlässt nichts dein Gerät. Mit KI gehen die gewählte Datei und die Projektakte an den Anbieter, den du selbst einträgst, oder an den Anbieter, den dein Claude Code nutzt.'
   - question: 'Funktioniert das auch für andere Kammern als Leipzig?'
-    answer: 'Teilweise. Die Formalien sind auf die IHK zu Leipzig ausgelegt. Für andere Kammern prüft das Programm nur nach der Ausbildungsverordnung.'
+    answer: 'Teilweise. Ausgelegt ist das Programm auf die IHK zu Leipzig. Für die Systemintegration kennt die KI-Unterstützung seit Version 0.5.0 auch die öffentlichen Vorgaben von 16 weiteren Kammern. Sonst gilt die Ausbildungsverordnung.'
   - question: 'Ist FiSi GUI ein Angebot der IHK?'
     answer: 'Nein. Es ist mein eigenes Open-Source-Projekt. Ob deine Arbeit besteht, entscheidet der Prüfungsausschuss.'
 ---
@@ -35,7 +36,7 @@ Meine eigene Abschlussprüfung steht 2027 an. Anfang Dezember habe ich hier den 
 
 Das ist der Normalfall. Kein API-Key, kein Konto, und deine Unterlagen bleiben auf deinem Gerät.
 
-Im Antrag rechnet das Tool die Stunden nach und meldet, was fehlt. In der Doku findet es vergessene Platzhalter, Abbildungen, die im Text nie vorkommen, und Behauptungen ohne Beleg. Floskeln auch. Wo ein Befund an einer bestimmten Zeile hängt, springst du mit einem Klick hin.
+Im Antrag rechnet das Tool die Stunden nach und meldet, was fehlt. Was in den Antrag gehört und wie die Prüfung abläuft, steht auf der Seite [Projektantrag prüfen](/projekte/fisi-gui/). In der Doku findet es vergessene Platzhalter, Abbildungen, die im Text nie vorkommen, und Behauptungen ohne Beleg. Floskeln auch. Wo ein Befund an einer bestimmten Zeile hängt, springst du mit einem Klick hin.
 
 Wer nicht weiß, wo er anfangen soll, schaut in den Fahrplan. Oben steht immer nur der nächste Schritt.
 
@@ -87,7 +88,7 @@ Mit KI gehen die gewählte Datei und die Projektakte an den Anbieter, den du ein
 
 ## Ausprobieren
 
-Die [Web-Beta](https://fisi.alex-schneider.dev/) läuft im Browser, ohne Installation. Bei den [Releases](https://github.com/arn0ld87/FiSi_GUI/releases) liegen Installer für macOS (Apple Silicon), Windows und Linux. Signiert sind die nicht, dein System wird also warnen. Was du dann anklickst, steht in der [README](https://github.com/arn0ld87/FiSi_GUI#loslegen).
+Die [Web-Beta](https://fisi.alex-schneider.dev/) läuft im Browser, ohne Installation. Bei den [Releases](https://github.com/arn0ld87/FiSi_GUI/releases) liegen Installer für macOS, Windows und Linux. Signiert sind die nicht, dein System wird also warnen. Was du dann anklickst, steht in der [README](https://github.com/arn0ld87/FiSi_GUI#loslegen).
 
 Oder aus dem Quelltext, hier für Linux und macOS mit dem Beispielprojekt. Python ab 3.11 reicht:
 
@@ -99,14 +100,14 @@ cp -R facharbeit/probelauf-8021x/. "$demo/"
 python3 facharbeit/gui/fisi-gui.py --project "$demo"
 ```
 
-PDF, DOCX und HTML exportiert nur der lokale Server. Er braucht dafür Pandoc, für PDF auch Typst.
+PDF, DOCX und HTML exportiert die Web-Version nicht, dafür brauchst du eine der Apps. Unter Windows und Linux müssen Python und Claude Code installiert sein. Dazu kommt überall Pandoc, für PDF auch Typst.
 
-Die Screenshots zeigen übrigens die neue Mac-App, nur der Rechner stammt aus der Web-Version. Die Mac-App musst du im Moment noch [selbst bauen](https://github.com/arn0ld87/FiSi_GUI/tree/main/facharbeit/mac), im Installer steckt sie nicht.
+Die Screenshots zeigen übrigens die neue Mac-App, nur der Rechner stammt aus der Web-Version. Seit Version 0.5.0 gibt es sie als Download. Sie braucht macOS 26, einen Mac mit Apple-Chip und Python ab 3.10. Für ältere Macs nimm die Web-Beta.
 
 ## Was noch nicht geht
 
 Verlass dich bei der echten Abgabe noch nicht darauf. Das Tool ist jung und hat Fehler. Null Befunde heißen, dass es nichts gefunden hat. Bestanden hast du damit noch nicht.
 
-Die Formalien kenne ich nur von der IHK zu Leipzig, für alle anderen Kammern prüft es gegen die Ausbildungsverordnung. FIAE, FIDP und FIDV kannst du auswählen, aber was Prüfer dort gern bemängeln, weiß ich schlicht nicht.
+Ausgelegt ist es auf die IHK zu Leipzig, Fristen und Checklisten kommen nur von dort. Seit Version 0.5.0 kennt die KI-Unterstützung für die Systemintegration die öffentlichen Vorgaben von 16 weiteren Kammern. Für alle anderen gilt die Ausbildungsverordnung. FIAE, FIDP und FIDV kannst du auswählen, aber was Prüfer dort gern bemängeln, weiß ich schlicht nicht.
 
 Wenn deine Kammer etwas anders will, schreib mir ein [Issue](https://github.com/arn0ld87/FiSi_GUI/issues/new/choose), am liebsten mit der Stelle aus dem Merkblatt.

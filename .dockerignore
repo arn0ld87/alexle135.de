@@ -13,3 +13,5 @@ coverage
 .agents
 .vscode
 docs
+# Quellcode von CodeHack; das Image braucht nur die gebaute Fassung in public/codehack.
+apps

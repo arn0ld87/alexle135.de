@@ -133,6 +133,8 @@ Rechne außerdem mit dem Verbrauch. Das README warnt, dass der Agenten-Modus deu
 
 Als Modell hing bei mir Olala mini 7A1B über `llama-server` daran, auf 4 CPU-Kernen ohne Grafikkarte. Die Antwort war richtig und brauchte knapp sieben Minuten. Für einen Agenten dieser Größe willst du also eine Grafikkarte oder eine API.
 
+Dasselbe Prinzip für einen anderen Agenten zeigt [Claude Code im DevContainer](/blog/claude-code-im-devcontainer-absichern/).
+
 ## Die Sandbox ohne Container
 
 Wer CowAgent direkt auf dem Rechner installiert, bekommt eine zusätzliche Schutzschicht, die ab Werk aus ist. In der `config.json`:

@@ -5,6 +5,7 @@
 const FEATURED: readonly string[] = [
   'fisi-gui',
   'linux-krimi-staffel-2',
+  '3d-haus',
   'terminal-missionen',
   'csharp-trainer',
   'ticket-routing',

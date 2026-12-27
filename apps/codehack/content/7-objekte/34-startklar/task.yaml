@@ -1,0 +1,80 @@
+number: 34
+title: Startklar
+goal: Objekte mit einem Konstruktor vorbereiten
+xp: 120
+lesson:
+  analogy: |
+    Im Autohaus bekommst Du kein Auto ohne Motor und Kennzeichen, das Du später selbst einbaust. Bei der Übergabe ist alles dran, was zum Fahren nötig ist.
+  term: Konstruktor
+  explanation: |
+    Der Konstruktor läuft automatisch, sobald ein Objekt mit `new` entsteht. Er heißt genau wie die Klasse und hat keinen Rückgabetyp, auch kein `void`.
+
+    Seine Parameter machen Angaben zur Pflicht. `new Auto()` ohne Kennzeichen lässt der Compiler dann nicht mehr zu.
+  example: |
+    Auto meins = new Auto("L-AX 135");
+    meins.Fahre(20);
+    Console.WriteLine($"{meins.Kennzeichen}: {meins.Kilometer} km");
+
+    class Auto
+    {
+        public string Kennzeichen { get; set; }
+        public int Kilometer { get; set; }
+
+        public Auto(string kennzeichen)
+        {
+            Kennzeichen = kennzeichen;
+            Kilometer = 0;
+        }
+
+        public void Fahre(int strecke)
+        {
+            Kilometer += strecke;
+        }
+    }
+mission: |
+  Schreib eine Klasse `Dienst`. Ein Dienst ist ein Programm, das im Hintergrund läuft, zum Beispiel ein Webserver.
+
+  Der Konstruktor bekommt den Namen als `string` und den Port als `int`. Ein neuer Dienst ist immer aus.
+
+  Die Methoden `Starte` und `Stoppe` schalten ihn ein und aus. `Status` gibt einen `string` zurück, für `new Dienst("web", 443)` erst `web auf Port 443: aus` und nach dem Starten `web auf Port 443: läuft`.
+hints:
+  - Du brauchst drei Eigenschaften, Name, Port und eine vom Typ `bool` für an oder aus.
+  - '`Starte` und `Stoppe` geben nichts zurück, sie sind `void`. Sie ändern nur den `bool`.'
+  - 'Der Konstruktor lautet `public Dienst(string name, int port)`. In `Status` wählst Du mit `if` zwischen `läuft` und `aus`.'
+tests:
+  - name: Einschalten
+    probe: |
+      Dienst web = new Dienst("web", 443);
+      Console.WriteLine(web.Status());
+      web.Starte();
+      Console.WriteLine(web.Status());
+    expected: |
+      web auf Port 443: aus
+      web auf Port 443: läuft
+  - name: An und wieder aus
+    hidden: true
+    note: Nach `Stoppe` ist der Dienst wieder aus.
+    probe: |
+      Dienst dns = new Dienst("dns", 53);
+      dns.Starte();
+      dns.Stoppe();
+      Console.WriteLine(dns.Status());
+    expected: "dns auf Port 53: aus"
+  - name: Zweimal starten
+    hidden: true
+    note: Wer einen laufenden Dienst noch einmal startet, schaltet ihn nicht aus.
+    probe: |
+      Dienst mail = new Dienst("mail", 25);
+      mail.Starte();
+      mail.Starte();
+      Console.WriteLine(mail.Status());
+    expected: "mail auf Port 25: läuft"
+  - name: Zwei Dienste
+    hidden: true
+    note: Startet ein Dienst, bleiben die anderen, wie sie sind.
+    probe: |
+      Dienst a = new Dienst("a", 1);
+      Dienst b = new Dienst("b", 2);
+      a.Starte();
+      Console.WriteLine(b.Status());
+    expected: "b auf Port 2: aus"

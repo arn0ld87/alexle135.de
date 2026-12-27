@@ -22,7 +22,7 @@ faq:
     answer: Ja. Weil jj im Hintergrund normale Git-Commits und -Branches erzeugt, sieht dein Team auf GitHub nichts Ungewöhnliches. Du kannst jj allein für dich nutzen, ohne dass es jemanden stört.
 ---
 
-Ich habe Git nie gehasst. Ich habe nur irgendwann gemerkt, wie viel von meiner mentalen Energie in den Staging-Bereich, in `git stash` und in das Aufräumen verkorkster Rebases fließt. Das ist kein Lernproblem. Ich kann Git. Es ist einfach ein Werkzeug mit viel Zustand, den man im Kopf halten muss.
+Ich habe Git nie gehasst. Ich habe nur irgendwann gemerkt, wie viel von meiner mentalen Energie in den Staging-Bereich, in `git stash` und in das Aufräumen verkorkster Rebases fließt. Das ist kein Lernproblem. Ich kann Git, meinen [Git-Workflow](/blog/git-workflow-einsteiger-branching-merge/) habe ich hier beschrieben. Es ist einfach ein Werkzeug mit viel Zustand, den man im Kopf halten muss.
 
 Jujutsu, kurz jj, räumt mit einem Teil davon auf. Das Projekt liegt bei knapp 30.000 Sternen auf GitHub, wird intern bei Google benutzt und landet regelmäßig auf der Hacker-News-Startseite, weil immer wieder jemand schreibt, dass er nach Jahren von Git weg ist. Das Beste daran: Du musst nichts wegwerfen, um es auszuprobieren. jj setzt sich auf dein vorhandenes Git-Repo.
 

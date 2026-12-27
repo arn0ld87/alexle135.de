@@ -58,6 +58,11 @@ export const SURFACES = define({
   petrol: { color: '#28444f', rough: 0.6 },
   slate: { color: '#39454e', rough: 0.6 },
   rust: { color: '#6d4434', rough: 0.7 },
+  fabric: { color: '#5e666c', rough: 0.95 },
+  tile: { color: '#6c7175', rough: 0.45 },
+  orange: { color: '#a8552f', rough: 0.55 },
+  /** Lamp shade with the light on behind it. */
+  shade: { color: '#e2b98a', rough: 1, glow: 0.62 },
   leaf: { color: '#3f5a3c', rough: 0.7 },
   // filled at runtime
   label: { color: '#ffffff', rough: 0.7, content: 'label' },

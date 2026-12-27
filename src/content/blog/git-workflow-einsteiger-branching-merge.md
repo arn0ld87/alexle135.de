@@ -483,7 +483,7 @@ Saubere Feature-Entwicklung, sichere Experimente, entspannte Teamarbeit.
 **Lohnt sich?** Absolut. Git ist Standard in der IT.
 
 **Mein Tipp:**
-Fang klein an. Ein Feature, ein Branch. Dann steigern.
+Fang klein an. Ein Feature, ein Branch. Dann steigern. Wenn dich Staging und Stash irgendwann nerven, probier [Jujutsu](/blog/jujutsu-jj-statt-git/), das setzt auf deinem Git-Repo auf.
 
 Bei Fragen schreib mir: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CodeHack: Prototyp der C#-Ausführung</title>
+    <link rel="stylesheet" href="/src/prototype.css" />
+  </head>
+  <body>
+    <main>
+      <h1>C# im Browser</h1>
+      <p id="status" role="status">C# wird geladen …</p>
+      <label for="code">Dein Code</label>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="9"></textarea>
+      <label for="stdin">Eingabe</label>
+      <textarea id="stdin" rows="2">Mia</textarea>
+      <div class="actions">
+        <button id="run" disabled>Ausführen</button>
+        <button id="measure" disabled>Messung starten</button>
+      </div>
+      <pre id="output" tabindex="0" aria-label="Ausgabe"></pre>
+      <p class="note">Die Messung vergleicht zwei Fassungen und kann auf dem Handy einige Minuten dauern. Lass die Seite so lange offen. Sie schickt ihr Ergebnis nur an den Mac, der diese Seite ausliefert.</p>
+    </main>
+    <script type="module" src="/src/prototype.ts"></script>
+  </body>
+</html>

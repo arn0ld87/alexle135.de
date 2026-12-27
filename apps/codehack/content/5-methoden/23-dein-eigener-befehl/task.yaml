@@ -1,0 +1,50 @@
+number: 23
+title: Dein eigener Befehl
+goal: Eine Methode schreiben und aufrufen
+xp: 90
+lesson:
+  analogy: |
+    Du sagst zu Hause nur „Tisch decken“, und alle wissen, was zu tun ist: Teller, Besteck, Gläser. Einmal erklärt, reicht ab dann der kurze Name.
+  term: Methode
+  explanation: |
+    Eine Methode ist ein Block Code mit einem Namen. `void` davor heißt, dass sie nur etwas tut und kein Ergebnis zurückgibt.
+
+    Das Schreiben allein bewirkt noch nichts. Erst wenn Du die Methode mit ihrem Namen und runden Klammern aufrufst, läuft sie, und zwar so oft Du willst.
+  example: |
+    Gruss();
+    Gruss();
+
+    void Gruss()
+    {
+        Console.WriteLine("Hallo!");
+        Console.WriteLine("Schön, dass Du da bist.");
+    }
+mission: |
+  Schreib eine Methode `Trennlinie`, die eine Zeile aus zehn Minuszeichen ausgibt: `----------`
+
+  Benutze sie dann, um diesen Statusbericht einzurahmen, einmal darüber und einmal darunter:
+
+  `Alles läuft`
+hints:
+  - Die Methode sieht aus wie im Beispiel, nur mit anderem Namen und einer einzigen Ausgabe.
+  - Das Programm darüber besteht aus drei Zeilen, dem Aufruf, dem Text und noch einem Aufruf.
+  - 'Der Kopf der Methode lautet `void Trennlinie()`, ein Aufruf lautet `Trennlinie();`.'
+tests:
+  - name: Der Statusbericht
+    expected: |
+      ----------
+      Alles läuft
+      ----------
+  - name: Deine Methode allein
+    hidden: true
+    note: Ich habe nur `Trennlinie()` aufgerufen. Die Methode muss genau so heißen und genau eine Linie ausgeben.
+    probe: |
+      Trennlinie();
+      Console.WriteLine("Test");
+      Trennlinie();
+      Trennlinie();
+    expected: |
+      ----------
+      Test
+      ----------
+      ----------

@@ -1,0 +1,46 @@
+number: null
+needs: entscheidungen
+title: Die Kinokasse
+goal: Preise nach Alter
+xp: 50
+lesson: null
+mission: |
+  Lies das Alter einer Person ein und gib den Eintritt aus, zum Beispiel `Eintritt: 7 Euro`
+
+  Unter 6 Jahren kostet es 0 Euro, unter 18 sind es 7, ab 65 sind es 8. Alle anderen zahlen 11.
+hints:
+  - 'Prüfe die Fälle der Reihe nach mit `if` und `else if`.'
+  - 'Beginne mit `alter < 6`, dann `alter < 18`, dann `alter >= 65`.'
+tests:
+  - name: Mit 12
+    stdin: "12"
+    expected: |
+      Eintritt: 7 Euro
+  - name: Mit 30
+    stdin: "30"
+    expected: |
+      Eintritt: 11 Euro
+  - name: Am 6. Geburtstag
+    hidden: true
+    note: Unter 6 schließt die 6 nicht ein.
+    stdin: "6"
+    expected: |
+      Eintritt: 7 Euro
+  - name: Am 18. Geburtstag
+    hidden: true
+    note: Unter 18 schließt die 18 nicht ein.
+    stdin: "18"
+    expected: |
+      Eintritt: 11 Euro
+  - name: Mit 65
+    hidden: true
+    note: Ab 65 schließt die 65 ein.
+    stdin: "65"
+    expected: |
+      Eintritt: 8 Euro
+  - name: Ein Kleinkind
+    hidden: true
+    note: Kleine Kinder zahlen nichts.
+    stdin: "3"
+    expected: |
+      Eintritt: 0 Euro

@@ -1,0 +1,38 @@
+number: 7
+title: Wie lange lädt das?
+goal: Mit Kommazahlen teilen
+xp: 60
+lesson:
+  analogy: |
+    Zwei Leute teilen sich fünf Brötchen. Wer nur ganze Brötchen kennt, gibt jedem zwei, und eins bleibt liegen. Mit einem Messer bekommt jeder zweieinhalb.
+  term: double
+  explanation: |
+    `int` ist die Welt ohne Messer. Bei `5 / 2` schneidet C# alles hinter dem Komma ab, heraus kommt `2`.
+
+    Für Kommazahlen gibt es den Typ `double`. Sobald eine der beiden Zahlen ein `double` ist, rechnet C# genau. In C# schreibst Du dabei einen Punkt statt eines Kommas, also `2.5`.
+  example: |
+    double broetchen = 5;
+    int leute = 2;
+    Console.WriteLine(broetchen / leute);
+mission: |
+  Lies zwei ganze Zahlen ein, erst die Größe einer Datei in Megabyte, dann das Tempo in Megabyte pro Sekunde.
+
+  Gib aus, wie viele Sekunden der Download dauert. Bei `100` und `8` sind das `12.5`.
+hints:
+  - Die Dauer ist die Größe geteilt durch das Tempo.
+  - Kommt `12` statt `12.5` heraus, sind beide Zahlen `int`. Mindestens eine muss `double` sein.
+  - 'Das Einlesen kann so aussehen: `double groesse = int.Parse(Console.ReadLine());`'
+tests:
+  - name: 100 Megabyte mit Tempo 8
+    stdin: "100\n8"
+    expected: "12.5"
+  - name: Eine kleine Datei
+    hidden: true
+    note: Die Datei ist kleiner als das Tempo, der Download dauert also weniger als eine Sekunde.
+    stdin: "3\n4"
+    expected: "0.75"
+  - name: Es geht glatt auf
+    hidden: true
+    note: Hier kommt eine ganze Zahl heraus.
+    stdin: "900\n30"
+    expected: "30"

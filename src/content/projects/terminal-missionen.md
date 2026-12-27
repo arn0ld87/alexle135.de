@@ -32,13 +32,26 @@ trailer:
     - 'Ein Linux-Krimi, Staffel 1: Fall Kehrwoche. Ein Spiel mit echtem Linux: acht Episoden, eine Rätselgeschichte. Jetzt im Browser spielen.'
 publishedAt: 2026-10-23
 featured: true
+landingpage:
+  titel: 'Linux lernen im Browser: ein Krimi im echten Terminal'
+  beschreibung: 'Linux lernen ohne Installation: Du löst einen Fall in einem echten Alpine Linux, direkt im Browser. Acht Episoden, kostenlos, ohne Konto.'
+  einstieg: 'Du übernimmst einen Linux-Server, auf dem nachts etwas aufräumt, das keiner bestellt hat. Den Fall löst du mit echten Befehlen in einem echten Alpine Linux. Es läuft im Browser, ohne Installation und ohne Konto.'
 appUrl: '/projekte/terminal-missionen/app/'
+appLabel: 'Ersten Tag starten'
 objekt: besen
 ---
 
 ## Was das ist
 
 Staffel 1 heißt „Fall Kehrwoche“: Nachts um 03:12 spielt Alex' Server verrückt, und alle Spuren führen zu kehrwoche, seinem eigenen Aufräum-Programm. Ein „Erster Tag“ und acht Episoden führen dich von der vollen Festplatte bis zur Frage, wer kehrwoche den Auftrag gegeben hat, ohne Installation und ohne Konto.
+
+## Für wen das passt
+
+Der „Erste Tag“ fängt bei null an und zeigt die Bedienung. Wenn du noch nie ein Terminal offen hattest, lies vorher kurz [die zehn wichtigsten Linux-Befehle](/blog/linux-befehle-fuer-einsteiger/) und leg dann los.
+
+Kaputt machen kannst du nichts. Das Linux läuft in deinem Browser-Tab und hat keine Verbindung zu deinem Rechner oder zum Netz.
+
+Danach geht es um das, was auf Servern wirklich vorkommt: volle Festplatten, fehlende Rechte, fremde Logins, Cronjobs und Git. Es zählt, ob das Problem gelöst ist. Welchen Befehl du dafür nimmst, ist deine Sache.
 
 ## Die Episoden
 
@@ -81,6 +94,20 @@ Browser (React, xterm.js)
 Geprüft wird der Zustand, nicht der Befehl. Ob du `mkdir -p` tippst oder zwei einzelne `mkdir`, ist egal. Der Agent schaut nach, ob das Verzeichnis existiert, ob die Datei den richtigen Inhalt hat oder ob der Commit im Repo liegt. Jeder Weg zum Ziel zählt.
 
 Die VM hat kein Netzwerk, und es gibt kein Backend. Den Fortschritt speichert der Browser lokal, auf meinem Server landet nichts davon.
+
+## Häufige Fragen
+
+### Ist das ein echtes Linux?
+
+Ja, ein Alpine Linux in einem Emulator. Befehle wie `ls`, `grep` oder `chmod` sind die echten Programme und keine nachgebaute Antwort.
+
+### Was mache ich nach Staffel 1?
+
+[Staffel 2](/projekte/linux-krimi-staffel-2/) ist schwerer und geht in Richtung Sicherheit. Wer lieber mit eigenen Servern weitermacht, findet im [FISI-Lernpfad](/fisi/) die Anleitungen zu SSH, systemd und Docker.
+
+### Gibt es das auch für Windows?
+
+Ja, die [Windows Terminal Missionen](/projekte/windows-terminal-missionen/) üben CMD und PowerShell.
 
 ## Was ich dabei gelernt habe
 

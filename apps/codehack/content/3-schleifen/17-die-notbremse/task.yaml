@@ -1,0 +1,62 @@
+number: 17
+title: Die Notbremse
+goal: Runden überspringen und abbrechen
+xp: 85
+lesson:
+  analogy: |
+    Du hörst eine Playlist. Ein Lied gefällt Dir nicht, also springst Du zum nächsten. Klingelt es an der Tür, machst Du die Musik ganz aus.
+  term: break und continue
+  explanation: |
+    `continue` beendet nur die aktuelle Runde, die Schleife macht mit der nächsten weiter. `break` beendet die ganze Schleife sofort.
+
+    Oft steht davor `while (true)`: eine Schleife ohne eigenes Ende, die erst ein `break` anhält.
+  example: |
+    for (int lied = 1; lied <= 10; lied++)
+    {
+        if (lied == 2)
+        {
+            continue;
+        }
+        if (lied == 5)
+        {
+            break;
+        }
+        Console.WriteLine($"Lied {lied}");
+    }
+mission: |
+  Ein Sensor schickt Temperaturen, jede in einer eigenen Zeile. Gib jeden Messwert wieder aus, mit drei Ausnahmen:
+
+  Werte unter 0 sind Messfehler. Überspring sie.
+
+  Ab 90 Grad gibst Du statt des Werts `Not-Aus` aus und hörst sofort auf.
+
+  Kommt die Zeile `ende`, hörst Du ohne weitere Ausgabe auf.
+hints:
+  - Beginne mit `while (true)` und lies in jeder Runde eine Zeile als Text ein.
+  - Prüfe zuerst auf `ende`. Erst danach kannst Du den Text mit `int.Parse` umwandeln.
+  - 'Unter 0 kommt `continue;`. Ab 90 erst die Ausgabe, dann `break;`. Ganz unten im Block gibst Du den normalen Wert aus.'
+tests:
+  - name: Es wird heiß
+    stdin: "40\n-5\n60\n95\n50\nende"
+    expected: |
+      40
+      60
+      Not-Aus
+  - name: Ein ruhiger Tag
+    stdin: "21\n22\nende"
+    expected: |
+      21
+      22
+  - name: Genau an den Grenzen
+    hidden: true
+    note: 0 Grad sind ein gültiger Wert, und 90 Grad lösen schon den Not-Aus aus.
+    stdin: "0\n89\n90\n10\nende"
+    expected: |
+      0
+      89
+      Not-Aus
+  - name: Lauter Messfehler, dann ein Wert
+    hidden: true
+    note: Nach einem Messfehler muss es weitergehen.
+    stdin: "-1\n-20\n-3\n35\nende"
+    expected: "35"

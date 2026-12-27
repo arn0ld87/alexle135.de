@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Manueller Deploy ohne GitHub Actions (Notweg, solange Actions nicht laufen).
 #
-# Läuft auf deiner Maschine, baut dort aber nichts: Es steuert nur per SSH.
+# Läuft auf deiner Maschine und baut dort nur CodeHack, den Rest steuert es per SSH.
 #   1. Build-Host (x86_64, Default gns3) baut die Missions-Assets (i386-Stage).
+#      CodeHack (apps/codehack) baut deine Maschine selbst; braucht Node 26 und das .NET SDK.
 #   2. Quellstand (git archive) und Assets gehen als Build-Kontext auf den Server.
 #   3. Der Server baut das Image nativ als ghcr.io/arn0ld87/alexle-vsco:<sha12>.
 #   4. Neustart wie in deploy.yml: last-healthy sichern, compose up, Health-Gate.
@@ -32,6 +33,11 @@ echo "== 1/5 Missions-Assets auf ${BUILD_HOST} bauen"
 git archive "${SHA}" | ssh "${BUILD_HOST}" "set -e; rm -rf ~/${BUILD_DIR}; mkdir -p ~/${BUILD_DIR}
   tar -x -C ~/${BUILD_DIR}; cd ~/${BUILD_DIR}; git init -q; bash scripts/mission-image/build.sh >&2"
 
+SPIEL=$(mktemp -d)
+trap 'rm -rf "${SPIEL}"' EXIT
+git archive "${SHA}" apps/codehack scripts/build-codehack.sh | tar -x -C "${SPIEL}"
+bash "${SPIEL}/scripts/build-codehack.sh"
+
 # Serversperre (dieselbe wie in deploy.yml) bis nach Smoke/Rollback: Nie zwei
 # Deploys gleichzeitig zwischen last-healthy-Snapshot, Neustart und Rollback.
 LOCK="${SRC_DIR}/.deploy-state/lock"
@@ -39,12 +45,13 @@ if ! ssh "${PROD_HOST}" "mkdir -p '${SRC_DIR}/.deploy-state' && mkdir '${LOCK}' 
   echo "ERROR: Ein anderer Deploy läuft ($(ssh "${PROD_HOST}" "cat '${LOCK}/owner' 2>/dev/null")). Hängt die Sperre, auf dem Server ${LOCK} löschen." >&2
   exit 1
 fi
-trap 'ssh "${PROD_HOST}" "rm -rf '"'${LOCK}'"'"' EXIT
+trap 'rm -rf "${SPIEL}"; ssh "${PROD_HOST}" "rm -rf '"'${LOCK}'"'"' EXIT
 
 echo "== 2/5 Build-Kontext nach ${PROD_HOST}"
 ssh "${PROD_HOST}" "rm -rf '${CTX}' && mkdir -p '${CTX}'"
 git archive "${SHA}" | ssh "${PROD_HOST}" "tar -x -C '${CTX}'"
 ssh "${BUILD_HOST}" "tar -C ~/${BUILD_DIR} -cf - public/missions/linux" | ssh "${PROD_HOST}" "tar -x -C '${CTX}'"
+tar -C "${SPIEL}" -cf - public/codehack | ssh "${PROD_HOST}" "tar -x -C '${CTX}'"
 ssh "${BUILD_HOST}" "rm -rf ~/${BUILD_DIR}"
 # Wie der Sync-Schritt in deploy.yml: nur Compose-Datei und Rollback-Skript.
 git archive "${SHA}" docker-compose.prod.yml scripts/rollback.sh | ssh "${PROD_HOST}" "tar -x -C '${SRC_DIR}'"

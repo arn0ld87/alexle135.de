@@ -1,0 +1,79 @@
+number: 36
+title: Die Gerätefamilie
+goal: Von einer Klasse erben
+xp: 140
+lesson:
+  analogy: |
+    Alle in einer Familie heißen gleich und haben dieselbe Nase. Trotzdem grüßt jeder auf seine Art. Was gemeinsam ist, muss man nicht für jeden neu erfinden.
+  term: Vererbung
+  explanation: |
+    `class Katze : Tier` heißt: Eine Katze ist ein Tier und bekommt alles, was ein Tier hat. Mit `: base(name)` reicht ihr Konstruktor Angaben an den von `Tier` weiter.
+
+    Soll sich eine Methode ändern dürfen, steht in der oberen Klasse `virtual` davor. Die untere ersetzt sie mit `override`. Ab dann gilt immer die Fassung des tatsächlichen Objekts, auch wenn die Variable nur `Tier` heißt.
+  example: |
+    Tier tier = new Katze("Mimi");
+    Console.WriteLine(tier.Ruf());
+
+    class Tier
+    {
+        public string Name { get; }
+
+        public Tier(string name)
+        {
+            Name = name;
+        }
+
+        public virtual string Ruf()
+        {
+            return $"{Name} schweigt";
+        }
+    }
+
+    class Katze : Tier
+    {
+        public Katze(string name) : base(name)
+        {
+        }
+
+        public override string Ruf()
+        {
+            return $"{Name} sagt Miau";
+        }
+    }
+mission: |
+  Die Klasse `Geraet` gibt es schon. Bau sie so um, dass andere Klassen `Aufgabe` ersetzen dürfen, und leite zwei Klassen davon ab:
+
+  `Router` bekommt im Konstruktor einen Namen. Seine Aufgabe lautet zum Beispiel `r1 verbindet Netze`.
+
+  `Switch` bekommt einen Namen und die Zahl seiner Ports. Seine Aufgabe lautet zum Beispiel `s1 verbindet 24 Geräte`.
+hints:
+  - In `Geraet` fehlt nur ein einziges Wort vor dem `string` von `Aufgabe`.
+  - Der `Switch` reicht nur den Namen nach oben weiter. Die Zahl der Ports merkt er sich selbst.
+  - 'Der Konstruktor lautet `public Switch(string name, int ports) : base(name)`, die Methode `public override string Aufgabe()`.'
+tests:
+  - name: Router und Switch
+    probe: |
+      Router r = new Router("r1");
+      Switch s = new Switch("s1", 24);
+      Console.WriteLine(r.Aufgabe());
+      Console.WriteLine(s.Aufgabe());
+    expected: |
+      r1 verbindet Netze
+      s1 verbindet 24 Geräte
+  - name: Alle in einer Liste
+    hidden: true
+    note: Ich habe alle Geräte in eine `List<Geraet>` gelegt. Das klappt nur mit Vererbung, `virtual` und `override`.
+    probe: |
+      List<Geraet> netz = new List<Geraet> { new Switch("core", 48), new Geraet("Kiste"), new Router("gate") };
+      foreach (Geraet g in netz) Console.WriteLine(g.Aufgabe());
+    expected: |
+      core verbindet 48 Geräte
+      Kiste steht nur da
+      gate verbindet Netze
+  - name: Der geerbte Name
+    hidden: true
+    note: Der Name gehört zu `Geraet` und muss dort ankommen.
+    probe: |
+      Geraet g = new Switch("etage2", 8);
+      Console.WriteLine(g.Name);
+    expected: etage2

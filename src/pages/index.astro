@@ -9,6 +9,7 @@ import Hero from '../components/home/Hero.astro';
 import LogoAnimation from '../components/site/LogoAnimation.astro';
 import FisiTool from '../components/home/FisiTool.astro';
 import LinuxKrimi from '../components/home/LinuxKrimi.astro';
+import House from '../components/home/House.astro';
 import Tools from '../components/home/Tools.astro';
 import Themes from '../components/home/Themes.astro';
 import About from '../components/home/About.astro';
@@ -71,6 +72,7 @@ const blogRows = selectPosts(publishedPosts, 5);
     <Hero />
     <FisiTool />
     {krimi && <LinuxKrimi project={krimi} />}
+    <House />
     <Tools rows={toolRows} />
     <Themes />
     <About />

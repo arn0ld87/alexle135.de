@@ -1,0 +1,45 @@
+number: null
+title: Der Türsteher
+goal: Alles aus dem Bootcamp zusammen
+xp: 100
+lesson: null
+mission: |
+  Der Türsteher will für jede Person einen Zettel. Lies drei Zeilen ein: den Namen, die Zahl der Geräte und die Minuten, die der Besuch dauern darf.
+
+  Gib zwei Zeilen aus. Bei `Mia`, `4` und `30` steht auf dem Zettel:
+
+  `Zutritt für Mia`
+
+  `4 Geräte, 7.5 Minuten pro Gerät`
+hints: []
+tests:
+  - name: Mia mit 4 Geräten
+    stdin: "Mia\n4\n30"
+    expected: |
+      Zutritt für Mia
+      4 Geräte, 7.5 Minuten pro Gerät
+  - name: Tarek mit 5 Geräten
+    stdin: "Tarek\n5\n60"
+    expected: |
+      Zutritt für Tarek
+      5 Geräte, 12 Minuten pro Gerät
+  - name: Wenig Zeit, viele Geräte
+    hidden: true
+    note: Pro Gerät bleibt weniger als eine Minute. Auch das muss genau stimmen.
+    stdin: "Lena\n8\n6"
+    expected: |
+      Zutritt für Lena
+      8 Geräte, 0.75 Minuten pro Gerät
+  - name: Ein Name aus zwei Teilen
+    hidden: true
+    note: Der Name enthält ein Leerzeichen.
+    stdin: "Anh Tuan\n16\n40"
+    expected: |
+      Zutritt für Anh Tuan
+      16 Geräte, 2.5 Minuten pro Gerät
+boss:
+  name: Der Türsteher
+  seconds: 600
+  intro: |
+    Vor dem Serverraum steht einer, der keine Ausnahmen macht. Er kennt nur seinen Zettel, und der muss stimmen. Jeder bestandene Test zieht einen Riegel aus der Tür.
+  victory: Der Türsteher liest den Zettel zweimal. Dann tritt er zur Seite.

@@ -1,0 +1,41 @@
+number: 15
+title: Alle Pakete zählen
+goal: Eine Summe aufbauen
+xp: 80
+lesson:
+  analogy: |
+    An der Kasse wird ein Teil nach dem anderen gescannt. Die Anzeige beginnt bei null, und mit jedem Piep kommt ein Preis dazu. Am Ende steht dort die Summe.
+  term: Summe aufbauen
+  explanation: |
+    Leg vor der Schleife eine Variable mit dem Wert 0 an. In jeder Runde rechnest Du den neuen Wert dazu. `summe += wert;` ist die Kurzform für `summe = summe + wert;`.
+
+    Die Variable muss vor der Schleife stehen. Stünde sie im Block, begänne sie jede Runde neu bei 0.
+  example: |
+    int summe = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        summe += i;
+    }
+    Console.WriteLine(summe);
+mission: |
+  Lies zuerst ein, wie viele Datenpakete kommen. Danach folgt für jedes Paket eine Zeile mit seiner Größe in Kilobyte.
+
+  Gib zum Schluss die Gesamtgröße aus. Bei drei Paketen mit `10`, `20` und `5` steht dort `Summe: 35`
+hints:
+  - Die erste Zahl sagt Dir, wie oft die Schleife laufen muss.
+  - In jeder Runde liest Du genau eine Größe ein und rechnest sie zur Summe.
+  - 'Im Block steht `summe += int.Parse(Console.ReadLine());`. Die Ausgabe kommt hinter die Schleife.'
+tests:
+  - name: Drei Pakete
+    stdin: "3\n10\n20\n5"
+    expected: "Summe: 35"
+  - name: Mehr Pakete
+    hidden: true
+    note: Die Zahl der Pakete kommt aus der ersten Zeile.
+    stdin: "6\n100\n250\n1\n9\n40\n600"
+    expected: "Summe: 1000"
+  - name: Kein einziges Paket
+    hidden: true
+    note: Kommen null Pakete, folgt auch keine weitere Zeile. Die Summe ist dann 0.
+    stdin: "0"
+    expected: "Summe: 0"

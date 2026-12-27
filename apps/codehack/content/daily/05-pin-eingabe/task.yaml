@@ -1,0 +1,34 @@
+number: null
+needs: entscheidungen
+title: Die PIN-Eingabe
+goal: Zwei Prüfungen in der richtigen Reihenfolge
+xp: 55
+lesson: null
+mission: |
+  Lies drei Zeilen ein: die eingetippte PIN, die richtige PIN und die Zahl der bisherigen Fehlversuche.
+
+  Ab 3 Fehlversuchen heißt es immer `Gesperrt`. Sonst erscheint `Willkommen`, wenn die PIN stimmt, oder `Falsche PIN`.
+hints:
+  - 'Die Sperre geht vor. Prüfe sie zuerst.'
+  - 'Texte vergleichst Du mit `==`, zum Beispiel `eingabe == pin`. So bleiben auch führende Nullen erhalten.'
+tests:
+  - name: Richtige PIN
+    stdin: "4711\n4711\n0"
+    expected: |
+      Willkommen
+  - name: Vertippt
+    stdin: "4712\n4711\n1"
+    expected: |
+      Falsche PIN
+  - name: Richtig, aber zu spät
+    hidden: true
+    note: Nach drei Fehlversuchen hilft auch die richtige PIN nicht mehr.
+    stdin: "4711\n4711\n3"
+    expected: |
+      Gesperrt
+  - name: Führende Null
+    hidden: true
+    note: 0815 und 815 sind verschiedene PINs. Vergleiche sie als Text.
+    stdin: "0815\n815\n0"
+    expected: |
+      Falsche PIN

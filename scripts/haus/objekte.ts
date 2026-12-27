@@ -4,7 +4,8 @@
  * default and works for every project with a picture.
  */
 import type { SurfaceName } from '../../src/haus/materials';
-import type { Kit, Vec3 } from './kit';
+import { DOORS, ROOMS, type Room } from '../../src/haus/plan';
+import { KitScale, type Kit, type Vec3 } from './kit';
 import {
   blend,
   block,
@@ -25,6 +26,100 @@ export const OBJECTS: Record<string, (kit: Kit) => void> = {
     for (const x of [-0.15, 0.15]) {
       kit.box('steel', [0.02, 0.03, 0.16], [x, 0, 0], { bevel: 0.003 });
       kit.box('steel', [0.02, 0.05, 0.012], [x, 0.01, 0.05], { bevel: 0.003 });
+    }
+  },
+
+  /** Architect's model of this very house, without its roof; built from the floor plan. */
+  hausmodell(kit) {
+    kit.box('oak', [0.54, 0.02, 0.41], [0, 0, 0], { bevel: 0.003 });
+    kit.box('putty', [0.52, 0.003, 0.39], [0, 0.02, 0], { bevel: 0.001 });
+    // everything inside is given in metres of the real plan
+    const scale = 0.5 / 17.2;
+    const small = new KitScale(kit, scale, [-1.2 * scale, 0.023, -6.3 * scale]);
+    for (const room of ROOMS) {
+      const { x, z } = room.bounds;
+      const outdoors = room.id === 'briefkasten';
+      small.box(
+        outdoors ? 'greyLight' : room.id === 'serverraum' ? 'grey' : 'oak',
+        [x[1] - x[0], 0.06, z[1] - z[0]],
+        [(x[0] + x[1]) / 2, 0, (z[0] + z[1]) / 2]
+      );
+      if (!outdoors) modelWalls(small, room, 2.4, 0.1);
+    }
+    // forecourt with its low walls, canopy and beds
+    small.box('white', [0.14, 0.9, 3.4], [-0.9, 0, 10.9]);
+    small.box('white', [0.14, 0.9, 3.4], [3.9, 0, 10.9]);
+    small.box('white', [1.85, 0.9, 0.14], [0, 0, 12.6]);
+    small.box('white', [1.85, 0.9, 0.14], [3, 0, 12.6]);
+    small.box('steel', [3.4, 0.14, 1.25], [2.05, 2.4, 9.8]);
+    // the large pieces of furniture as plain blocks
+    const blocks: [Vec3, Vec3][] = [
+      [
+        [6.2, 0.9, 0.7],
+        [-3.6, 0, 3.8],
+      ],
+      [
+        [5.6, 0.9, 0.7],
+        [-3.8, 0, 8.6],
+      ],
+      [
+        [0.7, 0.9, 3.8],
+        [-6.8, 0, 6.2],
+      ],
+      [
+        [2.76, 0.9, 1.1],
+        [-3.42, 0, 6.3],
+      ],
+      [
+        [0.95, 1.9, 1.25],
+        [-3.9, 0, 1.95],
+      ],
+      [
+        [1.7, 0.74, 0.7],
+        [-2.05, 0, 0.35],
+      ],
+      [
+        [0.34, 2.2, 3.3],
+        [8.03, 0, 2.2],
+      ],
+      [
+        [2.5, 0.42, 0.46],
+        [5.9, 0, 0.23],
+      ],
+      [
+        [2.4, 0.42, 0.9],
+        [5.7, 0, 5.15],
+      ],
+      [
+        [2.4, 0.4, 0.22],
+        [5.7, 0.42, 4.8],
+      ],
+      [
+        [1.2, 0.4, 0.62],
+        [5.72, 0, 6.52],
+      ],
+      [
+        [0.42, 0.56, 2.3],
+        [9.38, 0, 7.35],
+      ],
+    ];
+    for (const [size, at] of blocks) small.box('putty', size, at);
+    for (const [x, z, r] of [
+      [-3.2, 11.3, 0.85],
+      [-5.4, 10.7, 0.65],
+      [6.3, 11.2, 0.9],
+      [8.4, 10.6, 0.6],
+    ]) {
+      small.cylinder('oakDark', [0.07, 0.05, r * 1.6], [x, 0, z], { segments: 8 });
+      small.lathe(
+        'leaf',
+        Array.from({ length: 11 }, (_, i): [number, number] => {
+          const a = -Math.PI / 2 + (i / 10) * Math.PI;
+          return [Math.max(0, Math.cos(a) * r), r * 2.1 + Math.sin(a) * r];
+        }),
+        [x, 0, z],
+        { segments: 20 }
+      );
     }
   },
 
@@ -978,6 +1073,32 @@ export const OBJECTS: Record<string, (kit: Kit) => void> = {
     });
   },
 };
+
+/** Walls of a room in the model, with a gap at every door. */
+function modelWalls(kit: Kit, { id, bounds: { x, z } }: Room, h: number, t: number) {
+  const gaps = (side: 'W' | 'E' | 'S' | 'N') =>
+    DOORS.filter((door) =>
+      id === 'flur'
+        ? door.side === side
+        : door.room === id && { W: 'E', E: 'W', S: 'N' }[door.side] === side
+    ).map(({ span }) => span);
+  const pieces = ([from, to]: [number, number], spans: [number, number][]) => {
+    const edges = [from, ...spans.flat().sort((a, b) => a - b), to];
+    return edges.flatMap((a, i): [number, number][] => (i % 2 ? [] : [[a, edges[i + 1]]]));
+  };
+  for (const [side, at] of [
+    ['W', x[0] - t / 2],
+    ['E', x[1] + t / 2],
+  ] as const)
+    for (const [a, b] of pieces([z[0] - t, z[1] + t], gaps(side)))
+      kit.box('white', [t, h, b - a], [at, 0, (a + b) / 2]);
+  for (const [side, at] of [
+    ['N', z[0] - t / 2],
+    ['S', z[1] + t / 2],
+  ] as const)
+    for (const [a, b] of pieces(x, gaps(side)))
+      kit.box('white', [b - a, h, t], [(a + b) / 2, 0, at]);
+}
 
 /** Tube monitor on a swivel foot; `size` is the width of its front. The picture bulges slightly. */
 function tubeMonitor(kit: Kit, size: number, wide: boolean) {

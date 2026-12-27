@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds the geometry of the 3D house and bakes its light: node scripts/haus/bake.mjs [--draft]
+ * Name rooms to bake only these: node scripts/haus/bake.mjs --draft serverraum. Drafts and single
+ * rooms keep the object models as they are.
  * Writes public/haus/*.bin, public/haus/*.webp and src/haus/baked.json. Needs a graphics card and
  * `cwebp`. Run it after changing rooms, furniture or lamps, never for new projects.
  */
@@ -14,9 +16,14 @@ import { openTools, ROOT } from './server.mjs';
 
 const draft = process.argv.includes('--draft');
 const out = join(ROOT, 'public/haus');
-const options = draft
-  ? { size: 1024, direct: 24, bounce: 12, final: 48 }
-  : { size: 1024, direct: 256, bounce: 48, final: 640 };
+const rooms = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+const options = {
+  size: 1024,
+  ...(draft ? { direct: 24, bounce: 12, final: 48 } : { direct: 256, bounce: 48, final: 640 }),
+  rooms,
+  objects: process.argv.includes('--objects') || (!draft && !rooms.length),
+};
+const list = join(ROOT, 'src/haus/baked.json');
 
 const tools = await openTools();
 try {
@@ -31,8 +38,9 @@ try {
   const { geometry, light, log } = await page.evaluate((o) => window.bakeHouse(o), options);
   for (const line of log) console.log(line);
 
-  for (const file of readdirSync(out)) if (/\.(bin|webp)$/.test(file)) rmSync(join(out, file));
-  const manifest = {};
+  const manifest = JSON.parse(readFileSync(list, 'utf8'));
+  // the hall is only there for its light when single rooms are baked
+  if (rooms.length && !rooms.includes('flur')) delete geometry.flur;
   const save = (name, extension, data) => {
     const hash = createHash('sha256').update(data).digest('hex').slice(0, 8);
     const file = `${name}-${hash}.${extension}`;
@@ -52,7 +60,10 @@ try {
     manifest[name].light = save(`${name}-licht`, 'webp', readFileSync(webp));
   }
   rmSync(temp, { recursive: true });
-  writeFileSync(join(ROOT, 'src/haus/baked.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(list, `${JSON.stringify(manifest, null, 2)}\n`);
+  const used = new Set(Object.values(manifest).flatMap((files) => Object.values(files)));
+  for (const file of readdirSync(out))
+    if (/\.(bin|webp)$/.test(file) && !used.has(`/haus/${file}`)) rmSync(join(out, file));
 } finally {
   await tools.close();
 }

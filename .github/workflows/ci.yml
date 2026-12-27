@@ -283,6 +283,9 @@ jobs:
         with:
           bildschirm: 'true'
 
+      - name: CodeHack bauen (wie im Deploy, C#-Teil gecacht)
+        uses: ./.github/actions/codehack
+
       - name: Produktionsimage bauen
         run: docker build -t alexle135:ci .
 

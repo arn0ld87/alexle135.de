@@ -38,11 +38,8 @@ const zimmer = ROOMS.filter(({ id }) => id !== 'flur');
         {
           zimmer.map((room) => (
             <li>
-              <a href={room.open ? room.path : room.page}>{room.title}</a>
-              <span>
-                {room.topic}
-                {!room.open && ' (3D folgt, der Link führt zur normalen Seite)'}
-              </span>
+              <a href={room.path}>{room.title}</a>
+              <span>{room.topic}</span>
             </li>
           ))
         }

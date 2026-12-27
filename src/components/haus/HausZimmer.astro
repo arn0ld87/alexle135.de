@@ -1,0 +1,92 @@
+---
+/** Hauptteil einer Zimmerseite: vollständiger Inhalt, darüber der Startknopf für die 3D-Ansicht. */
+import { roomById, type RoomId } from '../../haus/plan';
+import HausBuehne from './HausBuehne.astro';
+import HausStart from './HausStart.astro';
+
+interface Props {
+  zimmer: RoomId;
+  lead: string;
+  start: string;
+}
+
+const { zimmer, lead, start } = Astro.props;
+const room = roomById(zimmer);
+---
+
+<main class="v2-shell haus-zimmer pb-24">
+  <div class="ds-pagehead">
+    <h1 class="ds-pagehead__title">{room.title}</h1>
+    <p class="ds-pagehead__lead">{lead}</p>
+    <HausStart label={start} />
+  </div>
+  <slot />
+  <p><a class="ds-textlink" href="/haus/">Zurück in den Flur</a></p>
+</main>
+<HausBuehne />
+
+<style is:global>
+  .haus-zimmer .zone {
+    margin-bottom: 4rem;
+  }
+
+  .haus-zimmer .zone > ul {
+    margin-top: 1rem;
+  }
+
+  .haus-zimmer .zone > ul > li {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .haus-zimmer .zone h3 {
+    font-size: 1.25rem;
+  }
+
+  .haus-zimmer .zone a {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.25em;
+  }
+
+  .haus-zimmer .zone a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .haus-zimmer .zone p {
+    max-width: 65ch;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .haus-zimmer .zone .punkte {
+    max-width: 65ch;
+    margin-top: 0.75rem;
+    padding-left: 1.125rem;
+    color: var(--muted);
+    line-height: 1.55;
+    list-style: disc;
+  }
+
+  .haus-zimmer .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .haus-zimmer .links a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--ink);
+  }
+
+  .haus-zimmer .schild {
+    margin-left: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--muted);
+    color: var(--ink);
+    font-size: 1rem;
+  }
+</style>

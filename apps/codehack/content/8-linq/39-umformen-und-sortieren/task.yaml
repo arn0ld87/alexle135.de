@@ -1,0 +1,60 @@
+number: 39
+title: Umformen und sortieren
+goal: Mit Select und OrderBy arbeiten
+xp: 140
+lesson:
+  analogy: |
+    Auf dem Fließband liegen Obstkisten. Eine Station stellt sie nach Gewicht auf, die nächste klebt auf jede ein Etikett. Vorn kommen Kisten hinein, hinten kommen Etiketten in der richtigen Reihenfolge heraus.
+  term: Select und OrderBy
+  explanation: |
+    `OrderBy` sortiert aufsteigend, `OrderByDescending` absteigend. Das Lambda nennt, wonach. Mit `ThenBy` legst Du fest, was bei Gleichstand gilt.
+
+    `Select` macht aus jedem Wert einen neuen, zum Beispiel aus einem Obst einen Text. `Take(3)` nimmt nur die ersten drei. Die Stationen hängst Du mit Punkten aneinander.
+
+    `record` ist die Kurzform für eine kleine Klasse, die nur Daten hält. Eigenschaften und Konstruktor entstehen von selbst.
+  example: |
+    List<Obst> korb = new List<Obst> { new Obst("Birne", 180), new Obst("Kiwi", 70), new Obst("Apfel", 180) };
+    List<string> etiketten = korb
+        .OrderByDescending(o => o.Gramm)
+        .ThenBy(o => o.Name)
+        .Select(o => $"{o.Name}, {o.Gramm} g")
+        .ToList();
+    Console.WriteLine(string.Join("; ", etiketten));
+
+    record Obst(string Name, int Gramm);
+mission: |
+  Schreib eine Methode `TopDrei`. Sie bekommt eine `List<Server>` und gibt eine `List<string>` zurück.
+
+  Darin stehen die drei Server mit der höchsten Last, der höchste zuerst. Bei gleicher Last entscheidet der Name von A bis Z. Jeder Eintrag sieht so aus: `web1 (90 %)`
+hints:
+  - Du brauchst vier Stationen, sortieren, bei Gleichstand nachsortieren, drei nehmen und umformen.
+  - Das Umformen mit `Select` kommt nach dem Sortieren. Danach gibt es die Last als Zahl nicht mehr.
+  - 'Die Kette lautet `OrderByDescending(s => s.Last)`, `ThenBy(s => s.Name)`, `Take(3)`, `Select(...)` und `ToList()`.'
+tests:
+  - name: Vier Server
+    probe: |
+      List<Server> liste = new List<Server> { new Server("db1", 40), new Server("web1", 90), new Server("mail", 10), new Server("web2", 75) };
+      foreach (string zeile in TopDrei(liste)) Console.WriteLine(zeile);
+    expected: |
+      web1 (90 %)
+      web2 (75 %)
+      db1 (40 %)
+  - name: Gleichstand
+    hidden: true
+    note: Bei gleicher Last entscheidet der Name.
+    probe: |
+      List<Server> liste = new List<Server> { new Server("zeta", 50), new Server("alpha", 50), new Server("mitte", 50), new Server("top", 51) };
+      foreach (string zeile in TopDrei(liste)) Console.WriteLine(zeile);
+    expected: |
+      top (51 %)
+      alpha (50 %)
+      mitte (50 %)
+  - name: Zahlen, kein Text
+    hidden: true
+    note: 100 ist mehr als 9. Sortiere nach der Zahl, bevor Du Text daraus machst.
+    probe: |
+      List<Server> liste = new List<Server> { new Server("a", 9), new Server("b", 100) };
+      foreach (string zeile in TopDrei(liste)) Console.WriteLine(zeile);
+    expected: |
+      b (100 %)
+      a (9 %)

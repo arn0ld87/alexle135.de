@@ -1,0 +1,63 @@
+number: 9
+title: Ampel für die Festplatte
+goal: Mehrere Fälle der Reihe nach prüfen
+xp: 65
+lesson:
+  analogy: |
+    Beim Sortieren von Münzen fällt jede durch den ersten Schlitz, der groß genug ist. Läge der größte Schlitz ganz vorn, würden dort alle hineinfallen. Die Reihenfolge entscheidet.
+  term: else if
+  explanation: |
+    Mit `else if` hängst Du weitere Fragen an ein `if`. C# prüft von oben nach unten und nimmt den ersten Block, dessen Bedingung stimmt. Alle weiteren überspringt es.
+
+    Deshalb steht die strengste Bedingung oben. Das letzte `else` fängt alles auf, was übrig bleibt.
+  example: |
+    int punkte = 75;
+    if (punkte >= 90)
+    {
+        Console.WriteLine("Gold");
+    }
+    else if (punkte >= 60)
+    {
+        Console.WriteLine("Silber");
+    }
+    else
+    {
+        Console.WriteLine("Bronze");
+    }
+mission: |
+  Lies ein, zu wie viel Prozent eine Festplatte voll ist. Zeig die passende Farbe an.
+
+  Ab 90 Prozent: `Rot`
+
+  Ab 70 Prozent: `Gelb`
+
+  Darunter: `Grün`
+hints:
+  - Du brauchst drei Blöcke, einen für jede Farbe.
+  - Beginne mit der höchsten Grenze. Sonst fängt die Frage nach Gelb auch die roten Fälle ab.
+  - 'Das Gerüst: `if (voll >= 90)`, dann `else if (voll >= 70)`, dann `else`.'
+tests:
+  - name: 95 Prozent voll
+    stdin: "95"
+    expected: Rot
+  - name: 75 Prozent voll
+    stdin: "75"
+    expected: Gelb
+  - name: 20 Prozent voll
+    stdin: "20"
+    expected: Grün
+  - name: Genau an der roten Grenze
+    hidden: true
+    note: „Ab“ schließt den Grenzwert ein.
+    stdin: "90"
+    expected: Rot
+  - name: Genau an der gelben Grenze
+    hidden: true
+    note: „Ab“ schließt den Grenzwert ein.
+    stdin: "70"
+    expected: Gelb
+  - name: Knapp unter Gelb
+    hidden: true
+    note: Ein Prozent unter der gelben Grenze ist noch alles gut.
+    stdin: "69"
+    expected: Grün
