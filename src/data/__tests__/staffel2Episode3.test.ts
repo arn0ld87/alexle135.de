@@ -275,12 +275,12 @@ describe('Staffel 2, Episode 3: Skripte', () => {
 });
 
 describe('Staffel 2, Episode 3: Episodenliste und Abschlussregel', () => {
-  it('steht in der Episodenliste; ?episode=3 wählt sie, auf Episode 1 folgt der Link', () => {
+  it('steht in der Episodenliste; ?episode=3 wählt sie, danach geht es zu Episode 4', () => {
     const eintrag = staffel2Episoden.find((e) => e.ermittlung.nr === 3);
     expect(eintrag?.ermittlung).toBe(episode3);
     expect(eintrag?.werkzeuge).toBe(episode3Werkzeuge);
     expect(waehleEpisode('3').ermittlung).toBe(episode3);
-    expect(weiterZurNaechsten(episode3)).toBeUndefined();
+    expect(weiterZurNaechsten(episode3)?.href).toMatch(/\?episode=4$/);
     const nr = staffel2Episoden.map((e) => e.ermittlung.nr);
     expect(nr).toEqual([...nr].sort((a, b) => a - b));
   });
