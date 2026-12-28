@@ -2,7 +2,6 @@
 // Befehl `mission` (status, hint, check, solve, flag, next) sowie die stille Prüfung nach
 // jedem Prompt. Kein DOM, keine Uhr außer der injizierten: testbar mit einem Fake-Runner.
 import { activeMarkerScript } from './missionBridge';
-import type { MissionStore } from './missionStore';
 import {
   FLAG_PATTERN,
   type MissionCommand,
@@ -45,7 +44,6 @@ export type EngineEvent =
     };
 
 interface EngineOptions {
-  store?: MissionStore;
   now?: () => number;
   onChange?: (snapshot: MissionSnapshot) => void;
   /** `mission next`: Die Seite startet die nächste Mission und liefert die Antwort. */
@@ -59,7 +57,6 @@ interface EngineOptions {
 }
 
 const HOME = '/home/azubi';
-const SITE = 'https://alex-schneider.dev';
 const VERIFY_TIMEOUT_MS = 10_000;
 // Beim ersten Start lädt das 9p-Dateisystem jede Datei einzeln nach; ein setup kann dann dauern.
 const SETUP_TIMEOUT_MS = 60_000;
@@ -201,15 +198,8 @@ export class MissionEngine {
     if (this.finished) {
       return `${this.mission.title}: geschafft. Flagge: ${this.flag}`;
     }
-    const { title, description, tools } = this.step;
-    const lines = [`${this.mission.title} · ${this.stepLabel()}: ${title}`, description];
-    if (tools?.length) {
-      lines.push('', 'Werkzeugkasten:');
-      for (const tool of tools) {
-        lines.push(`  ${tool.befehl}  ${tool.erklaerung}`, `      Beispiel: ${tool.beispiel}`);
-      }
-    }
-    return lines.join('\n');
+    const { title, description } = this.step;
+    return `${this.mission.title} · ${this.stepLabel()}: ${title}\n${description}`;
   }
 
   private hint(): MissionReply {
@@ -320,12 +310,6 @@ export class MissionEngine {
     // nächsten Versuch nicht doppelt.
     this.emitStepDone();
     const durationMs = this.finishedAt - this.startedAt;
-    this.options.store?.complete(this.mission.id, {
-      flag,
-      withSolution: this.withSolution,
-      durationMs,
-      finishedAt: this.finishedAt,
-    });
     this.options.onEvent?.({
       type: 'vorfall-geloest',
       missionId: this.mission.id,
@@ -342,8 +326,6 @@ export class MissionEngine {
       '',
       `Mission ${this.mission.nr} geschafft · Flagge ${flag} · ${formatClock(durationMs)}${note} · weiter mit \`mission next\``,
     ];
-    const link = this.mission.completionLink;
-    if (link) lines.push(`${link.label}: ${SITE}${link.href}`);
     return this.report(ok(lines.join('\n')));
   }
 

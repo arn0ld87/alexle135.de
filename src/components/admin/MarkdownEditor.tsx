@@ -33,7 +33,7 @@ export default function MarkdownEditor({ initialValue = '', onChange }: Markdown
         />
       </div>
       <div className="flex flex-col h-full">
-        <label className="text-sm font-medium text-[color:var(--muted)] mb-2">Preview</label>
+        <label className="text-sm font-medium text-[color:var(--muted)] mb-2">Vorschau</label>
         <div className="flex-1 w-full bg-[color:color-mix(in_srgb,var(--ink)_4%,var(--paper))] border border-[color:var(--line)] p-4 text-[color:var(--ink)] overflow-y-auto prose prose-sm max-w-none">
           {/* Simple Preview - for full MD support we'd need a parser like marked */}
           <pre className="whitespace-pre-wrap font-sans">{content}</pre>

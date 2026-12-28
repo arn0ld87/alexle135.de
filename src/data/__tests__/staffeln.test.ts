@@ -8,8 +8,6 @@ import {
   vorfallFlag,
   type Akte,
 } from '../../lib/missions/staffel';
-import { ABGELOESTE_MISSIONEN } from '../../lib/missions/staffelStore';
-import { v86Missions } from '../missions';
 import { getStaffelById, staffeln } from '../staffeln';
 import { staffel1 } from '../staffeln/staffel-1';
 
@@ -21,10 +19,6 @@ const ERLAUBTE_NETZE = ['192.0.2.', '198.51.100.', '203.0.113.', '127.'];
 const unique = (values: string[]) => new Set(values).size === values.length;
 
 describe('staffeln', () => {
-  it('kennt als abgelöste Missionen genau die Linux- und Git-Missionen', () => {
-    expect(ABGELOESTE_MISSIONEN).toEqual(v86Missions.map((m) => m.id));
-  });
-
   it('hat eindeutige Staffel-IDs und findet sie per ID', () => {
     expect(unique(staffeln.map((s) => s.id))).toBe(true);
     for (const s of staffeln) expect(getStaffelById(s.id)).toBe(s);
@@ -148,6 +142,15 @@ describe.each(staffeln.map((s) => [s.id, s] as const))('Staffel %s', (_id, staff
         expect(s.verify.trim()).not.toBe('');
         expect(s.tipps).toHaveLength(3);
         for (const t of s.tipps) expect(t.trim()).not.toBe('');
+      }
+    });
+
+    it('verrät die Lösung erst in Tippstufe 3 und nutzt dort keine Platzhalter', () => {
+      for (const s of vorfall.schritte) {
+        const [richtung, befehl, loesung] = s.tipps;
+        expect(richtung.includes(loesung), s.id).toBe(false);
+        expect(befehl.includes(loesung), s.id).toBe(false);
+        expect(loesung, s.id).not.toMatch(/<[\p{L} ]+>/u);
       }
     });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MissionEngine, type EngineEvent, type MissionRunner } from '../missionEngine';
+import { createMissionStore } from '../missionStore';
 import {
   leererStand,
   gelernteBefehle,
@@ -78,7 +79,6 @@ describe('vorfallAlsMission', () => {
   it('macht Pager zur Beschreibung, Tippstufen 1–2 zu Tipps und Stufe 3 zur Lösung', () => {
     const m = vorfallAlsMission(staffel.vorfaelle[0]);
     expect(m).toMatchObject({ id: 'v0', nr: '0', title: 'Vorfall 0', setup: 'SETUP_0' });
-    expect(m.track).toBe('linux');
     expect(m.steps[0]).toMatchObject({
       id: 'a',
       description: 'Zeile 1\nZeile 2',
@@ -96,7 +96,6 @@ describe('vorfallAlsMission', () => {
       ') >/dev/null 2>&1 || exit 1',
       "printf '%s\\n' 'FLAG{CODE-0}'",
     ]);
-    expect(vorfallAlsMission(staffel.vorfaelle[1]).track).toBe('git');
   });
 });
 
@@ -163,6 +162,26 @@ describe('createStaffelStore', () => {
     const store = createStaffelStore(storage);
     expect(JSON.parse(storage.data.get(LEGACY_STORE_KEY)!)).toEqual({ 'win-demo': windows });
     expect(store.read('test')).toEqual(leererStand());
+  });
+
+  it('übernimmt den alten Stand mit allen Missionen 01–08 und Windows-Fortschritt', () => {
+    const lauf = { flag: 'FLAG{alt}', withSolution: false, durationMs: 1, finishedAt: 1 };
+    const alt = Object.fromEntries(
+      [
+        'linux-basics-1',
+        'linux-files-1',
+        'linux-ctf-hidden-treasure',
+        'linux-ctf-log-detective',
+        'linux-ctf-privesc',
+        'git-basics-1',
+        'git-branching-1',
+        'git-ctf-rewind',
+      ].map((id) => [id, lauf])
+    );
+    const windows = { 'win-a': lauf, 'win-b': { ...lauf, withSolution: true } };
+    const storage = memoryStorage({ [LEGACY_STORE_KEY]: JSON.stringify({ ...alt, ...windows }) });
+    createStaffelStore(storage);
+    expect(createMissionStore(storage).read()).toEqual(windows);
   });
 
   it('entfernt missionen:v1 ganz, wenn nur abgelöste Missionen drinstehen', () => {

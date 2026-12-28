@@ -44,7 +44,7 @@ const formatDate = (date: Date) =>
 const { publishedAt, updatedAt } = post.data;
 const showUpdated = updatedAt && (!publishedAt || updatedAt > publishedAt);
 
-const readingTime = post.data.readingTime || getReadingTime(post.body || '');
+const readingTime = getReadingTime(post);
 const isFeature = post.data.layout === 'feature';
 
 const allPosts = await getCollection('blog');

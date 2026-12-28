@@ -296,7 +296,7 @@ export function Showcase() {
             label="Framework"
             placeholder="Bitte wählen …"
             options={[
-              { value: 'astro', label: 'Astro 6' },
+              { value: 'astro', label: 'Astro 7' },
               { value: 'react', label: 'React 19' },
               { value: 'vue', label: 'Vue 3' },
             ]}

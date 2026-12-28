@@ -138,10 +138,10 @@ const pageTitle = id === 'new' ? 'Neues Projekt' : 'Projekt bearbeiten';
               name="status"
               class="w-full border border-[color:var(--muted)] bg-[color:var(--paper)] px-4 py-3 text-[color:var(--ink)] focus:outline-none focus-visible:border-[color:var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] transition-colors font-ui text-sm"
             >
-              <option value="planning" selected={project.status === 'planning'}>Planning</option>
-              <option value="in-progress" selected={project.status === 'in-progress'}>In Progress</option>
-              <option value="completed" selected={project.status === 'completed'}>Completed</option>
-              <option value="archived" selected={project.status === 'archived'}>Archived</option>
+              <option value="planning" selected={project.status === 'planning'}>In Planung</option>
+              <option value="in-progress" selected={project.status === 'in-progress'}>In Arbeit</option>
+              <option value="completed" selected={project.status === 'completed'}>Abgeschlossen</option>
+              <option value="archived" selected={project.status === 'archived'}>Archiviert</option>
             </select>
           </div>
           <div class="flex items-center gap-3 pt-8">
@@ -152,7 +152,7 @@ const pageTitle = id === 'new' ? 'Neues Projekt' : 'Projekt bearbeiten';
               checked={project.featured}
               class="h-4 w-4 accent-[color:var(--accent)] bg-transparent border-[color:var(--muted)]"
             />
-            <label for="featured" class="font-[family-name:var(--font-ui)] text-sm text-[color:var(--muted)]">Featured</label>
+            <label for="featured" class="font-[family-name:var(--font-ui)] text-sm text-[color:var(--muted)]">Hervorgehoben</label>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { selectPosts } from '../logbook';
 
 type Entry = Parameters<typeof selectPosts>[0][number];
@@ -109,27 +109,21 @@ describe('selectPosts', () => {
     expect(rows[1].isoDate).toBeUndefined();
   });
 
-  it('nimmt die Lesezeit aus dem Frontmatter', () => {
-    const readingTimeOf = vi.fn(() => 'berechnet');
-    const [r] = selectPosts([post('a', { readingTime: '18 Min.' })], 8, readingTimeOf);
-    expect(r.readingTime).toBe('18 Min.');
-    expect(readingTimeOf).not.toHaveBeenCalled();
+  it('nimmt die Lesezeit aus dem Frontmatter, im einheitlichen Format', () => {
+    const [r] = selectPosts([post('a', { readingTime: '18 Min.' })]);
+    expect(r.readingTime).toBe('18 Min. Lesezeit');
   });
 
   it('berechnet die Lesezeit aus dem Beitragstext, wenn sie im Frontmatter fehlt', () => {
-    const readingTimeOf = vi.fn((text: string) => `${text.length} Zeichen`);
-    const [r] = selectPosts([post('a', {}, 'abcde')], 8, readingTimeOf);
-    expect(readingTimeOf).toHaveBeenCalledWith('abcde');
-    expect(r.readingTime).toBe('5 Zeichen');
+    const [r] = selectPosts([post('a', {}, 'wort '.repeat(500))]);
+    expect(r.readingTime).toBe('3 Min. Lesezeit');
   });
 
-  it('übergibt einen leeren Text, wenn der Beitrag keinen Körper hat', () => {
-    const readingTimeOf = vi.fn((text: string) => `[${text}]`);
+  it('kommt ohne Beitragskörper aus', () => {
     const entry = post('a');
     delete entry.body;
-    const [r] = selectPosts([entry], 8, readingTimeOf);
-    expect(readingTimeOf).toHaveBeenCalledWith('');
-    expect(r.readingTime).toBe('[]');
+    const [r] = selectPosts([entry]);
+    expect(r.readingTime).toBe('1 Min. Lesezeit');
   });
 
   it('lässt firstTag fehlen, wenn der Eintrag keine Tags hat', () => {

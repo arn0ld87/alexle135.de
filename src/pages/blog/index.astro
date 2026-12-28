@@ -72,7 +72,7 @@ const blogSchema = {
                 title={post.data.title}
                 href={`/blog/${post.id}/`}
                 summary={post.data.summary}
-                readingTime={post.data.readingTime || getReadingTime(post.body || '')}
+                readingTime={getReadingTime(post)}
               />
             );
           })}

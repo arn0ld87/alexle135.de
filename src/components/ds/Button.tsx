@@ -36,19 +36,23 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const Tag: React.ElementType = href ? 'a' : 'button';
+  // Ein <a> ohne href ist weder fokussierbar noch per Enter auslösbar; role hält die Semantik.
+  const disabledLink = Boolean(href) && disabled;
+  const target = disabledLink ? { role: 'link' } : href ? { href } : { type, disabled };
+  const forwardedProps = disabledLink
+    ? Object.fromEntries(
+        Object.entries(rest).filter(([key]) => key !== 'tabIndex' && !/^on[A-Z]/.test(key))
+      )
+    : rest;
   const props: Record<string, unknown> = {
     className: ('axb ' + className).trim(),
     'data-variant': variant,
     'data-size': size,
     'data-block': block ? 'true' : undefined,
     'data-loading': loading ? 'true' : undefined,
-    ...(href ? { href } : { type }),
-    ...(disabled
-      ? href
-        ? { 'aria-disabled': 'true' }
-        : { disabled: true, 'aria-disabled': 'true' }
-      : {}),
-    ...rest,
+    'aria-disabled': disabled ? 'true' : undefined,
+    ...target,
+    ...forwardedProps,
   };
   return (
     <Tag {...props}>

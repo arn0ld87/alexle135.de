@@ -5,7 +5,6 @@
 @source "../components/v2/**/*.astro";
 @source "../components/home/**/*.{astro,tsx}";
 @source "../components/ds/**/*.{astro,tsx}";
-@source "../components/og/**/*.{astro,tsx,ts}";
 @source "../components/site/**/*.astro";
 @source "../layouts/V2Layout.astro";
 
@@ -70,17 +69,6 @@
   blockquote,
   figcaption {
     text-wrap: pretty;
-  }
-
-  .v2-page {
-    min-height: 100vh;
-    color: var(--ink);
-    background: var(--paper);
-  }
-
-  .v2-page ::selection {
-    background: var(--selection-bg);
-    color: var(--selection-text);
   }
 }
 
