@@ -39,3 +39,7 @@ Der Master `linux-krimi-s2-trailer_master.mp4` (1920×1080, 30 fps, 71 s, mit Sp
 | `untertitel-076b19d3.vtt`    | 2 KB    |
 
 Das WebP-Hero `linux-krimi-staffel-2-titelkarte.webp` (1600×900) liegt in `src/assets/projects/`.
+
+## NACHTDIFF (App-Fassung)
+
+Das 27-Sekunden-Video zur App liegt unter `public/media/nachtdiff/` (1280×720, CRF 27, AAC 96k, Poster aus Sekunde 1,7). Master, Schnittplan und Tonskript liegen nicht im Repo (ADR 0003). Die Bedienung stammt aus der Windows-Fassung 2.0.0, die Tonspur ist vollständig berechnet, ohne Musik und Stimmen.

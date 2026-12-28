@@ -3,6 +3,7 @@ import { getCollection, getEntry, render, type CollectionEntry } from 'astro:con
 import { Picture } from 'astro:assets';
 import V2Layout from '../../layouts/V2Layout.astro';
 import Trailer from '../../components/projects/Trailer.astro';
+import AppVideo from '../../components/projects/AppVideo.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import { tocHeadings } from '../../lib/toc';
 
@@ -82,7 +83,7 @@ const schema = projectSchema;
       </p>
 
       {project.data.appUrl && (
-        <p>
+        <p class="flex flex-wrap gap-3">
           <a
             href={project.data.appUrl}
             data-astro-reload
@@ -91,6 +92,11 @@ const schema = projectSchema;
           >
             {project.data.appLabel ?? 'Missionen starten'} <span aria-hidden="true">→</span>
           </a>
+          {landingpage?.nebenlink && (
+            <a href={landingpage.nebenlink.href} class="axb" data-variant="secondary">
+              {landingpage.nebenlink.label}
+            </a>
+          )}
         </p>
       )}
 
@@ -150,6 +156,8 @@ const schema = projectSchema;
          )}
       </figure>
     )}
+
+    {project.data.appVideo && <AppVideo {...project.data.appVideo} />}
 
     <div class="v2-prose v2-prose--article">
       <Content />

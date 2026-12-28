@@ -1,0 +1,28 @@
+---
+// Kurzes Video zur App-Fassung eines Projekts. Lädt erst beim Abspielen; bewusst ohne VideoObject,
+// weil das Video auf der Projektseite nicht der Hauptinhalt ist.
+interface Props {
+  src: string;
+  poster: string;
+  titel: string;
+  hinweis: string;
+}
+
+const { src, poster, titel, hinweis } = Astro.props;
+---
+
+<figure id="app-video" class="mb-20">
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster={poster}
+    aria-label={titel}
+    class="aspect-video w-full rounded-[var(--radius-media)] bg-[color:var(--panel)] object-cover"
+    data-surface="panel"
+  >
+    <source src={src} type="video/mp4" />
+    <a href={src}>Video öffnen</a>
+  </video>
+  <figcaption class="ds-fact py-3">{hinweis}</figcaption>
+</figure>
