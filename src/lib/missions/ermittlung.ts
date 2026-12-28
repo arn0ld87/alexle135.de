@@ -37,7 +37,7 @@ export const DIAGNOSE_MAX_ZEICHEN = 200;
 /** Erlaubte Zeichen einer getrimmten Antwort; alles andere lässt die App gar nicht erst laufen. */
 export const ANTWORT_MUSTER = /^[A-Za-z0-9 .:_/-]+$/;
 /** Timeout (ms) für die Prüfung einer Antwort in der VM. */
-export const ANTWORT_TIMEOUT_MS = 10_000;
+export const ANTWORT_TIMEOUT_MS = 30_000;
 
 /** Prüft die Daten einer Episode und sammelt deutsche Fehlermeldungen; leer heißt gültig. */
 export function pruefeDaten(e: Ermittlung): string[] {

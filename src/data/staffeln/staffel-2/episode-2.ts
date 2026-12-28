@@ -1,3 +1,4 @@
+import { ZETTEL_PNG } from './episode-2-zettel';
 import margitBild from '../../../assets/missions/staffel-2/margit.webp';
 import nadiaBild from '../../../assets/missions/staffel-2/nadia.webp';
 import timoBild from '../../../assets/missions/staffel-2/timo.webp';
@@ -51,16 +52,6 @@ const JOURNAL_ZEILEN = [
   '2026-04-20T10:02:18Z nadia login result=ok',
 ];
 
-/** Text des Bildbelegs, Zeile für Zeile; steht nirgends sonst als Text im Gast. */
-const ZETTEL_TEXT = [
-  'Wartung rw-srv01',
-  `${PROZESS}: Wächter-Zeile im Cron,`,
-  'läuft jede Minute neu.',
-  'NICHT löschen!',
-  '',
-  `Änderung: ${KENNUNG}`,
-];
-
 /** Genau die sudo-Aufrufe des Einsatzrahmens: Cron-Liste des Dienstkontos ansehen und löschen, Prozess beenden. */
 export const SUDO_BEFEHLE = [
   `/usr/bin/crontab -u ${DIENST} -l`,
@@ -82,6 +73,30 @@ const KONTEN = [
   { uid: 1105, name: DIENST, klartext: 'Abgleich-Dienst' },
 ] as const;
 
+/**
+ * Erster Teil der Einrichtung: Konten und Foto. Getrennt vom Rest, weil der Agent im Image jeden Lauf
+ * nach 55 s abbricht und jeder Programmstart in v86 auf langsamen Geräten rund eine Sekunde kostet.
+ */
+const VORBEREITUNG = String.raw`set -eu
+export LC_ALL=C
+fehler() { echo "Staffel 2, Episode 2: $1" >&2; exit 1; }
+if [ -L ${sh(FOTOS)} ] || { [ -e ${sh(FOTOS)} ] && [ ! -d ${sh(FOTOS)} ]; }; then fehler 'Der Fotoordner ist belegt.'; fi
+konto() {
+  if id "$2" >/dev/null 2>&1; then return 0; fi
+  adduser -D -H -u "$1" -h "/home/$2" -s /sbin/nologin -g "$3" "$2"
+}
+${KONTEN.map((k) => `konto ${k.uid} ${k.name} ${sh(k.klartext)}`).join('\n')}
+install -d -o azubi -g azubi -m 0755 ${sh(FOTOS)}
+rm -f -- ${sh(ZETTEL)}
+base64 -d > ${sh(ZETTEL)} <<'EOF'
+${ZETTEL_PNG}
+EOF
+chown azubi:azubi ${sh(ZETTEL)}
+chmod 0644 ${sh(ZETTEL)}
+[ "$(stat -c '%U:%G:%a' ${sh(ZETTEL)})" = azubi:azubi:644 ] || fehler 'Das Foto hat falsche Rechte.'
+exit 0
+`;
+
 /** Bash als root: legt den fiktiven Ausgangszustand an; jeder Fehler beendet das Skript mit Exit 1. */
 const SETUP = String.raw`set -eu
 export LC_ALL=C
@@ -89,16 +104,10 @@ fehler() { echo "Staffel 2, Episode 2: $1" >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 if [ ! -d ${sh(BELEGE)} ] || [ -L ${sh(BELEGE)} ]; then fehler 'Der Belegordner fehlt.'; fi
-if [ -L ${sh(FOTOS)} ] || { [ -e ${sh(FOTOS)} ] && [ ! -d ${sh(FOTOS)} ]; }; then fehler 'Der Fotoordner ist belegt.'; fi
 for id in ${BELEG_IDS.join(' ')}; do
   rm -f -- "${BELEGE}/$id.txt"
   if [ -e "${BELEGE}/$id.txt" ] || [ -L "${BELEGE}/$id.txt" ]; then fehler "$id.txt ist belegt."; fi
 done
-konto() {
-  if id "$2" >/dev/null 2>&1; then return 0; fi
-  adduser -D -H -u "$1" -h "/home/$2" -s /sbin/nologin -g "$3" "$2"
-}
-${KONTEN.map((k) => `konto ${k.uid} ${k.name} ${sh(k.klartext)}`).join('\n')}
 # Ein früherer Lauf: Prozess und Cron-Liste weg, bevor der Ausgangszustand neu entsteht.
 crontab -u ${DIENST} -r 2>/dev/null || true
 pkill -x ${PROZESS} || true
@@ -112,24 +121,14 @@ touch -d ${sh(ZEIT_CRON)} ${sh(CRONTAB)}
 printf '%s\n' ${JOURNAL_ZEILEN.map(sh).join(' ')} > "$tmp/journal"
 install -o root -g root -m 0644 "$tmp/journal" ${sh(JOURNAL)}
 touch -d ${sh(ZEIT_JOURNAL)} ${sh(JOURNAL)}
-# Prozesse vor dem Foto: bildbeleg lädt im Browser beim ersten Mal Schriften und Bibliotheken nach
-# und braucht dafür Minuten. Wer gleich mit ps anfängt, soll den Wiedergänger schon sehen.
 pgrep -x crond >/dev/null || crond -c /etc/crontabs
 for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x crond >/dev/null && break; sleep 0.5; done
 pgrep -x crond >/dev/null || fehler 'crond startet nicht.'
 setsid su -s /bin/sh ${DIENST} -c ${sh(SKRIPT)} </dev/null >/dev/null 2>&1 &
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do pgrep -x ${PROZESS} >/dev/null && break; sleep 0.5; done
 pgrep -x ${PROZESS} >/dev/null || fehler 'Der Prozess läuft nicht.'
-install -d -o azubi -g azubi -m 0755 ${sh(FOTOS)}
-rm -f -- ${sh(ZETTEL)}
-LC_ALL=C.UTF-8 bildbeleg ${sh(ZETTEL)} <<'EOF'
-${ZETTEL_TEXT.join('\n')}
-EOF
-chown azubi:azubi ${sh(ZETTEL)}
-chmod 0644 ${sh(ZETTEL)}
 [ "$(stat -c '%U:%G:%a' ${sh(CRONTAB)})" = root:root:600 ] || fehler 'Die Cron-Liste hat falsche Rechte.'
 [ "$(stat -c '%U:%G:%a' ${sh(JOURNAL)})" = root:root:644 ] || fehler 'Das Journal hat falsche Rechte.'
-[ "$(stat -c '%U:%G:%a' ${sh(ZETTEL)})" = azubi:azubi:644 ] || fehler 'Das Foto hat falsche Rechte.'
 exit 0
 `;
 
@@ -364,6 +363,7 @@ export const episode2: Ermittlung = {
   id: 'prozess-der-nicht-stirbt',
   titel: 'Der Prozess, der nicht stirbt',
   hostname: STAFFEL2_HOSTNAME,
+  vorbereitung: VORBEREITUNG,
   setup: SETUP,
   bildschirm: true,
   ansichten: [

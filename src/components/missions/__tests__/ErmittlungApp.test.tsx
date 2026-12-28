@@ -5,7 +5,7 @@ import { platzhalter } from '../../../data/staffeln/staffel-2/platzhalter';
 import { abfrageSkript } from '../../../lib/missions/abfrage';
 import { AKTENWAND_ABFRAGE } from '../../../lib/missions/aktenwand';
 import type { AgentClient, AgentResult } from '../../../lib/missions/agentClient';
-import { pruefeDaten } from '../../../lib/missions/ermittlung';
+import { ANTWORT_TIMEOUT_MS, pruefeDaten } from '../../../lib/missions/ermittlung';
 import type { Ermittlung, Schrittart } from '../../../lib/missions/ermittlungTypes';
 import type { MissionCommand, MissionReply } from '../../../lib/missions/missionTypes';
 import { einsatzrahmenSetupSkript } from '../../../lib/missions/einsatzrahmenSetup';
@@ -1378,7 +1378,7 @@ describe('ErmittlungApp: Schrittart ablesen', () => {
     await antworte('  02:30 ');
     await waitFor(() => expect(pagerText()).toContain('Erledigt: Lies die Lücke ab'));
     expect(antwortAufrufe()).toHaveLength(1);
-    expect(antwortAufrufe()[0]?.[1]).toBe(10_000);
+    expect(antwortAufrufe()[0]?.[1]).toBe(ANTWORT_TIMEOUT_MS);
     expect(antwortAufrufe()[0]?.[0]).toContain(Buffer.from('02:30').toString('base64'));
     expect(screen.queryByLabelText(frage)).not.toBeInTheDocument();
   });

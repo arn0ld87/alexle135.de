@@ -115,6 +115,8 @@ export interface Ermittlung {
   id: string;
   titel: string;
   hostname: string;
+  /** Optionaler erster Teil der Einrichtung als eigener Lauf, falls `setup` allein zu lange dauert (Agent: 55 s). */
+  vorbereitung?: string;
   /** Bash als root; legt den Ausgangszustand an. */
   setup: string;
   ansichten: readonly Ansicht[];

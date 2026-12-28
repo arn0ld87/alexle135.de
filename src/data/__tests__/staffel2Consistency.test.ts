@@ -36,6 +36,7 @@ const PORTRAET_MAX_BYTES = 40 * 1024;
 /** Alle Gast-Skripte einer Episode mit einem sprechenden Namen. */
 function skripte(e: Ermittlung): { name: string; text: string }[] {
   const liste = [{ name: `${e.id}: setup`, text: e.setup }];
+  if (e.vorbereitung) liste.push({ name: `${e.id}: vorbereitung`, text: e.vorbereitung });
   for (const ansicht of e.ansichten) {
     liste.push({ name: `${e.id}: Ansicht ${ansicht.id}`, text: ansicht.abfrage });
     liste.push({

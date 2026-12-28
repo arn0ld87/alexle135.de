@@ -112,6 +112,8 @@ describe.skipIf(!enabled)('Episode 2 „Der Prozess, der nicht stirbt“ in der 
     expect(rahmen.exitCode, rahmen.output).toBe(0);
     const einsatz = await run(einsatzrahmenSetupSkript(episode2.einsatzrahmen.sudoBefehle));
     expect(einsatz.exitCode, einsatz.output).toBe(0);
+    const vorbereitung = await run(episode2.vorbereitung!);
+    expect(vorbereitung.exitCode, vorbereitung.output).toBe(0);
     const episode = await run(episode2.setup);
     expect(episode.exitCode, episode.output).toBe(0);
   };
