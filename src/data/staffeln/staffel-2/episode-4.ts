@@ -79,7 +79,7 @@ const VORLAGE_ZEILEN = [
 /** Belegdateien dieser Episode; das Setup entfernt nur genau diese, nichts rekursiv. */
 const BELEG_IDS = ['anhang-kopf', 'anhang-audit'] as const;
 
-/** Fiktive Konten sind gesperrt (`adduser -D`) und ohne Login-Shell; bestehende bleiben, wie sie sind. */
+/** Fiktive Konten sind gesperrt (`!` in /etc/shadow) und ohne Login-Shell; bestehende bleiben, wie sie sind. */
 const KONTEN = [
   { uid: 1101, name: 'timo', klartext: 'Timo Kessler' },
   { uid: 1102, name: 'nadia', klartext: 'Nadia Brem' },
@@ -93,9 +93,45 @@ const schreibe = (ziel: string, zeilen: readonly string[]) =>
   `printf '%s\\n' ${zeilen.map(sh).join(' ')} > ${sh(ziel)}`;
 
 /**
+ * Im Bildschirm-Image sucht die Taskleiste tint2 endlos nach zwei fehlenden Symbolen ihrer Starter
+ * und nimmt dem Gast über die Hälfte der CPU, auch solange niemand den Bildschirm öffnet. Vom
+ * Vorwärmen hängt außerdem ein mousepad im Beenden. Ohne die Starter ist die Leiste ruhig, und jede
+ * Prüfung läuft mehr als doppelt so schnell. Auf SIGTERM hört die suchende Leiste nicht, daher -9.
+ * Die Programme stehen weiter im Menü (Rechtsklick). Entfällt, sobald das Image die Symbole hat.
+ */
+const LEISTE = '/etc/xdg/tint2/tint2rc';
+const LEISTE_ANHALTEN = bash`leiste=
+if [ -f ${LEISTE} ] && [[ $(<${LEISTE}) == *launcher_item_app* ]]; then
+  ruhig=
+  while IFS= read -r z; do
+    case $z in
+      launcher_item_app*) continue ;;
+      panel_items*) z=@{z//L/} ;;
+    esac
+    ruhig+=$z$'\n'
+  done < ${LEISTE}
+  printf %s "$ruhig" > ${LEISTE}
+  for p in /proc/[0-9]*/comm; do
+    read -r name < "$p" 2>/dev/null || continue
+    pid=@{p#/proc/}
+    pid=@{pid%/comm}
+    case $name in
+      tint2) if kill -9 "$pid" 2>/dev/null; then leiste=1; fi ;;
+      mousepad) kill -9 "$pid" 2>/dev/null || true ;;
+    esac
+  done
+fi
+`;
+const LEISTE_STARTEN = bash`if [ -n "$leiste" ]; then
+  DISPLAY=:0 setsid su -s /bin/sh azubi -c 'exec tint2' </dev/null >/dev/null 2>&1 &
+fi
+`;
+
+/**
  * Bash als root: legt den fiktiven Ausgangszustand an; jeder Fehler beendet das Skript mit Exit 1.
- * Jeder Programmstart kostet auf langsamen Geräten rund eine Sekunde, der Agent bricht nach 55 s
- * ab: Deshalb schreiben Bash-Builtins die Dateien, und rm, install, chown und stat laufen je einmal.
+ * Ein Programmstart kostet auf langsamen Geräten mehrere Sekunden, der Agent bricht nach 55 s ab.
+ * Deshalb starten hier nur install, base64 und chown (rm nur nach einem früheren Lauf); Dateien und
+ * Konten schreiben Bash-Builtins. Dreimal `adduser` wäre länger als der ganze Rest.
  */
 const SETUP = bash`set -eu
 export LC_ALL=C
@@ -104,11 +140,17 @@ if [ ! -d ${sh(BELEGE)} ] || [ -L ${sh(BELEGE)} ]; then fehler 'Der Belegordner 
 for p in ${ORDNER.map(sh).join(' ')}; do
   if [ -L "$p" ] || { [ -e "$p" ] && [ ! -d "$p" ]; }; then fehler 'Ein Ordner der Episode ist belegt.'; fi
 done
-rm -f -- ${[...BELEG_IDS.map((id) => `${BELEGE}/${id}.txt`), ...DATEIEN].map(sh).join(' ')}
+${LEISTE_ANHALTEN}reste=()
+for p in ${[...BELEG_IDS.map((id) => `${BELEGE}/${id}.txt`), ...DATEIEN].map(sh).join(' ')}; do
+  if [ -e "$p" ] || [ -L "$p" ]; then reste+=("$p"); fi
+done
+if [ @{#reste[@]} -gt 0 ]; then rm -f -- "@{reste[@]}"; fi
 konten=$'\n'$(</etc/passwd)
 konto() {
   if [[ $konten == *$'\n'"$2:"* ]]; then return 0; fi
-  adduser -D -H -u "$1" -h "/home/$2" -s /sbin/nologin -g "$3" "$2"
+  printf '%s:x:%s:\n' "$2" "$1" >> /etc/group
+  printf '%s:!::0:99999:7:::\n' "$2" >> /etc/shadow
+  printf '%s:x:%s:%s:%s:/home/%s:/sbin/nologin\n' "$2" "$1" "$1" "$3" "$2" >> /etc/passwd
 }
 ${KONTEN.map((k) => `konto ${k.uid} ${k.name} ${sh(k.klartext)}`).join('\n')}
 umask 022
@@ -121,11 +163,8 @@ base64 -d > ${sh(FREIGABE)} <<'EOF'
 ${FREIGABE_PNG}
 EOF
 chown azubi:azubi ${sh(VORLAGE_ORDNER)} ${sh(VORLAGE)}
-{ read -r a; read -r b; read -r c; read -r d; } < <(stat -c '%U:%G:%a' ${[ENTWURF, FREIGABE, VORLAGE_ORDNER, VORLAGE].map(sh).join(' ')})
-[ "$a $b" = 'root:root:644 root:root:644' ] || fehler 'Die Quellen haben falsche Rechte.'
-[ "$c $d" = 'azubi:azubi:755 azubi:azubi:644' ] || fehler 'Die Vorlage hat falsche Rechte.'
 [ -s ${sh(FREIGABE)} ] || fehler 'Das Bild der Freigabe ist leer.'
-exit 0
+${LEISTE_STARTEN}exit 0
 `;
 
 /**
@@ -208,7 +247,7 @@ for s in $kopf; do
   case $s in ${ERLAUBT.join('|')}) ;; *) offen+="$s "; n=$((n + 1)) ;; esac
 done
 a=@{ANTWORT,,}
-a=@{a//[,;+&]/ }
+a=@{a//,/ }
 for s in $a; do
   [ "$s" = und ] && continue
   [[ $offen == *" $s "* ]] || exit 1
@@ -296,7 +335,7 @@ const schrittKennung: ErmittlungsSchritt = {
     'Zwei Uhr nachts bei der Rechenwerk Ostwind GmbH. Margit steht in der Tür, den Mantel über dem Schlafanzug, einen Ausdruck in der Hand. Alex hat sie geweckt. „Das ist meine Freigabe vom April“, sagt sie. „Messwerte. Sonst nichts.“',
     'Alex ist am Telefon: „Sichere, was in dem Export wirklich steht. Auf den Dateinamen verlass dich nicht.“',
     'Alles zum Fall liegt in ~/faelle/04. Belege legst du wie immer als Textdatei in ~/belege/ ab. Geprüft wird beim nächsten Shell-Prompt; auf dem Bildschirm nach „Stand prüfen“.',
-    'Schritt 1: Margits Ausdruck ist das Bild freigabe.png. Starte im Terminal den bildschirm, wechsle oben auf den Reiter „Bildschirm“ und öffne das Bild. Trag unten die Kennung der Freigabe ein und merk dir die erlaubten Spalten.',
+    'Schritt 1: Margits Ausdruck ist das Bild freigabe.png. Gib im Terminal bildschirm ein, wechsle oben auf den Reiter „Bildschirm“ und öffne dort das Bild. Trag unten die Kennung der Freigabe ein und merk dir die erlaubten Spalten.',
   ],
   verify: 'false',
   antwort: {
@@ -481,15 +520,14 @@ export const episode4: Ermittlung = {
     belege: [
       {
         id: 'anhang-audit',
-        beschreibung: `Unter ${KENNUNG} stehen zwei Einträge: Margit gab Messwerte frei, Timo erweiterte die Exportvorlage.`,
+        beschreibung: `Unter ${KENNUNG} stehen zwei Einträge: Margits Freigabe für Messwerte und die Erweiterung der Exportvorlage durch ein anderes Konto.`,
         spurId: 'vorlage',
         stuetzt: 'timo',
         verify: PRUEFE_AUDIT,
       },
       {
         id: 'anhang-kopf',
-        beschreibung:
-          'Der Entwurf enthält zwei Spalten, die Margit nicht freigegeben hat: eine Kundenreferenz und einen Kontakt.',
+        beschreibung: 'Der Entwurf enthält fünf Spalten. Margit hat nur drei davon freigegeben.',
         spurId: 'freigabe',
         stuetzt: 'timo',
         verify: PRUEFE_KOPF,

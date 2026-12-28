@@ -35,7 +35,7 @@ export const MINDEST_SCHRITTARTEN = 3;
 /** Längste Diagnose-Meldung in Zeichen. */
 export const DIAGNOSE_MAX_ZEICHEN = 200;
 /** Erlaubte Zeichen einer getrimmten Antwort; alles andere lässt die App gar nicht erst laufen. */
-export const ANTWORT_MUSTER = /^[A-Za-z0-9 .:_/-]+$/;
+export const ANTWORT_MUSTER = /^[A-Za-z0-9 .,:_/-]+$/;
 /** Timeout (ms) für die Prüfung einer Antwort in der VM. */
 export const ANTWORT_TIMEOUT_MS = 30_000;
 

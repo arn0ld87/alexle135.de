@@ -74,6 +74,10 @@ async function starte(page: Page, breite = 1440, hoehe = 1000): Promise<void> {
 async function waehleSpur(page: Page, name: 'Freigabe' | 'Vorlage'): Promise<void> {
   await oeffneAkte(page);
   await page.getByRole('button', { name: new RegExp(`${name}.*Schritten`) }).click();
+  // Schmal liegt die offene Fallakte über dem Terminal.
+  if ((page.viewportSize()?.width ?? 0) < 760) {
+    await page.getByRole('button', { name: 'Fallakte', exact: true }).click();
+  }
 }
 
 /**

@@ -164,6 +164,15 @@ describe.skipIf(!enabled)('Episode 4 „Der falsche Anhang“ in der echten VM',
       `${VORLAGE} azubi:azubi 644`,
     ]);
     expect((await run(`file ${FALL}/freigabe.png`)).output).toContain('PNG image data, 680 x 520');
+    const konten = await run(
+      `for u in timo nadia margit; do id "$u"; grep "^$u:" /etc/passwd /etc/shadow | cut -d: -f2-; done`
+    );
+    expect(konten.output.trim().split('\n').slice(0, 3)).toEqual([
+      'uid=1101(timo) gid=1101(timo) groups=1101(timo)',
+      'timo:x:1101:1101:Timo Kessler:/home/timo:/sbin/nologin',
+      'timo:!::0:99999:7:::',
+    ]);
+    expect((await alsAzubi('su timo -c id </dev/null')).rc).not.toBe(0);
     const treffer = await run(
       `grep -rIl RW-3074 /home /etc /root /var /usr/local /opt /srv /tmp 2>/dev/null; echo ende`
     );
@@ -177,10 +186,29 @@ describe.skipIf(!enabled)('Episode 4 „Der falsche Anhang“ in der echten VM',
       expect((await alsAzubi(versuch)).rc, versuch).not.toBe(0);
     }
     const werkzeuge = await alsAzubi(
-      'for w in head grep sed nano cut awk feh mousepad pcmanfm bildschirm; do command -v $w >/dev/null || echo "fehlt $w"; done'
+      'for w in tint2 head grep sed nano cut awk feh mousepad pcmanfm bildschirm; do command -v $w >/dev/null || echo "fehlt $w"; done'
     );
     expect(werkzeuge.text).toBe('');
   }, 180_000);
+
+  it('Bildschirm: Die Taskleiste läuft ohne Starter weiter und lässt dem Gast die CPU', async () => {
+    const leiste = await run(
+      'grep -E "panel_items|launcher_item_app" /etc/xdg/tint2/tint2rc; ps -o user,comm | grep -cE "^azubi +tint2"; ps -o comm | grep -c mousepad'
+    );
+    expect(leiste.output.trim().split('\n')).toEqual(['panel_items = TC', '1', '0']);
+    const ticks = async () =>
+      Number(
+        (
+          await run(
+            'for p in /proc/[0-9]*/stat; do read -r z < $p || continue; case $z in *"(tint2)"*) set -- ${z##*) }; echo $((${12} + ${13}));; esac; done 2>/dev/null'
+          )
+        ).output
+      );
+    const vorher = await ticks();
+    await new Promise((fertig) => setTimeout(fertig, 15_000));
+    // 100 Ticks je Sekunde; mit Startern waren es in 15 s rund 900.
+    expect((await ticks()) - vorher).toBeLessThan(200);
+  }, 120_000);
 
   it('Ausgangszustand: nichts ist gelöst, keine Diagnose meldet sich', async () => {
     const ausgabe = leseBuendelAusgabe(
@@ -208,7 +236,6 @@ describe.skipIf(!enabled)('Episode 4 „Der falsche Anhang“ in der echten VM',
           'kontakt, kunden_ref',
           'Kunden_Ref und Kontakt',
           'kunden_ref kontakt',
-          'kunden_ref; kontakt',
         ],
         [
           '',

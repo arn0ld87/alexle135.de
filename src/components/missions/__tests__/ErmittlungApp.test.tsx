@@ -1367,7 +1367,7 @@ describe('ErmittlungApp: Schrittart ablesen', () => {
     await starteAblesen();
     await antworte('02:30; rm -rf /');
     await waitFor(() =>
-      expect(pagerText()).toContain('Bitte nur Buchstaben, Ziffern und . : _ / -')
+      expect(pagerText()).toContain('Bitte nur Buchstaben, Ziffern und . , : _ / -')
     );
     // Nicht die Anzahl zählen: Abfragen der Ansichten laufen nebenher und machen das zeitabhängig.
     expect(run.mock.calls.some(([skript]) => String(skript).includes('02:30; rm'))).toBe(false);

@@ -7,6 +7,7 @@ import { abfrageSkript } from '../../lib/missions/abfrage';
 import { AKTENWAND_ABFRAGE } from '../../lib/missions/aktenwand';
 import { EINSATZRAHMEN_VERSTOSS } from '../../lib/missions/einsatzrahmenSetup';
 import {
+  ANTWORT_MUSTER,
   buendelSkript,
   offenePruefungen,
   pruefeDaten,
@@ -86,12 +87,22 @@ describe('Staffel 2, Episode 4 „Der falsche Anhang“', () => {
       expect(offen, s.id).not.toMatch(/3074|kunden_ref|kontakt|sensor_id|timo\b|Timo/);
       expect(s.tipps[2].startsWith(LOESUNG), s.id).toBe(true);
     }
+    // Die Aktenwand zeigt die Belegtexte, bevor nach Spalten und Konto gefragt wird.
+    const belegtexte = episode4.vorwurf.belege.map((b) => b.beschreibung).join(' ');
+    expect(belegtexte).not.toMatch(/kunden_ref|Timo/);
     // Auch Diagnosen verraten nichts davon als Meldung.
     for (const s of schritte.filter((x) => x.diagnose)) {
       const meldungen = [...s.diagnose!.matchAll(/printf '%s\\n' '([^\n]*)'$/gm)].map((m) => m[1]);
       expect(meldungen.length, s.id).toBeGreaterThanOrEqual(3);
       expect(meldungen.join(' '), s.id).not.toMatch(/3074|kunden_ref|kontakt|[Tt]imo/);
     }
+  });
+
+  it('fragt nur nach Antworten, die das Antwortfeld auch annimmt', () => {
+    for (const antwort of ['RW-3074', 'kunden_ref,kontakt', 'kontakt, kunden_ref', 'timo']) {
+      expect(ANTWORT_MUSTER.test(antwort), antwort).toBe(true);
+    }
+    expect(ANTWORT_MUSTER.test('$(id)')).toBe(false);
   });
 
   it('führt im Verlauf mehrere Freigaben, damit die Kennung vom Ausdruck zählt', () => {
@@ -132,11 +143,10 @@ describe('Staffel 2, Episode 4 „Der falsche Anhang“', () => {
     expect(bashN(buendelSkript(pruefungen)).status).toBe(0);
     expect(episode4.setup.startsWith('set -eu')).toBe(true);
     expect(episode4.setup).not.toMatch(/sudoers|NOPASSWD|rm -rf/);
-    // Ein Programmstart kostet auf langsamen Geräten rund eine Sekunde (Agent: 55 s).
+    // Ein Programmstart kostet auf langsamen Geräten mehrere Sekunden (Agent: 55 s).
     const ohneBild = episode4.setup.replace(FREIGABE_PNG, '');
-    const starts = ohneBild.match(/^(?:rm|install|base64|chown|konto) |<\(stat /gm) ?? [];
-    expect(starts).toHaveLength(8);
-    expect(ohneBild).not.toMatch(/mktemp|touch |sleep /);
+    expect(ohneBild.match(/^(?:install|base64|chown) /gm)).toHaveLength(3);
+    expect(ohneBild).not.toMatch(/mktemp|touch |sleep |adduser|stat |^rm /m);
   });
 
   it('schließt erst, wenn auch die Vorlage stimmt', () => {
