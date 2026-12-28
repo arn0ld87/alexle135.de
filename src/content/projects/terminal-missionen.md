@@ -17,6 +17,12 @@ trailer:
   src: /missions/trailer/trailer-1080-9a1831d9.mp4
   srcKlein: /missions/trailer/trailer-720-8ce2ab02.mp4
   poster: /missions/trailer/titelkarte-8558534e.jpg
+  seite:
+    titel: 'Trailer: Linux-Krimi Staffel 1, Fall Kehrwoche'
+    beschreibung: 'Trailer zu Staffel 1 des Linux-Krimis, 64 Sekunden: Alex ist im Urlaub, auf seinem Server verschwinden nachts Dateien. Du übernimmst den Fall.'
+    text: 'Alex liegt am Meer, sein Linux-Server steht allein zu Hause. Nachts um 03:12 verschwinden Dateien, und alle Spuren führen zu kehrwoche, seinem eigenen Aufräum-Programm. Du bist der Azubi und löst den Fall mit echten Befehlen, direkt im Browser.'
+    hochgeladen: '2026-10-23T05:25:00+02:00'
+    dauer: PT1M4S
   textfassung:
     - 'Das ist Alex: Alex macht Urlaub am Meer. Zu Hause steht sein Linux-Server. Der bleibt so lange allein.'
     - 'Währenddessen zu Hause: Nachts um 03:12 läuft etwas schief. Dateien verschwinden, die Festplatte läuft voll, Programme streiken.'

@@ -1,0 +1,71 @@
+---
+// Wiedergabeseite für genau ein Video (Google „watch page“): Das Video ist der Hauptinhalt.
+// Entsteht für jedes Projekt mit `trailer.seite` im Frontmatter.
+import { getCollection } from 'astro:content';
+import V2Layout from '../../../layouts/V2Layout.astro';
+import Trailer from '../../../components/projects/Trailer.astro';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.flatMap((project) => {
+    const { trailer } = project.data;
+    return trailer?.seite
+      ? [{ params: { slug: project.id }, props: { project, trailer, seite: trailer.seite } }]
+      : [];
+  });
+}
+
+const { project, trailer, seite } = Astro.props;
+const absolut = (pfad: string) => new URL(pfad, Astro.site).toString();
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: seite.titel,
+  description: seite.beschreibung,
+  thumbnailUrl: absolut(trailer.poster),
+  uploadDate: seite.hochgeladen,
+  duration: seite.dauer,
+  contentUrl: absolut(trailer.src),
+  inLanguage: 'de',
+};
+---
+
+<V2Layout
+  title={seite.titel}
+  description={seite.beschreibung}
+  image={project.data.ogImage}
+  schema={schema}
+>
+  <main class="v2-shell pt-6 pb-20 md:pb-28">
+    <!-- Breite an die Fensterhöhe gekoppelt: Titel und Video passen ohne Scrollen ins Bild. -->
+    <article class="mx-auto w-full max-w-[max(20rem,calc((100svh-15rem)*16/9))]">
+      <h1 class="mb-5 ds-display-m text-[color:var(--ink)]">{seite.titel}</h1>
+
+      <Trailer
+        src={trailer.src}
+        srcKlein={trailer.srcKlein}
+        poster={trailer.poster}
+        untertitel={trailer.untertitel}
+        titel={project.data.title}
+        textfassung={trailer.textfassung}
+        class="mb-6"
+      />
+
+      <p class="max-w-[65ch] text-[length:var(--ds-text-body)] leading-[1.55] text-[color:var(--ink)]">
+        {seite.text}
+      </p>
+
+      <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {project.data.appUrl && (
+          <a href={project.data.appUrl} data-astro-reload class="axb" data-variant="primary">
+            {project.data.appLabel ?? 'Jetzt spielen'} <span aria-hidden="true">→</span>
+          </a>
+        )}
+        <a href={`/projekte/${project.id}/`} class="ds-textlink">Zur Projektseite</a>
+      </p>
+    </article>
+  </main>
+</V2Layout>

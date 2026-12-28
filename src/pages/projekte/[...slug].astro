@@ -124,6 +124,7 @@ const schema = projectSchema;
         untertitel={project.data.trailer.untertitel}
         titel={project.data.title}
         textfassung={project.data.trailer.textfassung}
+        seite={project.data.trailer.seite && `/projekte/${project.id}/trailer/`}
       />
     )}
 
