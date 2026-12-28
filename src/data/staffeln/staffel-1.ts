@@ -5,7 +5,7 @@
 // TypeScript-Konstanten unten, nie Shell-Variablen.
 import { tools } from '../../lib/missions/glossar';
 import type { Staffel } from '../../lib/missions/staffelTypes';
-import { CHOWN_HOME, GIT_IDENTITY, HELPERS, RESET_HOME } from '../missions/shared';
+import { CHOWN_HOME, GIT_IDENTITY, HELPERS, RESET_HOME } from './shared';
 import { BEGRUESSUNG } from './begruessung';
 
 /** /srv/www neu anlegen; gehört azubi, damit die Handgriffe ohne root gehen. */

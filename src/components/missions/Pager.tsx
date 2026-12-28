@@ -128,10 +128,13 @@ function ding() {
 export default function Pager({
   nachrichten,
   spiel = false,
+  leerText = 'Noch keine Nachricht.',
 }: {
   nachrichten: PagerNachricht[];
   /** Darstellung der Spieloberfläche von Staffel 2; ohne sie bleibt die Leiste von Staffel 1. */
   spiel?: boolean;
+  /** Steht dort, solange keine Nachricht da ist, etwa während der Server vorbereitet wird. */
+  leerText?: string;
 }) {
   // Warteschlange (#410): Beim ersten Rendern steht die neueste Nachricht, danach kommt eine nach
   // der anderen, jeweils nach dem Eintippen und einer kurzen Pause. Sonst verdrängt die Szene die
@@ -299,7 +302,7 @@ export default function Pager({
                 </p>
               </>
             ) : (
-              <p className="text-base text-[color:var(--lk-muted)]">Noch keine Nachricht.</p>
+              <p className="text-base text-[color:var(--lk-muted)]">{leerText}</p>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2 px-3.5 max-[759px]:px-2">
@@ -444,7 +447,7 @@ export default function Pager({
             </div>
           </>
         ) : (
-          <p className="text-[var(--terminal-fg-muted)]">Noch keine Nachricht.</p>
+          <p className="text-[var(--terminal-fg-muted)]">{leerText}</p>
         )}
         {verlauf.length > 0 && (
           // Der Schalter sitzt in der Kopfzeile, damit der Pager keine eigene Zeile dafür braucht.

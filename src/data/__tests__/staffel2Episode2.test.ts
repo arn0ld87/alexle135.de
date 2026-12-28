@@ -17,6 +17,7 @@ import {
   startZustand,
 } from '../../lib/missions/ermittlung';
 import { glossar } from '../../lib/missions/glossar';
+import { ZETTEL_PNG } from '../staffeln/staffel-2/episode-2-zettel';
 import { episode2, episode2Werkzeuge, SUDO_BEFEHLE } from '../staffeln/staffel-2/episode-2';
 import { LOESUNG } from '../staffeln/staffel-2/episode-1';
 
@@ -163,16 +164,21 @@ describe('Staffel 2, Episode 2: Skripte und Bildbeleg', () => {
   );
 
   it('legt den Bildbeleg im Setup an und hält Zettel-Text und Dateinamen aus allem anderen heraus', () => {
-    const setup = episode2.setup;
+    const setup = episode2.vorbereitung!;
     expect(setup.startsWith('set -eu')).toBe(true);
     expect(setup).not.toMatch(/rm -rf (?!"\$tmp")/);
-    expect(setup).toMatch(/LC_ALL=C.UTF-8 bildbeleg '\/home\/azubi\/fotos\/IMG_0417\.png' <<'EOF'/);
+    // Fertiges PNG statt Rendern im Gast: Der Agent bricht jeden Lauf nach 55 s ab.
+    expect(setup).toContain("base64 -d > '/home/azubi/fotos/IMG_0417.png' <<'EOF'");
+    expect(setup).not.toContain('bildbeleg');
+    expect(setup).toContain(ZETTEL_PNG);
     expect(setup).toContain('chown azubi:azubi');
-    // Der Zettel-Wortlaut steht nur im Setup (das ihn als Pixel rendert), nie in Pager, Tipps oder Prüfungen.
-    const ohneSetup = JSON.stringify({ ...episode2, setup: '' });
-    expect(setup).toContain('Wächter-Zeile');
-    expect(ohneSetup).not.toContain('Wächter-Zeile');
-    expect(ohneSetup).not.toContain('NICHT löschen');
+    const png = Buffer.from(ZETTEL_PNG, 'base64');
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    for (const chunk of ['tEXt', 'zTXt', 'iTXt', 'eXIf']) expect(png.includes(chunk)).toBe(false);
+    // Der Wortlaut steht nirgends als Text, auch nicht im Setup.
+    const alles = JSON.stringify(episode2);
+    expect(alles).not.toContain('Wächter-Zeile');
+    expect(alles).not.toContain('NICHT löschen');
     // Weder Dateiname noch Pager verraten den Inhalt: Der Name ist neutral.
     expect('IMG_0417.png').not.toMatch(/zettel|kennung|rw|wartung/i);
     // Die Kennung steht vor dem Ablesen nur im Journal, nicht in Pager-Texten der Ablesen-Spur.

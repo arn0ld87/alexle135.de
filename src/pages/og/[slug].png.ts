@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ params }) => {
     return notFound();
   }
 
-  const reading = post.data.readingTime || getReadingTime(post.body || '');
+  const reading = getReadingTime(post);
 
   try {
     const png = await renderOgPng(

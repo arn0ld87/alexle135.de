@@ -28,6 +28,12 @@ describe('Pager', () => {
     expect(img.getAttribute('alt')).toBe('');
   });
 
+  it('zeigt ohne Nachricht den übergebenen Hinweis, etwa beim Vorbereiten des Servers', () => {
+    render(<Pager nachrichten={[]} spiel leerText="Der Server wird vorbereitet." />);
+    expect(screen.getByText('Der Server wird vorbereitet.')).toBeTruthy();
+    expect(screen.queryByText('Noch keine Nachricht.')).toBeNull();
+  });
+
   it('wählt die Pose je Nachricht, sonst die Standardpose der Art', () => {
     setReducedMotion(true);
     const { container, rerender } = render(<Pager nachrichten={[n(1, ['x'])]} />);

@@ -71,14 +71,9 @@ function compareEntries(a: PostEntryLike, b: PostEntryLike): number {
  * Wählt höchstens `limit` Beiträge: nach Datum absteigend, bei gleichem Datum nach Slug
  * aufsteigend. Die Einträge sind bereits als veröffentlicht gefiltert.
  *
- * Die Lesezeit ist der Wert aus dem Frontmatter, sonst das Ergebnis von `readingTimeOf` für den
- * Beitragstext.
+ * Die Lesezeit kommt aus `getReadingTime` (Frontmatter, sonst Wortzahl).
  */
-export function selectPosts(
-  entries: readonly PostEntryLike[],
-  limit = 8,
-  readingTimeOf: (text: string) => string = getReadingTime
-): NoteRow[] {
+export function selectPosts(entries: readonly PostEntryLike[], limit = 8): NoteRow[] {
   const selected = [...entries].sort(compareEntries).slice(0, Math.max(0, limit));
   // Das Jahr des neuesten Beitrags gilt als „laufendes“ Jahr der Liste.
   const leadYear = selected[0]?.data.publishedAt?.getUTCFullYear();
@@ -98,7 +93,7 @@ export function selectPosts(
       summary: entry.data.summary,
       tags,
       firstTag: tags[0],
-      readingTime: entry.data.readingTime || readingTimeOf(entry.body ?? ''),
+      readingTime: getReadingTime(entry),
     };
   });
 }

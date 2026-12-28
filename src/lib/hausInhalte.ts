@@ -28,7 +28,7 @@ export async function houseArticles(pictures = false): Promise<HouseArticle[]> {
   const entries = posts.map(({ id, data, body }) => ({
     id,
     data,
-    readingTime: data.readingTime || getReadingTime(body || ''),
+    readingTime: getReadingTime({ data, body }),
   }));
   const articles = buildArticles(entries);
   if (!pictures) return articles;
