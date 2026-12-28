@@ -202,6 +202,16 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
         );
         if (version !== setupVersion.current) return;
         if (einsatz.exitCode !== 0) throw new Error(RAHMEN_FEHLER);
+        if (ermittlung.vorbereitung) {
+          const vorbereitung = await runAdapter.run(
+            client,
+            ermittlung.vorbereitung,
+            60_000,
+            () => version === setupVersion.current
+          );
+          if (version !== setupVersion.current) return;
+          if (vorbereitung.exitCode !== 0) throw new Error(RAHMEN_FEHLER);
+        }
         const episode = await runAdapter.run(
           client,
           ermittlung.setup,
@@ -604,7 +614,15 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
           </ol>
         </div>
       </div>
-      <Pager nachrichten={pager} spiel />
+      <Pager
+        nachrichten={pager}
+        spiel
+        leerText={
+          setupGeneration > 0 || rahmenFehler
+            ? undefined
+            : 'Der Server wird vorbereitet. Das kann ein bis zwei Minuten dauern.'
+        }
+      />
       {setupGeneration > 0 &&
         aktiveSpur &&
         aktiverSchritt?.art === 'ablesen' &&
