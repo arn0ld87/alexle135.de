@@ -1,7 +1,7 @@
 ---
 title: 'Ein Linux-Krimi · Staffel 2 · Rechenwerk Ostwind'
 category: Web
-summary: 'Du prüfst als Junior-Pentester die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit selbst gesicherten Belegen, wer es war. Alles in einem echten Alpine Linux. Im Browser laufen Episode 0 bis 3, als App für Mac und Windows die ganze Staffel.'
+summary: 'Du prüfst als Junior-Pentester die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit selbst gesicherten Belegen, wer es war. Alles in einem echten Alpine Linux. Im Browser laufen Episode 0 bis 4, als App für Mac und Windows die ganze Staffel.'
 tags:
   - Linux
   - Security
@@ -21,7 +21,7 @@ trailer:
   seite:
     titel: 'Trailer: Linux-Krimi Staffel 2, Rechenwerk Ostwind'
     beschreibung: 'Trailer zu Staffel 2 des Linux-Krimis, 71 Sekunden: drei Verdächtige, ein Kaffeeautomat und ein Server, auf dem du beweisen musst, wer lügt.'
-    text: 'Bei der Rechenwerk Ostwind GmbH rechnet nachts die Kaffeekasse, und keiner will es gewesen sein. Du bekommst ein Testkonto, sicherst Belege und musst deinen Verdacht beweisen. Seit dem Trailer sind zwei Episoden dazugekommen: Spielbar sind jetzt Episode 0 bis 3.'
+    text: 'Bei der Rechenwerk Ostwind GmbH rechnet nachts die Kaffeekasse, und keiner will es gewesen sein. Du bekommst ein Testkonto, sicherst Belege und musst deinen Verdacht beweisen. Seit dem Trailer sind drei Episoden dazugekommen: Spielbar sind jetzt Episode 0 bis 4.'
     hochgeladen: '2026-10-25T15:38:58+01:00'
     dauer: PT1M11S
   textfassung:
@@ -71,7 +71,7 @@ Die App heißt NACHTDIFF und ist kostenlos. Das spricht für sie:
 - Sie hat ihr eigenes Fenster, abseits deiner Browser-Tabs.
 - Die Einsätze sind gesprochen, mit Text zum Mitlesen.
 
-Stand Dezember 2026 enthält sie schon die ganze Staffel, Episode 0 bis 7. Im Browser laufen zurzeit Episode 0 bis 3. Ein Konto brauchst du nirgends.
+Stand Dezember 2026 enthält sie schon die ganze Staffel, Episode 0 bis 7. Im Browser laufen zurzeit Episode 0 bis 4. Ein Konto brauchst du nirgends.
 
 | System                  | Download                                                                                                                        | Du brauchst                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |

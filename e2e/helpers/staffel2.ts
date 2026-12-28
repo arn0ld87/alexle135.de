@@ -53,6 +53,8 @@ export const BELEG_DATEI = {
   'konten-zaehlung': 'konten-zaehlung.txt',
   'prozess-zeile': 'prozess-zeile.txt',
   'wartung-zeile': 'wartung-zeile.txt',
+  'anhang-kopf': 'anhang-kopf.txt',
+  'anhang-audit': 'anhang-audit.txt',
 } as const;
 export type BelegId = keyof typeof BELEG_DATEI;
 

@@ -53,7 +53,7 @@ const BILDSCHIRM_HINWEIS = [
 
 const PRUEF_HINWEIS = 'Prüfung gerade nicht erreichbar. Der nächste Befehl versucht es erneut.';
 const RAHMEN_FEHLER = 'Der Rahmen für Staffel 2 konnte nicht gesetzt werden.';
-const ANTWORT_ZEICHEN_HINWEIS = 'Bitte nur Buchstaben, Ziffern und . : _ / -';
+const ANTWORT_ZEICHEN_HINWEIS = 'Bitte nur Buchstaben, Ziffern und . , : _ / -';
 const ANTWORT_LEER_HINWEIS = 'Bitte trag erst eine Antwort ein.';
 const ANTWORT_FALSCH_HINWEIS =
   'Das passt nicht zu dem, was das System zeigt. Schau noch mal genau hin.';
@@ -188,7 +188,7 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
       try {
         const rahmen = await runAdapter.run(
           client,
-          rahmenSetupSkript(hostname),
+          rahmenSetupSkript(hostname, ermittlung.bildschirm),
           60_000,
           () => version === setupVersion.current
         );
