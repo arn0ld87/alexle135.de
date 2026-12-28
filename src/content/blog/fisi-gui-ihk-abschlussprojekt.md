@@ -21,7 +21,7 @@ faq:
   - question: 'Wohin gehen meine Unterlagen?'
     answer: 'Ohne KI verlässt nichts dein Gerät. Mit KI gehen die gewählte Datei und die Projektakte an den Anbieter, den du selbst einträgst, oder an den Anbieter, den dein Claude Code nutzt.'
   - question: 'Funktioniert das auch für andere Kammern als Leipzig?'
-    answer: 'Teilweise. Ausgelegt ist das Programm auf die IHK zu Leipzig. Für die Systemintegration kennt die KI-Unterstützung seit Version 0.5.0 auch die öffentlichen Vorgaben von 16 weiteren Kammern. Sonst gilt die Ausbildungsverordnung.'
+    answer: 'Ja. Seit Version 0.5.1 wählst du deine Kammer selbst aus. Für 17 IHKs sind öffentliche Vorgaben zur Systemintegration hinterlegt. Bei „Andere Kammer“ gilt die Ausbildungsverordnung.'
   - question: 'Ist FiSi GUI ein Angebot der IHK?'
     answer: 'Nein. Es ist mein eigenes Open-Source-Projekt. Ob deine Arbeit besteht, entscheidet der Prüfungsausschuss.'
 ---
@@ -102,7 +102,7 @@ python3 facharbeit/gui/fisi-gui.py --project "$demo"
 
 PDF, DOCX und HTML exportiert die Web-Version nicht, dafür brauchst du eine der Apps. Unter Windows und Linux müssen Python und Claude Code installiert sein. Dazu kommt überall Pandoc, für PDF auch Typst.
 
-Die Screenshots zeigen übrigens die neue Mac-App, nur der Rechner stammt aus der Web-Version. Seit Version 0.5.0 gibt es sie als Download. Sie braucht macOS 26, einen Mac mit Apple-Chip und Python ab 3.10. Für ältere Macs nimm die Web-Beta.
+Die Screenshots zeigen übrigens die neue Mac-App, nur der Rechner stammt aus der Web-Version. Es gibt sie als Download. Sie braucht macOS 26, einen Mac mit Apple-Chip und Python ab 3.10. Für ältere Macs nimm die Web-Beta.
 
 ## Angefangen hat es als Claude-Skill
 
@@ -125,8 +125,8 @@ Die Vorgaben habe ich aus der [Ausbildungsverordnung](https://www.gesetze-im-int
 
 ## Was noch nicht geht
 
-Verlass dich bei der echten Abgabe noch nicht darauf. Das Tool ist jung und hat Fehler. Null Befunde heißen, dass es nichts gefunden hat. Bestanden hast du damit noch nicht.
+Verlass dich bei der echten Abgabe noch nicht darauf. Das Tool ist jung und hat Fehler. Null Befunde heißen, dass es nichts gefunden hat. Bestanden hast du damit noch nicht, und eine Prognose dazu gibt das Programm auch nicht mehr ab.
 
-Ausgelegt ist es auf die IHK zu Leipzig, Fristen und Checklisten kommen nur von dort. Seit Version 0.5.0 kennt die KI-Unterstützung für die Systemintegration die öffentlichen Vorgaben von 16 weiteren Kammern. Für alle anderen gilt die Ausbildungsverordnung. FIAE, FIDP und FIDV kannst du auswählen, aber was Prüfer dort gern bemängeln, weiß ich schlicht nicht.
+Seit Version 0.5.1 wählst du deine Kammer selbst: eine von 17 IHKs oder „Andere Kammer“. Vorausgewählt ist nichts. Prüfungen und KI bekommen dann nur die Vorgaben dieser Kammer, und bei „Andere Kammer“ gilt die Ausbildungsverordnung. Am meisten weiß das Programm über Leipzig, denn nur von dort habe ich Fristen und Checklisten hinterlegt. Lies deshalb immer auch das Merkblatt deiner Kammer. FIAE, FIDP und FIDV kannst du auswählen, aber was Prüfer dort gern bemängeln, weiß ich schlicht nicht.
 
 Wenn deine Kammer etwas anders will, schreib mir ein [Issue](https://github.com/arn0ld87/FiSi_GUI/issues/new/choose), am liebsten mit der Stelle aus dem Merkblatt.
