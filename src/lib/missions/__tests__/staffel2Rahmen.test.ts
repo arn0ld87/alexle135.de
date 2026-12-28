@@ -45,6 +45,15 @@ describe('rahmenSetupSkript', () => {
     expect(() => execFileSync('bash', ['-n', '-c', skript])).not.toThrow();
   });
 
+  it('schaltet die Dateivorschau nur mit Bildschirm ab und startet den Dateimanager danach neu', () => {
+    expect(rahmenSetupSkript()).not.toContain('pcmanfm');
+    const skript = rahmenSetupSkript(undefined, true);
+    const aus = skript.indexOf('show_thumbnail=0');
+    expect(aus).toBeGreaterThan(-1);
+    expect(skript.indexOf('exec pcmanfm --daemon-mode')).toBeGreaterThan(aus);
+    expect(() => execFileSync('bash', ['-n', '-c', skript])).not.toThrow();
+  });
+
   it('beruhigt die Taskleiste nur mit Bildschirm, vor allem anderen und mit Neustart am Ende', () => {
     expect(rahmenSetupSkript()).not.toContain('tint2');
     const skript = rahmenSetupSkript(undefined, true);

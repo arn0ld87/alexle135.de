@@ -138,12 +138,15 @@ describe.skipIf(!enabled)('Episode 2 „Der Prozess, der nicht stirbt“ in der 
   const eingriff = episode2.spuren[0].schritte[1];
   const eingriffOk = async () => (await run(eingriff.verify)).exitCode === 0;
   const diagnoseText = async (diagnose: string) => (await run(diagnose)).output.trim();
-  const laeuft = async () => (await run('pgrep -x rw-abgleich >/dev/null')).exitCode === 0;
+  // Ein beendeter Prozess steht bis zum Abholen durch init noch als Zombie in der Liste und zählt hier
+  // wie im Spiel nicht als laufend.
+  const LEBT = `lebt() { for p in $(pgrep -x rw-abgleich); do read -r st 2>/dev/null < /proc/$p/stat || continue; case $st in *') Z '*) ;; *) return 0 ;; esac; done; return 1; }`;
+  const laeuft = async () => (await run(`${LEBT}\nlebt`)).exitCode === 0;
   /** Wartet in Gast-Läufen unter dem Agenten-Limit, bis der Prozess läuft (oder nicht mehr). */
   const warteAuf = async (soll: boolean, gesamtSekunden: number) => {
     for (let t = 0; t < gesamtSekunden; t += 40) {
       const r = await run(
-        `for i in $(seq 40); do pgrep -x rw-abgleich >/dev/null; [ $? = ${soll ? 0 : 1} ] && exit 0; sleep 1; done; exit 1`
+        `${LEBT}\nfor i in $(seq 40); do lebt; [ $? = ${soll ? 0 : 1} ] && exit 0; sleep 1; done; exit 1`
       );
       if (r.exitCode === 0) return true;
     }

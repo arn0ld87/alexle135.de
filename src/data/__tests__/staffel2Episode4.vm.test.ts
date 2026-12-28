@@ -210,6 +210,32 @@ describe.skipIf(!enabled)('Episode 4 „Der falsche Anhang“ in der echten VM',
     expect((await ticks()) - vorher).toBeLessThan(200);
   }, 120_000);
 
+  it('Bildschirm: Der Dateimanager übersteht Ordner mit Dateien', async () => {
+    const fenster = async (name: string) => {
+      for (let i = 0; i < 60; i += 1) {
+        const baum = await alsAzubi('DISPLAY=:0 xwininfo -root -tree');
+        if (baum.text.includes(`"${name}": ("pcmanfm"`)) return true;
+        await new Promise((fertig) => setTimeout(fertig, 1_000));
+      }
+      return false;
+    };
+    expect(await fenster('azubi')).toBe(true);
+    for (const [ordner, name] of [
+      ['/home/azubi/faelle', 'faelle'],
+      [FALL, '04'],
+      [`${FALL}/vorlage`, 'vorlage'],
+    ]) {
+      await alsAzubi(
+        `export DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/xdg-1000; pcmanfm ${ordner} </dev/null >/dev/null 2>&1 &`
+      );
+      expect(await fenster(name), ordner).toBe(true);
+      // Der Absturz kam erst nach dem Einlesen des Ordners.
+      await new Promise((fertig) => setTimeout(fertig, 10_000));
+      expect(await fenster(name), ordner).toBe(true);
+    }
+    expect((await run('dmesg | grep -c segfault')).output.trim()).toBe('0');
+  }, 300_000);
+
   it('Ausgangszustand: nichts ist gelöst, keine Diagnose meldet sich', async () => {
     const ausgabe = leseBuendelAusgabe(
       (await run(buendelSkript(offenePruefungen(episode4, startZustand())))).output
