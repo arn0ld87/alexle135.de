@@ -170,12 +170,16 @@ test('E5-2: Neuladen mitten im Fall beginnt von vorn und bleibt lösbar; schmale
   await befehl(page, VERSCHOBEN);
   await waehleSpur(page, 'Sicherung');
   await befehl(page, 'sha256sum ~/quarantaene/* > ~/belege/export-sha256.txt', {
-    pager: PAGER.quarantaene,
+    pager: PAGER.sha,
     timeout: 120_000,
   });
+  // Geprüft wird je Spur nur der aktuelle Schritt; der Pager nennt dafür das leere Enter.
+  await befehl(page, '', { pager: PAGER.quarantaene, timeout: 120_000 });
+  // Status schon vor der Antwort gesichert: Auch hier nennt der Pager das leere Enter.
+  await befehl(page, STATUS);
   await waehleSpur(page, 'Ausgang');
   await antworte(page, FRAGE.paket, 'export-07', PAGER.paket);
-  await befehl(page, STATUS, { pager: PAGER.status, timeout: 120_000 });
+  await befehl(page, '', { pager: PAGER.status, timeout: 120_000 });
   await waehleSpur(page, 'Ausgang');
   await antworte(page, FRAGE.uebergabe, 'offen', PAGER.uebergabe);
   await waehleBelege(page, ['export-status', 'export-sha256']);
