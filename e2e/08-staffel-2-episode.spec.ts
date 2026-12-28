@@ -120,7 +120,9 @@ test('T10-2: umgekehrte Spurenreihenfolge, Rechte-Spur bleibt linear', async ({ 
   expect(await anzahlImPager(page, PAGER.metaErledigt)).toBe(0);
   await antworte(page, FRAGE_KENNUNG, 'RW-1042');
   await expect(pager(page)).toContainText(PAGER.kennungErledigt, { timeout: 30_000 });
-  await befehl(page, 'true', { pager: PAGER.metaErledigt });
+  // Danach zählt er von selbst, ohne weiteren Prompt, und genau einmal.
+  await expect(pager(page)).toContainText(PAGER.metaErledigt, { timeout: 30_000 });
+  expect(await anzahlImPager(page, PAGER.metaErledigt)).toBe(1);
   await befehl(page, LOG, { pager: PAGER.logErledigt });
 
   // Rechte-Metadaten plus Log genügt, ohne die Rechte-Zeile zu wählen.
