@@ -421,7 +421,7 @@ jobs:
             # Per-URL-Checks: jede URL muss HTTP 200 liefern,
             # /api/search.json zusätzlich valides JSON.
             overall=0
-            for path in / /api/search.json /kontakt /blog; do
+            for path in / /api/search.json /kontakt/ /blog/; do
               url="https://alex-schneider.dev${path}"
               body="$(mktemp)"
               status="$(curl -s -o "${body}" -w "%{http_code}" --max-time 15 "${url}" || echo 000)"
