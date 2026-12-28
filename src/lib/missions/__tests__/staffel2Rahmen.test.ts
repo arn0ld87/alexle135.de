@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { platzhalter } from '../../../data/staffeln/staffel-2/platzhalter';
+import {
+  DATEIMANAGER_ABWARTEN,
+  FENSTER_TIMEOUT_MS,
+  FENSTER_WARTEN_S,
+} from '../bildschirmDateimanager';
 import { pruefeDaten } from '../ermittlung';
 import { activeMarkerScript } from '../missionBridge';
 import { STAFFEL2_HOSTNAME, rahmenSetupSkript } from '../staffel2Rahmen';
@@ -52,6 +60,44 @@ describe('rahmenSetupSkript', () => {
     expect(aus).toBeGreaterThan(-1);
     expect(skript.indexOf('exec pcmanfm --daemon-mode')).toBeGreaterThan(aus);
     expect(() => execFileSync('bash', ['-n', '-c', skript])).not.toThrow();
+  });
+
+  // Der Lauf mit Attrappen: su führt den Befehl aus, xwininfo zeigt das Fenster ab dem n-ten Aufruf.
+  const warteLauf = (abAufruf: number, grenze = 45) => {
+    const ordner = mkdtempSync(join(tmpdir(), 'dateimanager-'));
+    try {
+      const marke = join(ordner, 'erwartet');
+      writeFileSync(marke, '');
+      const programm = (name: string, inhalt: string) =>
+        writeFileSync(join(ordner, name), `#!/bin/bash\n${inhalt}\n`, { mode: 0o755 });
+      programm('su', 'while [ "$1" != -c ]; do shift; done; exec bash -c "$2"');
+      programm(
+        'xwininfo',
+        `echo x >> ${ordner}/n; [ "$(wc -l < ${ordner}/n)" -ge ${abAufruf} ] && echo '  Map State: IsViewable' || echo '  Map State: IsUnMapped'`
+      );
+      const skript = DATEIMANAGER_ABWARTEN.replaceAll('/run/mission/dateimanager', marke).replace(
+        `SECONDS < ${FENSTER_WARTEN_S}`,
+        `SECONDS < ${grenze}`
+      );
+      const env = { ...process.env, PATH: `${ordner}:${process.env.PATH}` };
+      return spawnSync('bash', ['-c', skript], { env }).status;
+    } finally {
+      rmSync(ordner, { recursive: true, force: true });
+    }
+  };
+
+  it('wartet, bis das Fenster des Dateimanagers sichtbar ist, und gibt an der Obergrenze auf', () => {
+    expect(warteLauf(1)).toBe(0);
+    expect(warteLauf(3)).toBe(0);
+    expect(warteLauf(99, 1)).toBe(1);
+    expect(FENSTER_WARTEN_S * 1000).toBeLessThan(FENSTER_TIMEOUT_MS);
+    expect(FENSTER_TIMEOUT_MS).toBeLessThan(55_000);
+  });
+
+  it('wartet nicht, wenn kein Fenster angefordert wurde', () => {
+    expect(rahmenSetupSkript(undefined, true)).toContain(': > /run/mission/dateimanager');
+    const ohne = DATEIMANAGER_ABWARTEN.replaceAll('/run/mission/dateimanager', '/nicht/da');
+    expect(spawnSync('bash', ['-c', ohne], { timeout: 2_000 }).status).toBe(0);
   });
 
   it('beruhigt die Taskleiste nur mit Bildschirm, vor allem anderen und mit Neustart am Ende', () => {

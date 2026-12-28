@@ -18,6 +18,10 @@ import type {
   Spur,
 } from '../../lib/missions/ermittlungTypes';
 import type { MissionCommand, MissionReply, MissionTool } from '../../lib/missions/missionTypes';
+import {
+  DATEIMANAGER_ABWARTEN,
+  FENSTER_TIMEOUT_MS,
+} from '../../lib/missions/bildschirmDateimanager';
 import { einsatzrahmenSetupSkript } from '../../lib/missions/einsatzrahmenSetup';
 import type { AkteEintrag } from '../../lib/missions/staffel';
 import { anhaengen, satz } from '../../lib/missions/pager';
@@ -223,6 +227,19 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
       } catch {
         if (version === setupVersion.current) setRahmenFehler(RAHMEN_FEHLER);
         return;
+      }
+      if (ermittlung.bildschirm) {
+        // Bereit ist der Rechner erst mit offenem Dateimanager. Bleibt das Fenster bis zur
+        // Obergrenze aus, geht es trotzdem los: Terminal und Menü funktionieren auch ohne.
+        await runAdapter
+          .run(
+            client,
+            DATEIMANAGER_ABWARTEN,
+            FENSTER_TIMEOUT_MS,
+            () => version === setupVersion.current
+          )
+          .catch(() => {});
+        if (version !== setupVersion.current) return;
       }
       const start = startZustand();
       zustand.current = start;
