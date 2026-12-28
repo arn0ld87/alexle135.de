@@ -188,7 +188,7 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
       try {
         const rahmen = await runAdapter.run(
           client,
-          rahmenSetupSkript(hostname),
+          rahmenSetupSkript(hostname, ermittlung.bildschirm),
           60_000,
           () => version === setupVersion.current
         );

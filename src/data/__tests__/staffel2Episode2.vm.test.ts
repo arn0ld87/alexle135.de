@@ -108,7 +108,7 @@ describe.skipIf(!enabled)('Episode 2 „Der Prozess, der nicht stirbt“ in der 
     ).output.trim();
 
   const setupAlles = async () => {
-    const rahmen = await run(rahmenSetupSkript());
+    const rahmen = await run(rahmenSetupSkript(undefined, true));
     expect(rahmen.exitCode, rahmen.output).toBe(0);
     const einsatz = await run(einsatzrahmenSetupSkript(episode2.einsatzrahmen.sudoBefehle));
     expect(einsatz.exitCode, einsatz.output).toBe(0);

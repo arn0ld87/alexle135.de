@@ -80,7 +80,7 @@ describe.skipIf(!enabled)('Episode 4 „Der falsche Anhang“ in der echten VM',
     return Math.round(performance.now() - start);
   };
   const setupAlles = async () => {
-    const rahmen = await run(rahmenSetupSkript());
+    const rahmen = await run(rahmenSetupSkript(undefined, true));
     expect(rahmen.exitCode, rahmen.output).toBe(0);
     const einsatz = await run(einsatzrahmenSetupSkript(episode4.einsatzrahmen.sudoBefehle));
     expect(einsatz.exitCode, einsatz.output).toBe(0);

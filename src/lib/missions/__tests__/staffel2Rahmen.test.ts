@@ -45,6 +45,22 @@ describe('rahmenSetupSkript', () => {
     expect(() => execFileSync('bash', ['-n', '-c', skript])).not.toThrow();
   });
 
+  it('beruhigt die Taskleiste nur mit Bildschirm, vor allem anderen und mit Neustart am Ende', () => {
+    expect(rahmenSetupSkript()).not.toContain('tint2');
+    const skript = rahmenSetupSkript(undefined, true);
+    const stellen = [
+      skript.indexOf('/etc/xdg/tint2/tint2rc'),
+      skript.indexOf('kill -9 "$pid"'),
+      skript.indexOf(`hostname ${STAFFEL2_HOSTNAME}`),
+      skript.indexOf('kill -HUP'),
+      skript.indexOf("-c 'exec tint2'"),
+    ];
+    expect(stellen.every((stelle) => stelle >= 0)).toBe(true);
+    expect(stellen).toEqual([...stellen].sort((a, b) => a - b));
+    expect(skript.trimEnd().endsWith('exit 0')).toBe(true);
+    expect(() => execFileSync('bash', ['-n', '-c', skript])).not.toThrow();
+  });
+
   it('bricht bei fehlgeschlagener Rahmen-Einrichtung ab', () => {
     const skript = rahmenSetupSkript();
     const ersterBefehl = `hostname ${STAFFEL2_HOSTNAME}`;
