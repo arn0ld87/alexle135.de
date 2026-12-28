@@ -30,6 +30,14 @@ export const projektTrailerSchema = z.object({
     .optional(),
 });
 
+// Kurzes Video zur App-Fassung, steht unter dem Trailer bzw. Hero-Bild.
+export const projektAppVideoSchema = z.object({
+  src: z.string().startsWith('/'),
+  poster: z.string().startsWith('/'),
+  titel: z.string().trim().min(10),
+  hinweis: z.string().trim().min(10),
+});
+
 // Eigenes Vorschaubild für og:image und JSON-LD (statt der dynamischen OG-Route).
 export const projektOgImageSchema = z.string().startsWith('/');
 
@@ -79,6 +87,7 @@ const projects = defineCollection({
       repoUrl: z.url().optional(),
       featured: z.boolean().default(false),
       trailer: projektTrailerSchema.optional(),
+      appVideo: projektAppVideoSchema.optional(),
       ogImage: projektOgImageSchema.optional(),
       objekt: z.enum(PROJEKT_OBJEKTE).optional(),
       // Kurzes Schild am Objekt in der Werkstatt, z. B. „Eingestellt“.

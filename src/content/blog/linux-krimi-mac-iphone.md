@@ -13,12 +13,13 @@ tags:
 heroImage: ../../assets/blog/linux-krimi-probelauf-mac.webp
 heroImageAlt: 'Mac-App nach dem Probelauf: im Terminal die Befehle zum Sichern der Kaffeekasse, unten links zwei von zwei Belegen anerkannt'
 publishedAt: 2026-12-07
+updatedAt: 2026-12-28
 draft: false
 faq:
   - question: Kann ich die App fertig herunterladen?
-    answer: Noch nicht. Auf GitHub liegt der Quellcode, ein fertiges Paket gibt es dort bisher nicht. Für den Mac brauchst du ein vollständiges Xcode und baust mit einem Skript. Fürs iPhone kommt ein eigenes Apple-Konto zum Signieren dazu.
+    answer: Für Mac und Windows ja, die Pakete stehen auf der Projektseite zu Staffel 2. Fürs iPhone gibt es nur den Quellcode. Dafür brauchst du ein vollständiges Xcode und ein eigenes Apple-Konto zum Signieren.
   - question: Läuft das auch auf einem Intel-Mac?
-    answer: Die VM ist ein ARM64-Alpine und nutzt das Virtualization-Framework von Apple. Gebaut und getestet ist die App für Apple Silicon ab macOS 15.
+    answer: Ja, dafür gibt es ein eigenes Paket. Beide Mac-Pakete brauchen macOS 15 oder neuer.
   - question: Greift das Spiel auf meine Dateien zu?
     answer: Nein. Die VM hat keine Netzwerkkarte und keine freigegebenen Mac-Verzeichnisse. Spielstand und Festplatte der VM liegen im Ordner der App unter Application Support.
 ---
@@ -75,7 +76,7 @@ Danach erhebst du den Vorwurf: ein Verdächtiger, dazu die Belege, die ihn trage
 
 ## Selbst bauen
 
-Ein fertiges Paket zum Herunterladen gibt es noch nicht. Du brauchst Swift 6, ein vollständiges Xcode, Python 3.11 oder neuer, Go und `7zz`. Die Command Line Tools allein reichen nicht, weil das Terminal auf [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) aufbaut und dessen Metal-Shader den Compiler aus Xcode brauchen.
+Fertige Pakete für Mac und Windows gibt es [auf der Projektseite](/projekte/linux-krimi-staffel-2/#als-app-laden). Wenn du selbst bauen willst, brauchst du Swift 6, ein vollständiges Xcode, Python 3.11 oder neuer, Go und `7zz`. Die Command Line Tools allein reichen nicht, weil das Terminal auf [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) aufbaut und dessen Metal-Shader den Compiler aus Xcode brauchen.
 
 ```bash
 git clone https://github.com/arn0ld87/Linux-Krimi-Mac.git
@@ -111,4 +112,4 @@ Das Geräte-Bundle bleibt unsigniert. Zertifikat und Provisioning gehören zu de
 
 Die Logik ohne Oberfläche hat 45 Tests, alle grün, auch im frischen Clone. Nicht geprüft ist bisher VoiceOver. Die Rollen für Bedienungshilfen sind gesetzt, vorgelesen hat es sich noch niemand.
 
-Wer nichts bauen will, spielt weiter im Browser: [Staffel 2 starten](/projekte/terminal-missionen/app/staffel-2/).
+Wer nichts bauen will, [lädt die fertige App](/projekte/linux-krimi-staffel-2/#als-app-laden) oder spielt im Browser: [Staffel 2 starten](/projekte/terminal-missionen/app/staffel-2/). Worum es in den Fällen geht, steht im [Artikel zu NACHTDIFF](/blog/nachtdiff-linux-krimi-app/).

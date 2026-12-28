@@ -33,7 +33,19 @@ trailer:
     - 'Erzähler: Diesmal sammelst du Belege, jede Spur in deiner Reihenfolge. Und wenn du jemanden verdächtigst, musst du es beweisen.'
     - 'Erzähler: Eine Kaffeekasse, die nachts rechnet. Eine Regel, die niemand gesetzt haben will. Und das ist erst der Anfang.'
     - 'Erzähler: Ein Linux-Krimi, Staffel 2. Jetzt im Browser.'
+appVideo:
+  src: /media/nachtdiff/nachtdiff-720-8c438c16.mp4
+  poster: /media/nachtdiff/poster-a0ab560a.webp
+  titel: 'Video: NACHTDIFF, die App zu Staffel 2, in 27 Sekunden'
+  hinweis: 'NACHTDIFF, die App zu Staffel 2. 27 Sekunden, nur Geräusche, keine Sprache. Aufgenommen in der Windows-Fassung.'
 publishedAt: 2026-10-25
+landingpage:
+  titel: 'Ein Linux-Krimi · Staffel 2 · Rechenwerk Ostwind'
+  beschreibung: 'Linux-Krimi zum Selberspielen: Du sicherst Belege in einem echten Alpine Linux und beweist, wer lügt. Im Browser oder als App für Mac und Windows.'
+  einstieg: 'Du prüfst die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit gesicherten Belegen, wer es war. In einem echten Linux, im Browser oder als App.'
+  nebenlink:
+    label: 'Als App laden'
+    href: '#als-app-laden'
 status: in-progress
 featured: true
 appUrl: '/projekte/terminal-missionen/app/staffel-2/'
@@ -51,17 +63,33 @@ Wer Staffel 1 kennt, ist im Vorteil, gesperrt ist für Neue aber nichts. Alle Da
 
 [Staffel 2 „Rechenwerk Ostwind“ im Browser spielen →](/projekte/terminal-missionen/app/staffel-2/)
 
-## Download
+## Als App laden
 
-Die App heißt NACHTDIFF und enthält die ganze Staffel, Episode 0 bis 7. Sie läuft ohne Internet und ohne Konto.
+Die App heißt NACHTDIFF und ist kostenlos. Das spricht für sie:
 
-| System                     | Voraussetzung       | Download                                                                                                                            |
-| -------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Mac mit Apple Silicon      | macOS 15 oder neuer | [ZIP, etwa 192 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-arm64.zip) |
-| Mac mit Intel-Prozessor    | macOS 15 oder neuer | [ZIP, etwa 206 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-x64.zip)   |
-| Windows 10 und 11 (64 Bit) | keine Installation  | [ZIP, etwa 366 MB](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-Windows-x64.zip) |
+- Sie läuft nach dem Download ohne Internet.
+- Sie hat ihr eigenes Fenster, abseits deiner Browser-Tabs.
+- Die Einsätze sind gesprochen, mit Text zum Mitlesen.
 
-Die Apps sind nicht signiert, deshalb warnen beide Systeme beim ersten Start. Wie du sie trotzdem öffnest, steht beim [Release auf GitHub](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest). Der Quellcode der Mac-App liegt im Repository [Linux-Krimi-Mac](https://github.com/arn0ld87/Linux-Krimi-Mac).
+Stand Dezember 2026 enthält sie schon die ganze Staffel, Episode 0 bis 7. Im Browser laufen zurzeit Episode 0 bis 3. Ein Konto brauchst du nirgends.
+
+| System                  | Download                                                                                                                        | Du brauchst                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Mac mit Apple-Chip      | [ZIP (192 MB)](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-arm64.zip) | macOS 15 oder neuer              |
+| Mac mit Intel-Prozessor | [ZIP (206 MB)](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-macOS-x64.zip)   | macOS 15 oder neuer              |
+| Windows                 | [ZIP (366 MB)](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest/download/NACHTDIFF-Staffel2-Windows-x64.zip) | Windows 10 oder 11, 64 Bit (x64) |
+
+Installieren musst du nichts. Die Apps sind aber nicht signiert, deshalb warnt dein System beim ersten Start:
+
+- **Mac:** ZIP entpacken und einmal diesen Befehl im Terminal ausführen, mit dem Pfad zu deiner App. Danach startet sie normal.
+
+  ```bash
+  xattr -dr com.apple.quarantine /pfad/zu/NACHTDIFF.app
+  ```
+
+- **Windows:** ZIP vollständig entpacken und `NACHTDIFF.exe` starten. Dann „Weitere Informationen“ und „Trotzdem ausführen“.
+
+Alle Dateien liegen beim [Release auf GitHub](https://github.com/arn0ld87/Linux-Krimi-Win-und-Mac/releases/latest), der Quellcode der Mac-App im Repository [Linux-Krimi-Mac](https://github.com/arn0ld87/Linux-Krimi-Mac). Was dich im Spiel erwartet, steht im [Artikel zu NACHTDIFF](/blog/nachtdiff-linux-krimi-app/).
 
 ## Wie eine Episode abläuft
 
@@ -80,7 +108,7 @@ Dazu kommt der Einsatzrahmen. Er legt fest, was du anfassen darfst und was nicht
 | 2   | Der Prozess, der nicht stirbt | Etwas läuft, das niemand gestartet haben will, und kommt zurück; `ps`, `kill`, `crond`, `rc-service`     |
 | 3   | Die Lücke im Log              | Eine Zeitlinie aus Logs bauen, bis auffällt, was fehlt; `awk`, `cut`, `sort`, `uniq -c`                  |
 
-Episode 0 bis 3 laufen im Browser. Die Apps für Mac und Windows gehen weiter: Der falsche Anhang (4), Der letzte Export (5), Zwei Uhren (6) und Die Übergabe (7). Episode 0 erzählt dort einen anderen Fall als im Browser. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
+Diese vier laufen zurzeit im Browser. In der App geht es schon weiter: Der falsche Anhang (4), Der letzte Export (5), Zwei Uhren (6) und Die Übergabe (7). Episode 0 erzählt dort einen anderen Fall als im Browser. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
 
 ## Was du dabei lernst
 

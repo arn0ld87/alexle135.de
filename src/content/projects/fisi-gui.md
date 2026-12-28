@@ -8,7 +8,7 @@ tags:
   - Abschlussprojekt
   - Open Source
 techStack: ['Python', 'Rattle']
-meinTeil: 'Ich habe Prüfskripte und Oberfläche gebaut, die Formalien der IHK zu Leipzig als Regeln hinterlegt und die Amortisationsrechnung ein zweites Mal in Rattle geschrieben, mit maschinell geprüftem Beweis.'
+meinTeil: 'Ich habe Prüfskripte und Oberfläche gebaut, die Vorgaben von 17 IHKs hinterlegt und die Amortisationsrechnung ein zweites Mal in Rattle geschrieben, mit maschinell geprüftem Beweis.'
 heroImage: ../../assets/projects/fisi-gui-antrag-befunde.webp
 heroImageAlt: 'Projektantrag im Editor von FiSi GUI, darunter die Befunde: Die Summenzeile nennt 40 Stunden, die Zeilen ergeben 30'
 publishedAt: 2026-12-24
@@ -45,21 +45,22 @@ Bei den inhaltlichen Punkten sucht es nach Stichworten. Es merkt also, ob ein Th
 
 1. [Web-Beta öffnen](https://fisi.alex-schneider.dev/). Eine Installation brauchst Du nicht.
 2. Deine Datei hinzufügen: Word, PDF, Markdown oder Text.
-3. „Antrag nachrechnen“ starten und die Befunde durchgehen.
+3. Deine Kammer auswählen. Steht sie nicht in der Liste, nimm „Andere Kammer“.
+4. „Antrag nachrechnen“ starten und die Befunde durchgehen.
 
 Nimm lieber Word als PDF. In einer PDF gehen Tabellen beim Auslesen oft kaputt, deshalb sind Summen dort nur ein Hinweis.
 
 ## Als App laden
 
-Für die Antragsprüfung reicht der Browser. Die App arbeitet direkt in Deinem Projektordner und kann PDF, Word und HTML exportieren. Aktuell ist Version 0.5.0, eine Testversion:
+Für die Antragsprüfung reicht der Browser. Die App arbeitet direkt in Deinem Projektordner und kann PDF, Word und HTML exportieren. Aktuell ist Version 0.5.1, eine Testversion:
 
 | System               | Download                                                                                                                            | Du brauchst                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Mac                  | [DMG für macOS 26 (5 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_macos26_aarch64.dmg) | macOS 26, Apple-Chip, Python ab 3.10    |
-| Windows              | [Installer (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_x64-setup.exe)             | 64-Bit-Windows                          |
-| Linux, Debian/Ubuntu | [DEB-Paket (11 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_amd64.deb)                 | 64-Bit-PC (x86)                         |
-| Linux, andere        | [AppImage (89 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_amd64.AppImage)             | 64-Bit-PC (x86)                         |
-| Älterer Mac          | [bisherige App (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.0/FISI-GUI_0.5.0_aarch64.dmg)           | Apple-Chip; wird nicht weiterentwickelt |
+| Mac                  | [DMG für macOS 26 (5 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.1/FISI-GUI_0.5.1_macos26_aarch64.dmg) | macOS 26, Apple-Chip, Python ab 3.10    |
+| Windows              | [Installer (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.1/FISI-GUI_0.5.1_x64-setup.exe)             | 64-Bit-Windows                          |
+| Linux, Debian/Ubuntu | [DEB-Paket (11 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.1/FISI-GUI_0.5.1_amd64.deb)                 | 64-Bit-PC (x86)                         |
+| Linux, andere        | [AppImage (89 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.1/FISI-GUI_0.5.1_amd64.AppImage)             | 64-Bit-PC (x86)                         |
+| Älterer Mac          | [bisherige App (10 MB)](https://github.com/arn0ld87/FiSi_GUI/releases/download/desktop-v0.5.1/FISI-GUI_0.5.1_aarch64.dmg)           | Apple-Chip; wird nicht weiterentwickelt |
 
 Für Export und KI mit Claude Code brauchst Du unter Windows und Linux zusätzlich Python ab 3.10 und Claude Code. Der Export braucht überall [Pandoc](https://pandoc.org/installing.html), für PDF auch [Typst](https://typst.app).
 
@@ -128,7 +129,7 @@ Das kann Dir das Werkzeug nicht sagen. Null Befunde heißen nur, dass es nichts 
 
 ### Geht das auch mit einer anderen Kammer als Leipzig?
 
-Ja, mit Abstrichen. Stundenrahmen und Rechenfehler prüft es überall gleich, denn der Rahmen steht in der Verordnung. Die inhaltlichen Hinweise stammen aus Leipzig und gelten anderswo nur als Empfehlung. Schaltest Du die KI dazu, kennt sie für die Systemintegration auch die öffentlichen Vorgaben von 16 weiteren Kammern.
+Ja. Du wählst Deine Kammer vor der Prüfung selbst aus: eine von 17 IHKs oder „Andere Kammer“. Dann gelten nur deren Vorgaben, bei „Andere Kammer“ die Ausbildungsverordnung. Fristen und Checklisten sind bisher nur für Leipzig hinterlegt. Schau deshalb immer auch ins Merkblatt Deiner IHK.
 
 ### Und für andere Fachrichtungen?
 
