@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AkteEintrag } from '../../../lib/missions/staffel';
 import { createStaffelStore, STAFFEL2_ID } from '../../../lib/missions/staffelStore';
+import { staffel2Episoden, staffel2Uebersicht } from '../../../data/staffeln/staffel-2';
 import Staffel2Seite, { type SeitenEpisode } from '../Staffel2Seite';
 
 const h = vi.hoisted(() => ({ geloest: null as null | ((a: AkteEintrag) => void) }));
@@ -70,6 +71,25 @@ describe('Staffel2Seite', () => {
     store.loeseEpisode(STAFFEL2_ID, 'sudo', abschluss);
     rendere(null);
     expect(screen.getByTestId('app')).toHaveTextContent('Episode 1');
+  });
+
+  it('führt einen alten Stand mit Episode 0 bis 3 in Episode 4 weiter und behält die Haken', () => {
+    // Die IDs stehen so in gespeicherten Ständen und dürfen sich nicht ändern.
+    const alt = ['probelauf', 'zu-viele-rechte', 'prozess-der-nicht-stirbt', 'luecke-im-log'];
+    const akte = Object.fromEntries(alt.map((id) => [id, abschluss]));
+    const store = createStaffelStore();
+    for (const id of alt) store.loeseEpisode(STAFFEL2_ID, id, abschluss);
+    render(
+      <Staffel2Seite
+        episoden={staffel2Episoden}
+        uebersicht={staffel2Uebersicht}
+        gewaehlt={null}
+        navigiere={vi.fn()}
+      />
+    );
+    expect(screen.getByTestId('app')).toHaveTextContent('Episode 4');
+    expect(screen.getByRole('option', { name: 'Episode 3 · Die Lücke im Log ✓' })).toBeVisible();
+    expect(createStaffelStore().read(STAFFEL2_ID).akte).toEqual(akte);
   });
 
   it('spielt eine gewählte, gelöste Episode wieder', () => {
