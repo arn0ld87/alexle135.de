@@ -72,11 +72,11 @@ const blogRows = selectPosts(publishedPosts, 5);
     <Hero />
     <FisiTool />
     {krimi && <LinuxKrimi project={krimi} />}
+    <Blog rows={blogRows} total={publishedPosts.length} />
     <House />
     <Tools rows={toolRows} />
     <Themes />
     <About />
-    <Blog rows={blogRows} total={publishedPosts.length} />
     <Contact client:visible />
     <div class="home-logo">
       <LogoAnimation />

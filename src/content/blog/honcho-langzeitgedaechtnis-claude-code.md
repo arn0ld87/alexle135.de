@@ -3,6 +3,7 @@ title: 'Honcho: Langzeitgedächtnis für Claude Code'
 metaDescription: 'Honcho als Langzeitgedächtnis für Claude Code: Mein Setup hält Kontext zu mir und meiner Infrastruktur über Sessions hinweg, ohne eigene RAG-Pipeline.'
 summary: 'Mein Agent vergisst jede Session, wer ich bin, wo ich wohne und auf welchem Server welcher Stack läuft. Honcho löst das ohne RAG-Pipeline und ohne Vektor-DB im Eigenbau. Hier ist mein Setup.'
 publishedAt: 2026-05-04
+updatedAt: 2026-12-28
 tags:
   - Claude Code
   - Honcho
@@ -122,6 +123,6 @@ Macht keinen Sinn, wenn:
 
 ## Nächste Schritte
 
-Ich will Honcho als nächstes mit meinem [`code-review-graph`](/blog/code-review-graph-tree-sitter-knowledge-graph/) koppeln. Aktuell sind das zwei MCP-Server, die nichts voneinander wissen. Der Agent soll selbst entscheiden, ob eine Frage gerade Profil-Wissen ("wer bist du?") oder Codebase-Wissen ("was tut diese Funktion?") braucht.
+Ich will Honcho als nächstes mit meinem [`code-review-graph`](/blog/context-mode-claude-code-token-sparen/#struktur-fragen-statt-dateien-lesen) koppeln. Aktuell sind das zwei MCP-Server, die nichts voneinander wissen. Der Agent soll selbst entscheiden, ob eine Frage gerade Profil-Wissen ("wer bist du?") oder Codebase-Wissen ("was tut diese Funktion?") braucht.
 
 Wer das ausprobieren will: [github.com/plastic-labs/honcho](https://github.com/plastic-labs/honcho). Selfhost-Compose liegt im Repo, Demo-Server läuft ohne Signup.

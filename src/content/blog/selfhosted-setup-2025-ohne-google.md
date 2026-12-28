@@ -1,7 +1,8 @@
 ---
-title: 'Ein Jahr ohne Google: Mein komplettes Selfhosted-Setup 2025'
-summary: 'Vom Google-Ökosystem zum eigenen Homelab. 5 Docker-Services, die ich täglich brauche, plus die komplette Nginx & SSL Konfiguration mit Tailscale.'
+title: 'Selfhosting ohne Google: 5 Dienste mit Docker und Nginx'
+summary: 'Fünf Docker-Dienste, die Google und Abos ersetzen, dazu Nginx mit SSL hinter Tailscale und Proxmox als möglicher Unterbau.'
 publishedAt: 2025-12-25
+updatedAt: 2026-12-28
 tags:
   - Selfhosted
   - Docker
@@ -15,34 +16,17 @@ author: Alexander Schneider
 
 ## Warum Selfhosting?
 
-Vor zwei Jahren war ich noch voll im Google- und Abo-Ökosystem gefangen. Irgendwann hat mich aber nicht nur die Preispolitik genervt, sondern auch das ungute Gefühl, die Kontrolle über meine eigenen Daten komplett abgegeben zu haben.
+Früher war ich voll im Google- und Abo-Ökosystem gefangen. Irgendwann hat mich aber nicht nur die Preispolitik genervt, sondern auch das ungute Gefühl, die Kontrolle über meine eigenen Daten komplett abgegeben zu haben.
 
-Mittlerweile läuft mein digitales Leben fast vollständig auf eigener Hardware. **Keine Lizenzkosten, volle Kontrolle** – aber auch mehr Eigenverantwortung.
+Selbst hosten heißt: **keine Lizenzkosten, volle Kontrolle**, aber auch mehr Eigenverantwortung. Hier sind fünf Dienste, mit denen der Umstieg klappt, und die Nginx-Konfiguration davor.
 
-Hier ist mein aktuelles Setup und die 5 Dienste, ohne die ich meinen Server 2025 nicht mehr betreiben würde.
+> **Aktualisiert am 28.12.2026.** Die Hardware-Angaben der ersten Fassung sind raus, der Artikel zum Proxmox-Heimlabor ist hier als eigener Abschnitt eingearbeitet. Im Immich-Beispiel stimmen jetzt Port und Datenpfad.
 
-## Die Basis: Mein "Blech" und OS
+## Worauf das läuft
 
-Man braucht keine Enterprise-Hardware für den Einstieg. Mein Setup ist effizient und leise:
+Spezielle Server-Hardware brauchst du für den Einstieg nicht. Mein Heimserver ist heute mein Desktop-PC mit Omarchy. Zugriff von unterwegs geht über Tailscale, am Router ist kein Port offen.
 
-| Komponente    | Details                                  |
-| ------------- | ---------------------------------------- |
-| **Host**      | Fujitsu Esprimo 757 (i7-7700, 32 GB RAM) |
-| **OS**        | Proxmox VE 8.x als Hypervisor            |
-| **Container** | Ubuntu 24.04 LTS LXC für Docker          |
-| **Netzwerk**  | Tailscale (keine offenen Ports!)         |
-| **Storage**   | 2 TB SSD für nächtliche Backups          |
-
-**Tipp:** Meinen Fujitsu habe ich günstig vom BFW (Berufsförderungswerk) abgekauft – Ausschussware zum Top-Preis!
-
-### Wichtig: Proxmox LXC & Docker
-
-Damit Docker in einem LXC-Container sauber läuft, müsst ihr in Proxmox unter **Optionen → Features** zwei Haken setzen:
-
-- ✅ **Nesting**
-- ✅ **Keyctl**
-
-Sonst startet der Docker-Daemon nicht!
+Die Befehle unten gelten für Ubuntu 24.04. Auf einer anderen Distribution unterscheidet sich nur die Docker-Installation, die Compose-Dateien bleiben gleich.
 
 ## Docker Installation (The Standard Way)
 
@@ -86,12 +70,12 @@ services:
       - DOMAIN=https://vault.deine-domain.de
       - SIGNUPS_ALLOWED=false # Erst auf true, User anlegen, dann false!
       # SMTP ist Pflicht für "Passwort vergessen"
-      - SMTP_HOST=smtp.gmail.com
-      - SMTP_FROM=deine-email@gmail.com
+      - SMTP_HOST=smtp.example.com
+      - SMTP_FROM=vault@example.com
       - SMTP_PORT=587
       - SMTP_SECURITY=starttls
-      - SMTP_USERNAME=deine-email@gmail.com
-      - SMTP_PASSWORD=dein-app-passwort
+      - SMTP_USERNAME=vault@example.com
+      - SMTP_PASSWORD=dein-passwort
     volumes:
       - ./vaultwarden-data:/data
     ports:
@@ -123,12 +107,12 @@ services:
     image: ghcr.io/immich-app/immich-server:v2.2.0 # Feste Versionen, kein :latest!
     container_name: immich_server
     volumes:
-      - ./immich-upload:/usr/src/app/upload
+      - ./immich-upload:/data
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
     ports:
-      - '127.0.0.1:2283:3001'
+      - '127.0.0.1:2283:2283'
     depends_on:
       - immich-redis
       - immich-postgres
@@ -146,7 +130,7 @@ immich upload --key DEIN_API_KEY --server http://localhost:2283 --recursive "/pf
 
 ## 3. Uptime Kuma (Monitoring)
 
-Uptime Kuma hat 2025 den Sprung auf **Version 2.0** gemacht. Es überwacht meine Container und SSL-Zertifikate.
+Uptime Kuma hat 2025 den Sprung auf **Version 2.0** gemacht. Es überwacht Container und SSL-Zertifikate.
 
 ```yaml
 services:
@@ -161,13 +145,13 @@ services:
       - '127.0.0.1:3001:3001'
 ```
 
-> **<span style="color: #f59e0b;">Warnung:</span>** Mounte den Docker-Socket **niemals** schreibberechtigt, wenn es nicht sein muss! `:ro` (Read-Only) reicht für das Monitoring völlig aus.
+> **<span style="color: #f59e0b;">Warnung:</span>** Der Docker-Socket ist so gut wie Root-Zugriff auf den Host. Das `:ro` ändert daran nichts: Es schützt nur die Socket-Datei, die Docker-API dahinter nimmt weiter jeden Befehl an. Lass die Zeile weg, wenn du Container nicht direkt über Docker überwachen willst. HTTP- und Port-Checks brauchen sie nicht. Warum nur vertrauenswürdige Nutzer an den Daemon dürfen, steht in der [Docker-Doku](https://docs.docker.com/engine/security/#docker-daemon-attack-surface).
 
 ---
 
 ## 4. Homepage (Das Dashboard)
 
-Zeigt mir Status-Infos und verlinkt meine Dienste. Die Config läuft über YAML-Dateien.
+Zeigt Status-Infos und verlinkt deine Dienste. Die Config läuft über YAML-Dateien.
 
 ```yaml
 # services.yaml Beispiel
@@ -196,9 +180,9 @@ Mein Favorit für Dokumente. Scannt, erkennt Text via OCR, und macht alles durch
 
 ---
 
-## Der Türsteher: Nginx Config (Ende 2025)
+## Der Türsteher: Nginx Config
 
-Da ich meine Dienste lokal an `127.0.0.1` binde, übernimmt Nginx die SSL-Terminierung.
+Da die Dienste lokal an `127.0.0.1` hängen, übernimmt Nginx die SSL-Terminierung.
 
 ### Stable vs. Mainline?
 
@@ -264,6 +248,28 @@ server {
 
 ---
 
+## Proxmox als Unterbau
+
+Willst du einen eigenen Rechner nur für Dienste und Experimente hinstellen, ist Proxmox VE eine gute Grundlage. Es ist Open Source und verwaltet im Browser sowohl echte VMs (KVM) als auch schlanke Container (LXC). Damit habe ich gelernt, wie man Netze trennt und Systeme wiederherstellt.
+
+**Docker im LXC:** Setz unter **Optionen → Features** die Haken bei **Nesting** und **Keyctl**, sonst startet der Docker-Daemon nicht.
+
+**Netze trennen:** Ein VLAN für die Verwaltung, eins für Dienste, die laufen müssen, eins zum Kaputtmachen. Dann reißt ein Experiment nicht den DNS-Server mit.
+
+**Templates:** Richte eine VM einmal sauber ein, mit Updates, Benutzer und SSH-Keys, und wandle sie in ein Template um. Neue VMs klonst du danach nur noch.
+
+**Backups:** Proxmox sichert VMs nach Zeitplan. Kopier die Sicherungen zusätzlich auf ein anderes Gerät, denn mit dem Server wären sie sonst mit weg.
+
+Drei Fehler habe ich dabei gemacht:
+
+1. **Zu wenig RAM.** Mit mehreren VMs gleichzeitig ist er schnell voll, lange vor der CPU.
+2. **Kein RAID.** Mir ist einmal eine SSD gestorben und ich musste alles neu aufsetzen. Backups hatte ich, aber das Recovery hat gedauert.
+3. **Keine USV.** Ein kurzer Stromausfall hat mir mal eine Datenbank zerschossen.
+
+Wie M.2-SSDs funktionieren und welche sich für einen Server lohnen, zeigt mein [Vortrag zur M.2-Schnittstelle](/projekte/m2-schnittstelle/).
+
+---
+
 ## Nächste Schritte
 
 1. **Tailscale einrichten:** [Tailscale Docs](https://tailscale.com/kb/1017/install/)
@@ -273,7 +279,3 @@ server {
 **Weiterlesen:** [Docker auf Ubuntu installieren](/blog/docker-ubuntu-setup/)
 
 Viel Erfolg beim Nachbauen! Wenn ihr Fragen habt – besonders zur DNS-Challenge, die etwas tricky sein kann – schreibt mir: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
-
----
-
-_🎄 Dies ist mein letzter Blogbeitrag für 2025. Danke an alle, die meine Artikel gelesen haben! Wir sehen uns im neuen Jahr._

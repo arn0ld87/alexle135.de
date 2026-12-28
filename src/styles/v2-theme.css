@@ -386,6 +386,15 @@
   position: relative;
 }
 
+/* Auf schmalen Schirmen reicht schon eine kurze Zeile bis unter den Knopf. Er bekommt dort eine
+   eigene Zeile über dem Code. Der Platz hängt am pre und nicht am Wrapper, den erst das Skript
+   anlegt; sonst würde der Text beim Laden springen. */
+@media (max-width: 48rem) {
+  .v2-prose--article pre:has(> code) {
+    padding-top: 3.25rem;
+  }
+}
+
 /* Der Kopier-Button sitzt auf dem Code-Panel und liest deshalb nur
    Panel-Tokens (--panel-edge, --panel-muted, --panel-accent, --panel-text).
    Der Zustand steht zusätzlich im sichtbaren Text ("Kopiert", "Fehler"),

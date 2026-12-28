@@ -23,10 +23,21 @@ test.describe('ohne 3D', () => {
   });
 
   test('die übrigen Zimmer zeigen ihre Inhalte als HTML', async ({ page }) => {
+    // Die Bibliothek zeigt jeden veröffentlichten Artikel, gemessen am Suchindex statt an einer festen Zahl.
+    const index = (await (await page.request.get('/api/search.json')).json()) as {
+      type: string;
+      url: string;
+    }[];
+    const artikel = index.filter((entry) => entry.type === 'blog').map((entry) => entry.url);
+    expect(artikel.length).toBeGreaterThan(0);
     await page.goto('/haus/bibliothek/');
-    expect(await page.locator('main a[href^="/blog/"]').count()).toBeGreaterThan(40);
+    const regal = await page
+      .locator('main a[href^="/blog/"]:not([href="/blog/"])')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    const ohneSchraegstrich = (url: string | null) => (url ?? '').replace(/\/$/, '');
+    expect(new Set(regal.map(ohneSchraegstrich))).toEqual(new Set(artikel.map(ohneSchraegstrich)));
     await page.goto('/haus/serverraum/');
-    await expect(page.locator('main')).toContainText('Proxmox');
+    await expect(page.locator('main')).toContainText('Heimserver');
     await page.goto('/haus/wohnzimmer/');
     await expect(page.locator('main a[href="/ueber-mich/"]').first()).toBeVisible();
     await page.goto('/haus/briefkasten/');

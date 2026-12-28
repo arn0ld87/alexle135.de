@@ -93,4 +93,10 @@ Anfänger brauchen andere Erklärungen. „Eine Variable ist ein typisierter Spe
 
 Und Code gehört in ein Repo, auch wenn er nur ein Hobby ist. Die erste Fassung ist weg, die neue liegt [auf GitHub](https://github.com/arn0ld87/alexle135.de/tree/main/apps/codehack).
 
-Wie die erste Fassung entstanden ist, steht im Beitrag [Wie ich ein C#-Lernspiel gebaut habe](/blog/csharp-trainer-fisi-browser/).
+### Wie es angefangen hat
+
+C# gehört zum Stoff für die AP1, und ich wollte im Browser üben: Code tippen, ausführen, sofort sehen, ob es stimmt. Etwas Passendes auf Deutsch fand ich nicht.
+
+Version 1 war eine HTML-Seite mit dem Ace-Editor und 30 Aufgaben, von „Hello World“ bis zum Incident-Report. Den Code schickte sie an Wandbox, einen kostenlosen Online-Compiler, und verglich die Ausgabe. Das hat funktioniert, sich aber angefühlt wie Hausaufgaben. Warum sollte ich Aufgabe 17 machen, wenn niemand mitzählt?
+
+Deshalb habe ich mir angeschaut, was Duolingo und Codecademy anders machen, und XP, Level, Streaks und Bosse eingebaut. Aus dem C#-Trainer wurde CodeHack. Die Seite blieb eine statische App ohne Framework und ohne Build-Schritt, dazu kam Supabase für Konten und Rangliste. Bosse sind dabei der ehrlichste Test: leerer Editor, laufender Timer, keine Tipps.

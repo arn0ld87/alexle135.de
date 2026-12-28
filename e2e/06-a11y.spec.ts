@@ -28,7 +28,7 @@ import { loginAdminApi } from './helpers/adminAuth';
 
 // Alphabetisch erster Beitrag mit eingezäuntem Code-Block: an ihm prüft der Kontrastlauf,
 // ob die Shiki-Farben auf der Code-Fläche lesbar bleiben (D-14).
-const CODE_POST = 'astro-pm2-deploy';
+const CODE_POST = 'bash-scripting-fisi-umschueler-praxis';
 
 /** Pfad, den es nicht gibt: prüft die 404-Seite mit ihrem erwarteten Status. */
 const NOT_FOUND_PATH = '/gibt-es-nicht/';

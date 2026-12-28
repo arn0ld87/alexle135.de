@@ -3,6 +3,7 @@ title: 'GitHub Actions für FISI: Dein erster CI/CD Workflow in 15 Minuten'
 summary: 'Automatisiere Tests und Deployments mit GitHub Actions. Praktisches Tutorial für FISI-Umschüler – kein Buzzword-Bingo, nur funktionierende Workflows.'
 tldr: 'Erste CI/CD-Pipeline mit GitHub Actions in überschaubarem Rahmen. Checkout, Node-Setup, Tests, Build und SSH-Deploy, getriggert auf jeden Push zu main. Dazu Secrets-Management, Artifact-Upload und wie man fehlgeschlagene Jobs im Actions-UI wieder zurückverfolgt. Ein echtes Beispiel statt Hello-World.'
 publishedAt: 2025-12-10
+updatedAt: 2026-12-28
 tags:
   - GitHub Actions
   - CI/CD
@@ -19,7 +20,7 @@ Du hast von CI/CD gehört, aber keine Ahnung wie das konkret aussieht? Ich zeig 
 
 ## Warum GitHub Actions?
 
-Nach 6 Monaten FISI-Umschulung hab ich gemerkt: Manuell deployen nervt. Jedes Mal die gleichen Befehle tippen, hoffen dass nichts schief geht, dann doch einen Fehler übersehen.
+In der FISI-Umschulung hab ich gemerkt: Manuell deployen nervt. Jedes Mal die gleichen Befehle tippen, hoffen dass nichts schief geht, dann doch einen Fehler übersehen.
 
 GitHub Actions automatisiert das. Jeder Push triggert Tests, Builds und Deployment. **Einmal einrichten, für immer automatisch.**
 
@@ -32,10 +33,18 @@ GitHub Actions automatisiert das. Jeder Push triggert Tests, Builds und Deployme
 
 ## Was ist CI/CD eigentlich?
 
-**CI (Continuous Integration):** Code automatisch testen bei jedem Push  
-**CD (Continuous Deployment):** Automatisch auf Server deployen nach erfolgreichen Tests
+DevOps heißt, dass Entwicklung und Betrieb zusammenarbeiten. Früher schrieb die eine Seite Code und warf ihn der anderen über den Zaun. Beim Deployment kam dann der Klassiker: „Bei mir hat's funktioniert.“ CI/CD ist der technische Teil davon.
+
+**CI (Continuous Integration):** Änderungen landen oft und in kleinen Stücken im gemeinsamen Code, und bei jedem Push laufen automatisch Tests. Arbeiten zwei Leute zwei Wochen getrennt und führen erst dann zusammen, wird es ein Merge-Chaos.
+
+**CD** steht für zwei Dinge, die gern verwechselt werden:
+
+- **Continuous Delivery:** Der Code ist immer bereit zum Ausliefern, live schaltet ihn ein Mensch per Knopfdruck.
+- **Continuous Deployment:** Sind alle Tests grün, geht der Code ohne Eingriff live.
 
 **Praktisch:** Du pushst Code → GitHub testet → Bei Erfolg: Automatisches Deployment
+
+Liegt dein Code auf GitLab, nimm GitLab CI/CD, die Idee ist dieselbe. Jenkins kann viel, muss aber selbst betrieben werden und ist für den Anfang oft zu viel.
 
 ## Dein erster Workflow
 
@@ -283,6 +292,28 @@ jobs:
 
 > Hier stand früher ein `pm2 restart`-Beispiel. Meine eigene Prod läuft inzwischen auf Docker hinter Traefik. Der Build passiert im Container, Rollback heißt einfach das vorherige Image ziehen. Wer einen einfacheren Stack ohne Container nutzt, ersetzt den Compose-Aufruf durch `pm2 reload app` oder `sudo systemctl restart <service>`.
 
+### Erst testen, dann deployen
+
+Oben startet das Deployment bei jedem Push, auch wenn die Tests rot sind. Mit `needs` wartet ein Job auf den anderen:
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    needs: test # läuft nur, wenn die Tests durch sind
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hier kommt der SSH-Schritt von oben hin"
+```
+
+Stell dazu in den Repository-Einstellungen eine Branch Protection für `main` ein. Dann kommt nichts hinein, solange die Prüfungen nicht grün sind.
+
 ## Matrix-Builds: Mehrere Versionen testen
 
 ```yaml
@@ -323,16 +354,16 @@ jobs:
 
 ## Was ich daraus gelernt hab
 
-Nach 3 Monaten GitHub Actions:
+Was mir GitHub Actions bringt:
 
 **✅ Weniger Fehler in Production**  
 Tests fangen Bugs vor dem Deployment
 
 **✅ Schnelleres Deployment**  
-Push → 2 Minuten → Live (statt 15 Minuten manuell)
+Push, warten, live. Kein Einloggen und Befehle abtippen mehr
 
 **✅ Transparenz**  
-Team sieht sofort wenn Tests fehlschlagen
+Man sieht sofort, wenn Tests fehlschlagen
 
 **❌ Debugging kann nerven**  
 Workflow-Fehler sind manchmal schwer zu finden (Logs genau lesen!)
@@ -352,7 +383,7 @@ Workflow-Fehler sind manchmal schwer zu finden (Logs genau lesen!)
 
 ## Fazit
 
-GitHub Actions ist kein Hexenwerk. **Einmal 15 Minuten investieren, danach spart's dir Stunden.**
+GitHub Actions ist kein Hexenwerk. **Einmal einrichten, danach läuft es bei jedem Push.**
 
 Ich hab den ersten Workflow auch dreimal neu gebaut. Normal. YAML kann nerven. Aber wenn's läuft: Gold wert.
 
@@ -364,8 +395,6 @@ Fragen? Schreib mir: [schneider@alex-schneider.dev](mailto:schneider@alex-schnei
 
 **Weiterführende Artikel:**
 
-- [DevOps für Einsteiger - Wie CI/CD deine Deployments automatisiert](/blog/devops-einstieg-ci-cd-praxis/)
 - [Docker Container einfach erklärt](/blog/docker-container-einfach-erklaert/)
 - [Git-Workflow für Einsteiger](/blog/git-workflow-einsteiger-branching-merge/)
-- [DevOps-Trends 2025 für Einsteiger](/blog/devops-trends-2025-einsteiger/)
-- [C#-Lernspiel für die FISI-Prüfung im Browser](/blog/csharp-trainer-fisi-browser/)
+- [C#-Lernspiel für die FISI-Prüfung im Browser](/projekte/csharp-trainer/)

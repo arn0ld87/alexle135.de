@@ -4,7 +4,7 @@ metaDescription: 'FiSi GUI prüft Projektantrag und Doku fürs IHK-Abschlussproj
 summary: 'Mein Prüfwerkzeug fürs IHK-Abschlussprojekt findet ohne KI fünf von neun eingebauten Fehlern, mit KI alle neun. Was das heißt, wohin deine Daten gehen und was noch nicht geht.'
 tldr: 'FiSi GUI prüft Antrag und Doku und rechnet die Wirtschaftlichkeit nach, ohne KI, API-Key oder Konto. Fürs Fachgespräch und für inhaltliche Fehler kannst du eine KI dazuschalten. Kostenlos, MIT-Lizenz, noch voller Baustellen.'
 publishedAt: 2026-12-24
-updatedAt: 2026-12-26
+updatedAt: 2026-12-28
 format: 'Projektbericht'
 tags:
   - FiSi
@@ -30,7 +30,7 @@ faq:
 
 <img src="/images/blog/fisi-gui/rechenfehler.webp" width="1920" height="1304" loading="lazy" decoding="async" alt="Editor der Mac-App mit einem Projektantrag, darunter die Befunde: In Zeile 13 steht als Summe 40 Stunden, die Zeilen ergeben 30" />
 
-Meine eigene Abschlussprüfung steht 2027 an. Anfang Dezember habe ich hier den [Claude-Skill für die Abschlussarbeit](/blog/fisi-abschlussarbeit-skill-oberflaeche/) vorgestellt, damals mit einer kleinen Oberfläche dazu. Daraus ist [FiSi GUI](https://github.com/arn0ld87/FiSi_GUI) geworden. Es geht mit dir vom Antrag bis zum Fachgespräch und meckert unterwegs. Schreiben musst du selbst.
+Meine eigene Abschlussprüfung steht 2027 an. Anfang Dezember war das noch ein [Claude-Skill für die Abschlussarbeit](#angefangen-hat-es-als-claude-skill) mit einer kleinen Oberfläche dazu. Daraus ist [FiSi GUI](https://github.com/arn0ld87/FiSi_GUI) geworden. Es geht mit dir vom Antrag bis zum Fachgespräch und meckert unterwegs. Schreiben musst du selbst.
 
 ## Ohne KI
 
@@ -103,6 +103,25 @@ python3 facharbeit/gui/fisi-gui.py --project "$demo"
 PDF, DOCX und HTML exportiert die Web-Version nicht, dafür brauchst du eine der Apps. Unter Windows und Linux müssen Python und Claude Code installiert sein. Dazu kommt überall Pandoc, für PDF auch Typst.
 
 Die Screenshots zeigen übrigens die neue Mac-App, nur der Rechner stammt aus der Web-Version. Seit Version 0.5.0 gibt es sie als Download. Sie braucht macOS 26, einen Mac mit Apple-Chip und Python ab 3.10. Für ältere Macs nimm die Web-Beta.
+
+## Angefangen hat es als Claude-Skill
+
+Der Vorgänger ist ein Skill für Claude Code. Er liegt mit eigener Oberfläche weiter [auf GitHub](https://github.com/arn0ld87/fisi-abschlussarbeit-skill), unter MIT-Lizenz. Wenn du lieber im Terminal arbeitest, bekommst du dort zwölf Befehle, zum Beispiel:
+
+| Befehl                | Wofür                                                |
+| --------------------- | ---------------------------------------------------- |
+| `/fisi-plan`          | Projektidee auf Machbarkeit prüfen                   |
+| `/fisi-antrag`        | Projektantrag aufsetzen                              |
+| `/fisi-review`        | Gesamtprüfung nach zwölf Kriterien mit Schweregraden |
+| `/fisi-redteam`       | der unangenehme Prüfer, der Widersprüche sucht       |
+| `/fisi-fachgespraech` | Fachgespräch üben, Antworten werden bewertet         |
+| `/fisi-export`        | Markdown nach DOCX, PDF oder HTML                    |
+
+Fehlt in deiner Doku ein Messwert, schreibt der Skill `[[PRÜFEN]]` hin und fragt nach, statt etwas zu erfinden. Das ist Absicht, denn im Fachgespräch sitzt du allein vor den Prüfern.
+
+Die Prüfskripte darin laufen auch ohne KI, etwa `check_antrag.py` für die Stunden im Zeitplan. Exit-Code 0 heißt dort nur, dass die Rechnung stimmt. Exit-Code 2 heißt, dass gar nichts geprüft wurde, zum Beispiel bei einem gescannten PDF ohne Text.
+
+Die Vorgaben habe ich aus der [Ausbildungsverordnung](https://www.gesetze-im-internet.de/fiausbv/BJNR025000020.html) und den Merkblättern der IHK zu Leipzig, vor allem [MB 04-111 zur Abschlussprüfung](https://www.leipzig.ihk.de/mb-04-111/) und [MB 04-149 zur Abgabe der Doku](https://www.leipzig.ihk.de/mb-04-149-abgabe-der-projektdokumentation/). Ob und wie du KI-Hilfe kennzeichnen musst, regelt deine Kammer. In Leipzig steht das in [MB 04-122](https://www.leipzig.ihk.de/mb-04-122/). Lies es, bevor du anfängst.
 
 ## Was noch nicht geht
 

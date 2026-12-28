@@ -3,7 +3,7 @@ title: "SSH-Keys einrichten – so hab ich's endlich verstanden"
 summary: 'Ich hab mich ewig mit Passwörtern rumgeschlagen. Dann hab ich SSH-Keys eingerichtet. Hier ist, wie das geht.'
 tldr: 'SSH-Keys ersetzen das Passwort beim Login durch ein Schlüsselpaar aus privatem und öffentlichem Key. Das ist im Alltag schneller, für Skripte oft nötig und mit Passphrase sauber abgesichert. Wichtig sind vor allem korrekte Dateirechte, eine getestete zweite Session und eine klare Trennung zwischen privaten und öffentlichen Schlüsseln.'
 publishedAt: 2025-11-20
-updatedAt: 2026-04-20
+updatedAt: 2026-12-28
 tags:
   - Linux
   - SSH
@@ -18,7 +18,7 @@ author: Alexander Schneider
 
 Ich hatte irgendwann drei Situationen gleichzeitig:
 
-- mehrere Server im Homelab
+- ein Server zu Hause
 - ein VPS, auf den ich regelmäßig per SSH musste
 - Skripte für Backups und Deploys
 
@@ -320,4 +320,4 @@ Wenn du nur einen Server hast, lohnt es sich schon. Wenn du zwei oder mehr hast,
 
 **Weiterlesen:** [Die 10 wichtigsten Linux-Befehle](/blog/linux-befehle-fuer-einsteiger/)
 
-**Passend dazu:** [Proxmox-Heimlabor aufbauen](/blog/proxmox-homelab/), denn dort richtest du SSH-Keys für mehrere Server zuerst ein.
+**Passend dazu:** [Selfhosting ohne Google](/blog/selfhosted-setup-2025-ohne-google/), denn auch auf den Server zu Hause willst du nicht per Passwort.
