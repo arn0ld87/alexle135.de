@@ -6,6 +6,7 @@
  */
 export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
   '/kontakt.html': '/kontakt/',
+  '/Haus': '/haus/',
   '/projekte/space-shooter-game': '/projekte/',
   '/demos/ticket-routing': '/projekte/ticket-routing/',
   '/projekte/m2-schnittstelle-vortrag': '/projekte/m2-schnittstelle/',
