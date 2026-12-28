@@ -81,7 +81,7 @@ In Episode 2 und ab Episode 4 gibt es außerdem einen Linux-Desktop, direkt im F
 
 Staffel 2 kannst du auch [im Browser spielen](/projekte/terminal-missionen/app/staffel-2/), ohne etwas zu laden. Zum Reinschnuppern reicht das.
 
-Die App hat drei Vorteile. Sie braucht nach dem Download kein Internet mehr, sie läuft in ihrem eigenen Fenster statt zwischen zwanzig Tabs, und die Einsätze sind gesprochen. Den Text dazu kannst du mitlesen.
+Die App hat drei Vorteile. Sie braucht nach dem Download kein Internet mehr, sie läuft in ihrem eigenen Fenster statt zwischen zwanzig Tabs, und die Einsätze sind gesprochen. Den Text dazu kannst du mitlesen. Die Porträts der Verdächtigen sind mit KI erzeugt, die Leute gibt es nicht.
 
 <!-- STAND BROWSERFASSUNG: Absatz anpassen, sobald im Browser weitere Episoden laufen. -->
 
