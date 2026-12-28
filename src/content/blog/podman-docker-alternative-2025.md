@@ -2,6 +2,7 @@
 title: 'Podman statt Docker? Daemonless Container für mehr Security'
 summary: 'Docker-Alternative ohne Root-Rechte: Wie Podman Container sicherer macht und warum viele Admins 2025 wechseln. Praktischer Vergleich für Einsteiger.'
 publishedAt: 2025-11-27
+updatedAt: 2026-12-28
 tags: ['Container', 'Docker', 'Podman', 'Security', 'Linux']
 heroImage: ../../assets/blog/motiv-container.webp
 heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
@@ -293,26 +294,37 @@ podman play kube k8s-deployment.yaml
 
 **Docker:** Kompliziert via Docker-Compose + Systemd
 
-**Podman:** Native Systemd-Units generieren
+**Podman:** Quadlet, also eine kurze Datei, aus der systemd den Dienst baut
 
 ### Container als Systemd-Service
 
-```bash
-# Container erstellen
-podman run -d \
-  --name myapp \
-  -p 8080:80 \
-  nginx
+Lege die Datei `~/.config/containers/systemd/myapp.container` an:
 
-# Systemd-Unit generieren
-podman generate systemd --new --name myapp > ~/.config/systemd/user/myapp.service
+```ini
+[Unit]
+Description=Nginx mit Podman
 
-# Aktivieren
-systemctl --user daemon-reload
-systemctl --user enable --now myapp
+[Container]
+Image=docker.io/library/nginx:latest
+PublishPort=8080:80
 
-# Container startet jetzt automatisch beim Boot!
+[Install]
+WantedBy=default.target
 ```
+
+Dann einlesen und starten:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user start myapp
+
+# Damit der Dienst auch ohne Anmeldung beim Boot startet
+loginctl enable-linger $USER
+```
+
+Ein `systemctl enable` brauchst du nicht, das erledigt der Abschnitt `[Install]`.
+
+Früher stand hier `podman generate systemd`. Der Befehl funktioniert noch, gilt aber [offiziell als veraltet](https://docs.podman.io/en/latest/markdown/podman-generate-systemd.1.html). Die Podman-Doku empfiehlt stattdessen [Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html).
 
 **Vorteile:**
 

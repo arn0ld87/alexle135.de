@@ -2,6 +2,7 @@
 title: 'Ein Jahr ohne Google: Mein komplettes Selfhosted-Setup 2025'
 summary: 'Vom Google-Ökosystem zum eigenen Homelab. 5 Docker-Services, die ich täglich brauche, plus die komplette Nginx & SSL Konfiguration mit Tailscale.'
 publishedAt: 2025-12-25
+updatedAt: 2026-12-28
 tags:
   - Selfhosted
   - Docker
@@ -161,7 +162,7 @@ services:
       - '127.0.0.1:3001:3001'
 ```
 
-> **<span style="color: #f59e0b;">Warnung:</span>** Mounte den Docker-Socket **niemals** schreibberechtigt, wenn es nicht sein muss! `:ro` (Read-Only) reicht für das Monitoring völlig aus.
+> **<span style="color: #f59e0b;">Warnung:</span>** Der Docker-Socket ist so gut wie Root-Zugriff auf den Host. Das `:ro` ändert daran nichts: Es schützt nur die Socket-Datei, die Docker-API dahinter nimmt weiter jeden Befehl an. Lass die Zeile weg, wenn du Container nicht direkt über Docker überwachen willst. HTTP- und Port-Checks brauchen sie nicht. Warum nur vertrauenswürdige Nutzer an den Daemon dürfen, steht in der [Docker-Doku](https://docs.docker.com/engine/security/#docker-daemon-attack-surface).
 
 ---
 

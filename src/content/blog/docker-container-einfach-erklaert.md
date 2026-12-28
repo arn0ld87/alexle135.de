@@ -11,7 +11,7 @@ tags:
 heroImage: ../../assets/blog/motiv-container.webp
 heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-15
-updatedAt: 2026-04-20
+updatedAt: 2026-12-28
 faq:
   - question: Was ist der Unterschied zwischen Docker-Container und virtueller Maschine?
     answer: Eine VM virtualisiert ein komplettes Betriebssystem inkl. Kernel und verbraucht dadurch Gigabytes an RAM. Ein Docker-Container teilt sich den Kernel mit dem Host und bündelt nur die Anwendung plus ihre Libraries. Start in Sekunden statt Minuten, Image-Größe in Megabyte statt Gigabyte.
@@ -421,4 +421,4 @@ Bei Fragen schreib mir gerne: [schneider@alex-schneider.dev](mailto:schneider@al
 - [Docker Handbuch 2025 - KI-Automatisierung](https://ki-automatisierung-marketing.de/docker/)
 - [Docker und Kubernetes 2025 - IT-Schulungen](https://www.it-schulungen.com/wir-ueber-uns/wissensblog/docker-und-kubernetes-in-der-softwareentwicklung.html)
 - [Docker Tutorial - René Fürst](https://www.renefuerst.eu/docker-tutorial-fuer-einsteiger-grundlagen-architektur-container-und-videokurs/)
-- Eigene Praxiserfahrung (8 Monate Docker-Nutzung)
+- Eigene Praxiserfahrung

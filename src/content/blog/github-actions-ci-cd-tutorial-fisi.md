@@ -3,6 +3,7 @@ title: 'GitHub Actions für FISI: Dein erster CI/CD Workflow in 15 Minuten'
 summary: 'Automatisiere Tests und Deployments mit GitHub Actions. Praktisches Tutorial für FISI-Umschüler – kein Buzzword-Bingo, nur funktionierende Workflows.'
 tldr: 'Erste CI/CD-Pipeline mit GitHub Actions in überschaubarem Rahmen. Checkout, Node-Setup, Tests, Build und SSH-Deploy, getriggert auf jeden Push zu main. Dazu Secrets-Management, Artifact-Upload und wie man fehlgeschlagene Jobs im Actions-UI wieder zurückverfolgt. Ein echtes Beispiel statt Hello-World.'
 publishedAt: 2025-12-10
+updatedAt: 2026-12-28
 tags:
   - GitHub Actions
   - CI/CD
@@ -19,7 +20,7 @@ Du hast von CI/CD gehört, aber keine Ahnung wie das konkret aussieht? Ich zeig 
 
 ## Warum GitHub Actions?
 
-Nach 6 Monaten FISI-Umschulung hab ich gemerkt: Manuell deployen nervt. Jedes Mal die gleichen Befehle tippen, hoffen dass nichts schief geht, dann doch einen Fehler übersehen.
+In der FISI-Umschulung hab ich gemerkt: Manuell deployen nervt. Jedes Mal die gleichen Befehle tippen, hoffen dass nichts schief geht, dann doch einen Fehler übersehen.
 
 GitHub Actions automatisiert das. Jeder Push triggert Tests, Builds und Deployment. **Einmal einrichten, für immer automatisch.**
 
@@ -323,7 +324,7 @@ jobs:
 
 ## Was ich daraus gelernt hab
 
-Nach 3 Monaten GitHub Actions:
+Was mir GitHub Actions bringt:
 
 **✅ Weniger Fehler in Production**  
 Tests fangen Bugs vor dem Deployment

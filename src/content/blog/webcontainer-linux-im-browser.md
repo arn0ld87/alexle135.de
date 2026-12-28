@@ -1,7 +1,8 @@
 ---
-title: 'WebContainer – Wie Linux im Browser funktioniert'
-summary: 'Wie kann ein echtes Linux-Terminal im Browser laufen? Ich erkläre die Technologie hinter WebContainer und warum das die Zukunft für interaktive Tutorials ist.'
+title: 'WebContainer – Wie mein erstes Terminal im Browser funktionierte'
+summary: 'Rückblick auf die erste Fassung der Terminal Missionen: Node.js im Browser per WebContainer, darauf eine selbst geschriebene Shell mit nachgebauten Linux-Befehlen. Was das konnte und warum es kein echtes Linux war.'
 publishedAt: 2025-12-04
+updatedAt: 2026-12-28
 tags:
   - WebContainer
   - WebAssembly
@@ -13,13 +14,13 @@ heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunk
 author: Alexander Schneider
 ---
 
-## Die Magie: Linux im Browser
+> **Aktualisiert am 28.12.2026.** Der Artikel beschreibt die erste Fassung der Terminal Missionen vom Dezember 2025. In ihr lief kein echtes Linux, auch wenn das hier stand. Heute läuft im [Linux-Krimi](/projekte/terminal-missionen/) ein echtes Alpine Linux im Emulator v86, ohne WebContainer.
 
-Wenn du [Terminal Missionen](/projekte/terminal-missionen/app/) ausprobierst, denkst du vielleicht: "Okay, das ist bestimmt nur eine Animation oder ein Fake-Terminal."
+## Ein Terminal, das nur im Browser läuft
 
-Nope. Das ist ein **echtes Linux-System**, das in deinem Browser läuft.
+Die erste Fassung der Terminal Missionen kam ohne Server aus. Keine VM irgendwo, kein SSH zu irgendeinem Rechner. Das Terminal lief **lokal in deinem Browser**, dank einer Technologie namens WebContainer.
 
-Keine VM auf einem Server. Kein SSH zu irgendeinem Rechner. Das Terminal läuft **lokal in deinem Browser**, dank einer Technologie namens WebContainer.
+Ein Linux war das nicht. WebContainer bringt Node.js und ein Dateisystem mit, die Linux-Befehle habe ich selbst nachgebaut.
 
 ## Was ist WebContainer?
 
@@ -32,7 +33,7 @@ WebContainer ist eine Technologie von [StackBlitz](https://stackblitz.com/), die
 - Hat ein echtes Dateisystem
 - Unterstützt npm und Node.js
 
-StackBlitz nutzt das für ihre Online-IDE. Ich nutze es, um euch ein Linux-Terminal zu geben.
+StackBlitz nutzt das für ihre Online-IDE. Ich habe damit ein Übungsterminal gebaut.
 
 ## Wie funktioniert das technisch?
 
@@ -145,18 +146,18 @@ Der Mock-Modus sieht identisch aus, läuft aber ohne WebContainer.
 
 ## Der Tech-Stack
 
-Für die Technik-Interessierten, hier der komplette Stack:
+Der Stack von damals:
 
 | Komponente             | Technologie                  |
 | ---------------------- | ---------------------------- |
 | **Framework**          | Astro 5.x                    |
 | **UI**                 | React 19 + TypeScript        |
 | **Terminal Rendering** | xterm.js                     |
-| **Linux Runtime**      | WebContainer API             |
+| **Runtime**            | WebContainer API (Node.js)   |
 | **Shell**              | Custom Node.js Shell         |
 | **Styling**            | Tailwind CSS + Glassmorphism |
 
-## Warum ist das die Zukunft?
+## Was dafür spricht
 
 ### Keine Server-Kosten
 
@@ -176,7 +177,7 @@ Was auch immer du im Terminal machst, es bleibt in deinem Browser. Kein Risiko f
 
 ### Offline-fähig (theoretisch)
 
-Da alles client-side läuft, könnte man das Ganze offline-fähig machen. Steht auf meiner Roadmap.
+Da alles client-side läuft, könnte man das Ganze offline-fähig machen. Gebaut habe ich das nicht.
 
 ## Selbst ausprobieren
 
@@ -218,9 +219,9 @@ process.output.pipeTo(
 
 WebContainer ist eine Game-Chan... nein, warte, das Wort darf ich nicht benutzen. 😄
 
-WebContainer ist eine **bahnbrechende Technologie**, die interaktive Tutorials auf ein neues Level hebt. Statt Videos zu schauen, tippst du echte Befehle – und das ohne Risiko.
+WebContainer ist gut, wenn du Node.js im Browser brauchst. Für ein Linux-Terminal war es der falsche Unterbau: Jeder Befehl, den ich nicht nachgebaut hatte, war ein Fehler.
 
-Probier's aus: [Terminal Missionen starten](/projekte/terminal-missionen/app/)
+Wie es mit echtem Linux aussieht: [Linux-Krimi starten](/projekte/terminal-missionen/app/)
 
 ---
 
@@ -228,4 +229,4 @@ Probier's aus: [Terminal Missionen starten](/projekte/terminal-missionen/app/)
 
 - [Linux-Befehle für Einsteiger](/blog/linux-befehle-fuer-einsteiger/)
 - [Docker Ubuntu Setup](/blog/docker-ubuntu-setup/)
-- [NEU: Terminal Missionen Launch](/blog/terminal-missionen-launch-dezember-2025/)
+- [Terminal Missionen: die Ankündigung von damals](/blog/terminal-missionen-launch-dezember-2025/)

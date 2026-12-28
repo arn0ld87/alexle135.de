@@ -1,9 +1,9 @@
 ---
 title: 'Docker Compose: 5 Stacks, die ich täglich nutze'
-summary: 'Fertige docker-compose.yml Dateien zum Kopieren. Webserver, Datenbanken, Monitoring – direkt einsatzbereit.'
+summary: 'Fertige docker-compose.yml Dateien zum Kopieren. Webserver, Datenbanken, Reverse Proxy und Monitoring als Ausgangspunkt für eigene Stacks.'
 tldr: 'Docker Compose ist für kleine bis mittlere Setups der schnellste Weg, mehrere Container gemeinsam zu starten, zu vernetzen und reproduzierbar zu dokumentieren. Der eigentliche Gewinn ist nicht nur ein einzelner Befehl, sondern eine lesbare Datei für Services, Ports, Volumes, Umgebungsvariablen und spätere Änderungen.'
 publishedAt: 2025-11-20
-updatedAt: 2026-04-20
+updatedAt: 2026-12-28
 tags:
   - Docker
   - Docker Compose
@@ -76,7 +76,9 @@ Warum:
 - `.env` hält Werte, die man ändern will
 - `data/` oder benannte Volumes halten persistente Daten
 
-Passwörter und API-Keys schreibe ich nicht hart in die YAML, wenn ich es vermeiden kann. Für kleine Teststacks ist das oft egal. Sobald das Setup länger lebt, rächt es sich.
+Passwörter und API-Keys gehören in die `.env`, nicht in die YAML. In den Stacks unten steht deshalb überall `${NAME:?}`. Fehlt der Wert in der `.env`, bricht Compose mit einer Fehlermeldung ab und startet nichts mit leerem Passwort. Ein Passwort erzeugst du zum Beispiel mit `openssl rand -hex 24`.
+
+Die Ports der Teststacks hängen an `127.0.0.1`. Ohne diese Angabe veröffentlicht Docker sie auf allen Adressen des Rechners, und [UFW hält das nicht auf](/blog/docker-ubuntu-setup/#ufw-schützt-deine-docker-ports-nicht).
 
 ## Stack 1: Nginx Webserver
 
@@ -87,7 +89,7 @@ services:
   web:
     image: nginx:alpine
     ports:
-      - '80:80'
+      - '127.0.0.1:8080:80'
     volumes:
       - ./html:/usr/share/nginx/html:ro
     restart: unless-stopped
@@ -98,7 +100,7 @@ So nutzt du es:
 1. Ordner `html` erstellen
 2. HTML-Dateien reinlegen
 3. `docker compose up -d`
-4. Browser: http://localhost
+4. Browser: http://localhost:8080
 
 Die Kleinigkeit, die ich dabei wichtig finde: `:ro` beim Volume. Das Mount ist read-only. Für statische Inhalte ist das sauberer, weil der Container nichts an deinen Dateien herumschreibt.
 
@@ -111,11 +113,11 @@ services:
   wordpress:
     image: wordpress:latest
     ports:
-      - '8080:80'
+      - '127.0.0.1:8080:80'
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: geheim123
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?}
       WORDPRESS_DB_NAME: wordpress
     volumes:
       - wordpress_data:/var/www/html
@@ -128,8 +130,8 @@ services:
     environment:
       MYSQL_DATABASE: wordpress
       MYSQL_USER: wordpress
-      MYSQL_PASSWORD: geheim123
-      MYSQL_ROOT_PASSWORD: rootgeheim123
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
     volumes:
       - db_data:/var/lib/mysql
     restart: unless-stopped
@@ -141,21 +143,14 @@ volumes:
 
 Wichtig:
 
-- Passwörter ändern
+- zwei verschiedene Passwörter erzeugen
 - nichts davon ungeprüft in Produktion schieben
-- Datenbank-Zugang nicht dauerhaft hart in der YAML lassen
 
-Für ein saubereres Setup:
-
-```yaml
-environment:
-  WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
-```
-
-und dazu eine `.env`:
+Dazu gehört diese `.env`, die Werte trägst du selbst ein:
 
 ```text
-WORDPRESS_DB_PASSWORD=bitte-aendern
+WORDPRESS_DB_PASSWORD=
+MYSQL_ROOT_PASSWORD=
 ```
 
 Browser: http://localhost:8080
@@ -172,21 +167,21 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: geheim123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: development
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5432:5432'
     restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4:latest
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?}
     ports:
-      - '5050:80'
+      - '127.0.0.1:5050:80'
     depends_on:
       - postgres
     restart: unless-stopped
@@ -197,7 +192,7 @@ volumes:
 
 pgAdmin: http://localhost:5050
 
-Login mit `admin@example.com` / `admin123`. Dann Server hinzufügen mit Host `postgres`.
+In die `.env` kommen `POSTGRES_PASSWORD` und `PGADMIN_PASSWORD`. Login mit `admin@example.com` und deinem `PGADMIN_PASSWORD`. Dann Server hinzufügen mit Host `postgres`.
 
 ### Der klassische Fehler
 
@@ -222,7 +217,6 @@ services:
   traefik:
     image: traefik:v3.0
     command:
-      - '--api.insecure=true'
       - '--providers.docker=true'
       - '--providers.docker.exposedbydefault=false'
       - '--entrypoints.web.address=:80'
@@ -234,7 +228,6 @@ services:
     ports:
       - '80:80'
       - '443:443'
-      - '8080:8080'
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
@@ -244,7 +237,7 @@ volumes:
   letsencrypt:
 ```
 
-Dashboard: http://localhost:8080
+Das Dashboard ist hier aus. In vielen Beispielen steht `--api.insecure=true`, damit hängt es ohne Anmeldung auf Port 8080 und zeigt deine ganze Konfiguration. Wenn du es brauchst, schalte es mit `--api=true` ein und gib es über einen eigenen Router mit Anmeldung frei. Das Beispiel dazu steht in der [Traefik-Doku](https://doc.traefik.io/traefik/reference/install-configuration/api-dashboard/).
 
 Andere Container fügst du mit Labels hinzu:
 
@@ -263,7 +256,7 @@ Ich mag daran, dass Routing nah am Service beschrieben ist. Du siehst direkt im 
 
 Wichtig dabei:
 
-- Docker-Socket nur read-only mounten
+- Wer den Docker-Socket erreicht, kann den Host übernehmen. `:ro` ändert daran nichts, es schützt nur die Socket-Datei
 - Dashboard nicht offen im Internet hängen lassen
 - Zertifikatsdateien persistent speichern
 
@@ -281,25 +274,23 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     ports:
-      - '9090:9090'
+      - '127.0.0.1:9090:9090'
     restart: unless-stopped
 
   grafana:
     image: grafana/grafana:latest
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin123
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
     volumes:
       - grafana_data:/var/lib/grafana
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     depends_on:
       - prometheus
     restart: unless-stopped
 
   node-exporter:
     image: prom/node-exporter:latest
-    ports:
-      - '9100:9100'
     restart: unless-stopped
 
 volumes:
@@ -319,7 +310,7 @@ scrape_configs:
       - targets: ['node-exporter:9100']
 ```
 
-Grafana: http://localhost:3000 (admin/admin123)
+Grafana: http://localhost:3000, Benutzer `admin`, Passwort aus `GRAFANA_PASSWORD` in der `.env`. Der node-exporter braucht keinen veröffentlichten Port, Prometheus erreicht ihn im Compose-Netz.
 
 Dann Prometheus als Datenquelle hinzufügen: URL = `http://prometheus:9090`
 

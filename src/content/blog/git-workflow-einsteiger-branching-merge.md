@@ -3,6 +3,7 @@ title: 'Git-Workflow für Einsteiger - Branching und Merge-Konflikte lösen'
 summary: "Ich hab lange Git nur halbherzig genutzt. Dann hab ich Branching und Merging verstanden. Hier zeig ich dir, wie's wirklich funktioniert."
 tldr: 'Git-Branching Schritt für Schritt. Warum man nicht direkt auf main arbeitet, wie Feature-Branches mit git switch -c entstehen, wann man rebase statt merge nimmt und wie man einen Merge-Konflikt auflöst, ohne blind den Editor zuzuschlagen. Zielgruppe: Umschüler, die Git bisher nur für commit und push benutzt haben.'
 publishedAt: 2025-10-15
+updatedAt: 2026-12-28
 tags:
   - Git
   - Versionskontrolle
@@ -493,4 +494,4 @@ Bei Fragen schreib mir: [schneider@alex-schneider.dev](mailto:schneider@alex-sch
 
 - [Git Branching Documentation](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
 - [Atlassian Git Tutorial](https://www.atlassian.com/git/tutorials)
-- Eigene Praxiserfahrung (12 Monate Git)
+- Eigene Praxiserfahrung

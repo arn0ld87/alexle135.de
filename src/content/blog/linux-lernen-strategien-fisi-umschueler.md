@@ -1,7 +1,8 @@
 ---
 title: 'Wie ich Linux lerne – 5 Strategien für FISI-Umschüler'
-summary: 'Nach 6 Monaten FISI-Umschulung teile ich meine besten Lernstrategien für Linux. Keine Theorie-Wälzen, sondern praktische Tipps, die wirklich funktionieren.'
+summary: 'Nach knapp sechs Monaten FISI-Umschulung teile ich meine besten Lernstrategien für Linux. Keine Theorie-Wälzen, sondern praktische Tipps, die wirklich funktionieren.'
 publishedAt: 2025-12-04
+updatedAt: 2026-12-28
 tags:
   - Linux
   - Lernen
@@ -15,9 +16,9 @@ author: Alexander Schneider
 
 ## Meine Ausgangslage
 
-Seit Juni 2025 mache ich die FISI-Umschulung am BFW Leipzig. Davor: Null Linux-Erfahrung. Null Terminal. Null `chmod 755`.
+Seit Juni 2025 mache ich die FISI-Umschulung am BFW Leipzig. Etwas Linux konnte ich schon vorher: Im kleinen Umfeld kam ich damit zurecht, mehr war es nicht.
 
-Heute, 6 Monate später, administriere ich meinen eigenen Server, baue Docker-Container und hab sogar eine [Linux-Lernplattform](/projekte/terminal-missionen/app/) programmiert.
+Heute, ein knappes halbes Jahr später, administriere ich meinen eigenen Server, baue Docker-Container und hab sogar eine [Linux-Lernplattform](/projekte/terminal-missionen/) programmiert.
 
 **Was hat funktioniert?** Diese 5 Strategien:
 
@@ -42,7 +43,7 @@ docker ps
 exit
 
 # Abends (10 Min)
-# Eine Mission in Terminal Missionen
+# Eine Episode in Terminal Missionen
 # Oder: Ein neues Tool ausprobieren
 ```
 
@@ -56,7 +57,7 @@ Aber bitte nicht auf dem Produktions-Server. Sondern:
 
 - In einer VM mit VirtualBox oder Proxmox
 - In Docker-Containern
-- In [Terminal Missionen](/projekte/terminal-missionen/app/), einer Browser-Sandbox
+- In [Terminal Missionen](/projekte/terminal-missionen/app/), einem Linux im Browser
 
 **Konkret:**
 
@@ -199,11 +200,11 @@ Am Wochenende: Größere Projekt-Sessions (2-3 Stunden).
 
 ## Nächste Schritte
 
-1. **Heute:** [Terminal Missionen starten](/projekte/terminal-missionen/app/), 5 Min Linux Grundlagen
+1. **Heute:** [Terminal Missionen starten](/projekte/terminal-missionen/app/), mit Episode 0
 2. **Diese Woche:** Einen Befehl pro Tag in deinen Spickzettel aufnehmen
 3. **Dieser Monat:** Ein Mini-Projekt starten, zum Beispiel Docker auf dem Laptop installieren
 
-Du schaffst das. Ich hab bei Null angefangen und bin nach 6 Monaten hier. Du kannst das auch.
+Du schaffst das. Ich hab auch klein angefangen.
 
 ---
 

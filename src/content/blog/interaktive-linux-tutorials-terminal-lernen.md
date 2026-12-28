@@ -1,7 +1,8 @@
 ---
 title: 'Linux-Befehle lernen – Wie ich das Terminal endlich verstanden habe'
-summary: 'Ich zeige dir, wie ich Linux, Docker und Git gelernt habe – mit einer Terminal-Simulation im Browser. Keine Installation, kein Risiko, direkt loslegen.'
+summary: 'Linux lernst du beim Tippen. Warum ich dafür die Terminal Missionen gebaut habe, was heute darin steckt und wie du damit übst. Echtes Alpine Linux im Browser, ohne Installation.'
 publishedAt: 2025-11-19
+updatedAt: 2026-12-28
 tags:
   - Linux
   - Tutorial
@@ -14,7 +15,7 @@ author: Alexander Schneider
 
 ## Das Problem mit Linux-Tutorials
 
-Vor ein paar Monaten saß ich vor einem Ubuntu-Server und wusste: **Ich muss das Terminal lernen**. Aber wie?
+Ein bisschen Linux konnte ich schon vor der Umschulung, im kleinen Umfeld kam ich zurecht. Trotzdem war klar: **Ich muss das Terminal richtig lernen.** Aber wie?
 
 YouTube-Tutorials? Zu lang. Dokumentation? Zu trocken. Bücher? Copy-Paste funktioniert nicht aus einem Buch.
 
@@ -26,16 +27,18 @@ Genau deshalb habe ich Terminal Missionen gebaut.
 
 ## Was sind Terminal Missionen?
 
-Eine Terminal-Simulation im Browser. Du tippst echte Befehle, bekommst sofort Feedback, und kannst **nichts kaputt machen**.
+> **Aktualisiert am 28.12.2026.** Dieser Artikel beschrieb die erste Fassung mit sechs Tracks zu Linux, Docker und Git in einer nachgebauten Shell. Die gibt es nicht mehr. Unten steht, was heute läuft.
+
+Heute ist daraus ein Linux-Krimi geworden. Im Browser läuft ein echtes Alpine Linux in einem Emulator. Du übernimmst einen Server, auf dem nachts Dateien verschwinden, und findest mit normalen Linux-Befehlen heraus, warum.
 
 So funktioniert's:
 
-1. Mission auswählen (z.B. "Linux Grundlagen")
-2. Anleitung lesen
-3. Befehl ins Terminal tippen
-4. Sofort-Feedback: Richtig ✅ oder nochmal probieren
+1. Episode 0 zeigt dir die Bedienung
+2. Du liest, was auf dem Server schiefläuft
+3. Du untersuchst und reparierst es im Terminal
+4. Geprüft wird, ob das Problem weg ist, egal mit welchem Befehl
 
-Keine Installation. Kein Setup. Einfach Browser öffnen und loslegen.
+Du brauchst keine Installation und kein Konto. Kaputt machen kannst du nichts, das Linux läuft nur in deinem Browser-Tab.
 
 [→ Direkt ausprobieren](/projekte/terminal-missionen/app/)
 
@@ -45,7 +48,7 @@ Keine Installation. Kein Setup. Einfach Browser öffnen und loslegen.
 
 Ich auch. Seit Juni 2025 mache ich die FISI-Umschulung am BFW Leipzig. In der Berufsschule hörst du Begriffe wie `chmod`, `grep`, `docker ps` – aber hast keinen Server zum Üben.
 
-Terminal Missionen simuliert eine Linux-Umgebung direkt im Browser. Du kannst parallel zur Berufsschule üben, ohne dass du eine VM installieren musst.
+Bei den Terminal Missionen läuft das Linux direkt im Browser. Du kannst parallel zur Berufsschule üben, ohne dass du eine VM installieren musst.
 
 **Tipp:** Schau auch in meinen [KI-Tools Guide für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/) – da zeige ich, welche Tools mir beim Lernen helfen.
 
@@ -53,108 +56,29 @@ Terminal Missionen simuliert eine Linux-Umgebung direkt im Browser. Du kannst pa
 
 Docker, Kubernetes, CI/CD – das alles baut auf Linux-Grundlagen auf. Bevor du komplexe Deployments machst, **musst du das Terminal verstehen**.
 
-Terminal Missionen startet bei den Basics (`ls`, `cd`, `pwd`) und geht dann weiter zu Docker und Git.
+Der „Erste Tag“ fängt bei null an. Danach geht es um volle Platten, Rechte, Logins, Cronjobs und Git.
 
 **Weiterlesen:** Wenn du Docker auf einem echten Server installieren willst, schau in meinen [Docker Ubuntu Setup Guide](/blog/docker-ubuntu-setup/).
 
 ### Du bist Quereinsteiger?
 
-YouTube-Tutorials sind dir zu lang und Dokumentationen zu kompliziert? Verstehe ich. Terminal Missionen bringt dich in **5-15 Minuten pro Mission** weiter – nur das Wichtigste, ohne Fülltext.
+YouTube-Tutorials sind dir zu lang und Dokumentationen zu kompliziert? Verstehe ich. Hier hast du nach der Einführung sofort ein Problem vor dir, das gelöst werden will.
 
-## Die 6 Tutorial-Tracks
+## Was in den Episoden drankommt
 
-### 🐧 Linux Grundlagen (5 Min)
+| Nr  | Titel                        | Darum geht's                                       |
+| --- | ---------------------------- | -------------------------------------------------- |
+| 0   | Erster Tag                   | Bedienung, Notizen, Übergabe                       |
+| 1   | Platte voll                  | Platzfresser finden und freiräumen                 |
+| 2   | Skript startet nicht         | Ausführungsrechte, Dienst neu starten              |
+| 3   | Fremder Login                | Logins prüfen, Angreifer aussperren                |
+| 4   | Konto sperren, Spur sichern  | Befehlsgeschichte sichern, Konto sperren           |
+| 5   | Commit von „unbekannt“       | Git-Historie lesen, Commits zurücknehmen           |
+| 6   | Mysteriöser Cronjob          | Cronjobs und Prozesse                              |
+| 7   | Gelöschte Konfig             | Konfig aus Git zurückholen, fremden Branch löschen |
+| 8   | Finale: Wer steckt dahinter? | Agent stoppen, Auftraggeber sichern                |
 
-**Was du lernst:**
-
-- `whoami` – Welcher User bin ich?
-- `pwd` – In welchem Verzeichnis bin ich?
-- `ls` – Was ist hier drin?
-- `mkdir` – Ordner erstellen
-- `cat` – Datei anzeigen
-- `clear` – Terminal aufräumen
-
-**Für:** Absolute Anfänger
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
-
-### 🐧 Linux Dateiverwaltung (8 Min)
-
-**Was du lernst:**
-
-- `cd` – Verzeichnis wechseln
-- `touch` – Dateien erstellen
-- Dateisystem navigieren
-- Relative vs. absolute Pfade
-
-**Für:** Wenn du die Basics drauf hast
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
-
-### 🐳 Docker Basics (10 Min)
-
-**Was du lernst:**
-
-- `docker --version` – Ist Docker installiert?
-- `docker run` – Container starten
-- `docker ps` – Laufende Container
-- `docker images` – Welche Images hab ich?
-- `docker stop` – Container beenden
-
-**Für:** Linux-Nutzer, die Docker verstehen wollen
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
-
-### 🐳 Docker Compose (15 Min)
-
-**Was du lernst:**
-
-- `docker-compose.yml` erstellen
-- `docker-compose up -d` – Stack starten
-- `docker-compose logs` – Logs checken
-- `docker-compose down` – Aufräumen
-
-**Für:** Fortgeschrittene
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
-
-### 📦 Git Grundlagen (12 Min)
-
-**Was du lernst:**
-
-- `git init` – Repo starten
-- `git status` – Was hat sich geändert?
-- `git add` – Dateien hinzufügen
-- `git commit` – Änderungen speichern
-- `git log` – Historie anschauen
-
-**Für:** Entwickler, die Versionskontrolle lernen wollen
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
-
-### 📦 Git Branching (10 Min)
-
-**Was du lernst:**
-
-- `git branch` – Branches erstellen
-- `git checkout` – Branch wechseln
-- `git merge` – Branches zusammenführen
-
-**Für:** Git-Nutzer, die professioneller arbeiten wollen
-
-[→ Mission starten](/projekte/terminal-missionen/app/)
-
----
+Docker kommt darin nicht vor. Dafür nimmst du besser eine eigene Maschine und die [Docker-Anleitung für Ubuntu](/blog/docker-ubuntu-setup/). Für CMD und PowerShell gibt es die [Windows Terminal Missionen](/projekte/windows-terminal-missionen/).
 
 ## Warum keine YouTube-Tutorials?
 
@@ -168,19 +92,19 @@ Mit Terminal Missionen tippst du selbst. Du machst Fehler. Du probierst nochmal.
 
 ### 1. Starte mit den Basics
 
-Auch wenn es simpel aussieht: **Fang mit "Linux Grundlagen" an**. Dauert nur 5 Minuten und sorgt dafür, dass du ein solides Fundament hast.
+Auch wenn es simpel aussieht: **Fang mit Episode 0 an**. Da lernst du die Bedienung, und die brauchst du in jeder weiteren Episode.
 
-### 2. Nutze Hints nur als letzte Option
+### 2. Nutze Tipps nur als letzte Option
 
-Jede Mission hat Hints. Aber: **Versuch erst selbst die Lösung zu finden**. Fehler machen ist Teil des Lernprozesses.
+Es gibt Tipps, wenn du festhängst. Aber: **Versuch erst selbst die Lösung zu finden**. Fehler machen ist Teil des Lernprozesses.
 
 ### 3. Wiederhole nach einer Woche
 
-Nach einer Woche: Mach die Mission nochmal. **Schaffst du sie ohne Hints?** Wenn ja – sitzt. Wenn nein – üb nochmal.
+Nach einer Woche: Mach die Episode nochmal. **Schaffst du sie ohne Tipps?** Wenn ja – sitzt. Wenn nein – üb nochmal.
 
 ### 4. Mach's parallel in einem echten Terminal
 
-Öffne parallel ein echtes Terminal (WSL, Linux-VM, oder SSH) und **führe die gleichen Befehle aus**. Die Simulation hilft beim Lernen – die Praxis festigt es.
+Öffne parallel ein echtes Terminal (WSL, Linux-VM, oder SSH) und **probier die gleichen Befehle dort aus**. Lies vorher, was sie tun, denn auf deinem eigenen System gibt es kein Zurücksetzen.
 
 ## Häufige Fragen
 
@@ -198,36 +122,23 @@ Technisch ja, aber: **Terminal-Befehle auf Handy-Tastaturen tippen ist… mühsa
 
 ### Was wenn ich einen Fehler mache?
 
-Nichts passiert. Das Terminal ist simuliert. Du kannst nichts kaputt machen.
+Nichts Schlimmes. Das Linux läuft abgeschottet in deinem Browser-Tab, dein Rechner bekommt davon nichts mit.
 
 ### Gibt's Zertifikate?
 
 Nein. Terminal Missionen ist ein **Learning-Tool**, kein Zertifikatsprogramm. Der Fokus liegt auf **praktischem Verständnis**.
 
-### Kommen weitere Missionen?
+### Wie geht es danach weiter?
 
-Ja. Geplant:
-
-- Kubernetes Basics
-- SSH & Remote Access
-- Bash Scripting
+Mit [Staffel 2](/projekte/linux-krimi-staffel-2/). Die ist schwerer und geht in Richtung Sicherheit.
 
 Hast du Wünsche? [Schreib mir](/kontakt/)
 
 ## Technologie dahinter
 
-Terminal Missionen läuft mit:
+Im Browser läuft [v86](https://github.com/copy/v86), ein x86-Emulator in WebAssembly. Darin startet ein eigenes Alpine-Image, das Terminal zeichnet xterm.js. `ls` oder `grep` sind also die echten Programme.
 
-- React 19
-- TypeScript
-- Astro
-- Tailwind CSS
-
-Das Terminal wird **client-side simuliert**:
-
-- ✅ Kein echtes Dateisystem (du kannst nichts löschen)
-- ✅ Keine Server-Side Execution (100% sicher)
-- ✅ Funktioniert offline (nach dem ersten Laden)
+Die VM hat kein Netzwerk und keine Verbindung zu deinem Rechner. Wie es gebaut ist, steht auf der [Projektseite](/projekte/terminal-missionen/).
 
 ## Weitere Lernressourcen
 

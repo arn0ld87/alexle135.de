@@ -12,6 +12,7 @@ snippet: 'if (scale > N) k8s() else compose()'
 heroImage: ../../assets/blog/motiv-container.webp
 heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-16
+updatedAt: 2026-12-28
 author: Alexander Schneider
 ---
 
@@ -87,7 +88,7 @@ Wenn du unbedingt Kubernetes brauchst, aber den Cluster nicht selbst verwalten w
 
 ### Produktiv (alexle135.de)
 
-Ich nutze einen einzelnen VPS bei Contabo. Darauf läuft **Docker Compose** für alle meine Services, **Traefik** als Reverse Proxy und **Portainer** für das Management.
+Ich nutze einen einzelnen VPS, früher bei Contabo, heute bei netcup. Darauf läuft **Docker Compose** für alle meine Services, **Traefik** als Reverse Proxy und **Portainer** für das Management.
 Warum kein K8s? Weil ein Server reicht, der Traffic stabil ist und ich keine unnötige Komplexität will.
 
 ### Heimlabor (Lernen)

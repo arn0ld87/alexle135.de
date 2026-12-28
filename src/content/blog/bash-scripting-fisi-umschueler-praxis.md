@@ -1,8 +1,9 @@
 ---
 title: 'Bash-Scripting für FISI: 5 praktische Scripts die Zeit sparen'
 summary: 'Keine Theorie: 5 fertige Bash-Scripts für FISI-Umschüler, die du sofort nutzen kannst. Von Backup bis Log-Analyse – Copy & Paste ready.'
-tldr: 'Fünf Bash-Scripts, die ich im Umschulungs-Alltag selbst nutze: tägliches Backup mit rsync, Log-Suche nach Fehlern, Service-Monitor mit Alert, Disk-Usage-Check und ein Setup-Helper für frische Ubuntu-VMs. Copy-paste-fertig, kommentiert, inklusive der Stolpersteine, die ich selbst eingesammelt habe.'
+tldr: 'Fünf kommentierte Bash-Scripts aus dem Umschulungs-Alltag: Backup mit Rotation als tar.gz, System-Check, Log-Analyse, Docker-Container-Verwaltung und ein SSH-Verbindungs-Manager. Dazu Tipps zu Fehlerbehandlung, Debugging und ShellCheck.'
 publishedAt: 2025-11-21
+updatedAt: 2026-12-28
 tags: ['Bash', 'Linux', 'FISI', 'Automatisierung', 'Scripts']
 heroImage: ../../assets/blog/motiv-terminal.webp
 heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'

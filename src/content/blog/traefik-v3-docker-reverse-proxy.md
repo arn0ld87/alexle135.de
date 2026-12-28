@@ -3,6 +3,7 @@ title: 'Traefik v3 hinter Docker: HTTPS & Auto-Rollback'
 metaDescription: "Mein Traefik-v3-Setup mit Docker, Let's Encrypt und Astro SSR: getrennte CSP-Middlewares für WebContainer und Auto-Rollback über den Healthgate-Smoke."
 summary: "Wie ich alexle135.de mit Traefik v3, Let's Encrypt, Astro SSR und getrennten CSP-Middlewares für die WebContainer-Terminal-Missionen produktiv betreibe – inklusive Auto-Rollback über den Healthgate-Smoke."
 publishedAt: 2026-07-06
+updatedAt: 2026-12-28
 tags:
   - Traefik
   - Docker
@@ -24,7 +25,7 @@ Mein letzter Post handelte von Qwen3-Coder lokal, der vorletzte von Pangolin als
 
 ## Warum nicht einfach Nginx?
 
-Kurze Antwort: ich habe Nginx jahrelang im Homelab betrieben (siehe älterer Post), aber für Docker-Setups mit dynamischen Service-Setups ist Traefik bequemer, weil es die Konfiguration direkt aus den **Container-Labels** zieht. Keine `nginx.conf`-Synchronisation, keine Reload-Pings, keine separate `vhost`-Datei pro Domain. Wenn der Container kommt, ist die Route da; wenn er geht, ist sie weg.
+Kurze Antwort: ich habe vorher Nginx genutzt (siehe älterer Post), aber für Docker-Setups mit dynamischen Service-Setups ist Traefik bequemer, weil es die Konfiguration direkt aus den **Container-Labels** zieht. Keine `nginx.conf`-Synchronisation, keine Reload-Pings, keine separate `vhost`-Datei pro Domain. Wenn der Container kommt, ist die Route da; wenn er geht, ist sie weg.
 
 Lange Antwort: Traefik v3 hat in 3.6 die Observability (Access-Log, Metrics, OpenTelemetry) deutlich aufgewertet, der Static-Config ist kompakter geworden, und das HTTP-Router-Modell mit `priority` erlaubt saubere Overlays – zum Beispiel den WebContainer-Router **on top** eines Host-only-Routers, ohne den Default-Router anzufassen.
 
@@ -138,7 +139,7 @@ Der CSP-Smoke ist übrigens der Teil, der **am leichtesten bricht** und **am sch
 
 ## Was im Alltag hängenbleibt
 
-Drei Sachen, die ich nach einem Jahr Traefik-v3-Produktion gelernt habe:
+Drei Sachen, die ich im Betrieb mit Traefik v3 gelernt habe:
 
 1. **Middleware-Reihenfolge zählt.** Wenn man `alexle135-headers` an einem Router hat und zusätzlich eine globale Default-Middleware in der Traefik-Static-Config definiert, gewinnt – abhängig von der Traefik-Version – mal die eine, mal die andere. Explizit am Router listen ist sicherer als sich auf Defaults zu verlassen.
 2. **Pfadpräfix-Matching ist gierig.** `PathPrefix('/foo')` matcht auch `/foobar`. Wenn man das nicht will: `Path('/foo') || PathPrefix('/foo/')` – exakter Endpunkt plus Slashed-Subpfade. Steht auch im ADR 0001 als Lern aus Issue #286.
@@ -158,6 +159,6 @@ Kannst du – aber dann akzeptierst du `'unsafe-eval'` und `'wasm-unsafe-eval'` 
 Ja, sofort. Sobald du `SharedArrayBuffer` oder `performance.measureUserAgentSpecificMemory()` im normalen Seitenkontext brauchst, brauchst du die COEP/COOP-Kombination – und dann läufst du in genau dieselbe Lockerungsfrage. Das Muster "Default strikt, Spezialroute mit zweiter Middleware" skaliert.
 
 **Was passiert, wenn Let's Encrypt die Renewal-Challenge nicht durchkriegt?**
-Traefik versucht es im Default alle 12 Stunden, bis es klappt, und behält das alte Zertifikat so lange aktiv. Wer paranoid sein will, setzt `acme.certificatesDuration` und überwacht das Zertifikats-Ablaufdatum per externem Monitor (Uptime Kuma, Blackbox-Exporter). Bei mir hat es in den letzten 18 Monaten keinen Ausfall gegeben.
+Traefik versucht es im Default alle 12 Stunden, bis es klappt, und behält das alte Zertifikat so lange aktiv. Wer paranoid sein will, setzt `acme.certificatesDuration` und überwacht das Zertifikats-Ablaufdatum per externem Monitor (Uptime Kuma, Blackbox-Exporter).
 
 **Weiterlesen:** [Astro-SSR in Production mit PM2 und Nginx](/blog/astro-pm2-deploy/) als klassische Alternative zum Container-Setup, und [Kubernetes: wann sich ein Cluster lohnt](/blog/kubernetes-realitaet/).

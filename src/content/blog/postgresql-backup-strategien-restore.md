@@ -1,7 +1,8 @@
 ---
 title: 'PostgreSQL Backup-Strategien – pg_dump, Automatisierung & Restore'
-summary: 'Ich hab mal eine Production-Datenbank ohne Backup verloren. Nie wieder. Hier zeig ich dir, wie du PostgreSQL richtig sicherst – automatisiert und getestet.'
+summary: 'Ein Backup zählt erst, wenn der Restore klappt. Hier zeig ich dir, wie du PostgreSQL mit pg_dump sicherst, das Ganze per systemd automatisierst und die Wiederherstellung testest.'
 publishedAt: 2025-12-01
+updatedAt: 2026-12-28
 tags:
   - PostgreSQL
   - Backup
@@ -13,19 +14,11 @@ heroImageAlt: 'Offene Metallschublade mit aufrecht stehenden Festplatten.'
 author: Alexander Schneider
 ---
 
-## Die Geschichte, die ich nie vergessen werde
+## Ein Backup, das keiner testet
 
-Es war ein Freitag. Production-Datenbank. Ein `DROP TABLE` zu viel.
+Ein ausgedachtes Beispiel: Jemand setzt in der Datenbank ein `DROP TABLE` zu viel ab. Halb so wild, das Backup-Script läuft ja jede Nacht. Nur hat nie jemand geprüft, ob sich die Dateien auch wiederherstellen lassen. Beim ersten echten Restore kommt raus: lassen sie sich nicht.
 
-Ich dachte: "Kein Problem, wir haben Backups."
-
-**Wir hatten keine.**
-
-Besser gesagt: Das Backup-Script lief. Aber niemand hatte je geprüft, ob man die Backups auch wiederherstellen kann.
-
-**Ergebnis:** 3 Tage Daten verloren. Kunden sauer. Chef sauer. Ich sauer.
-
-**Seitdem:** Ich teste meine Backups regelmäßig.
+Deshalb hat der Restore-Test in diesem Artikel einen eigenen Abschnitt.
 
 ## Was du brauchst
 
@@ -694,10 +687,7 @@ gpg --decrypt backup.sql.gz.gpg | gunzip | psql -U postgres -d myapp
 
 PostgreSQL-Backups sind keine Raketenwissenschaft – aber kritisch.
 
-**Meine Erfahrung:**
-
-- ❌ Ohne Backup: Datenverlust = Katastrophe
-- ✅ Mit automatischem, getestetem Backup: Ruhig schlafen
+Das Script ist schnell eingerichtet. Ob das Backup etwas taugt, weißt du erst nach dem Restore-Test.
 
 **Zeitaufwand Setup:** 1-2 Stunden
 **Schwierigkeitsgrad:** Anfänger-Mittel
@@ -718,4 +708,3 @@ Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
 - [PostgreSQL Backup Documentation](https://www.postgresql.org/docs/current/backup.html)
 - [DigitalOcean PostgreSQL Backup Guide](https://www.digitalocean.com/community/tutorials/how-to-backup-postgresql-databases-on-an-ubuntu-vps)
-- Eigene Praxiserfahrung (2 Jahre PostgreSQL, 1 schmerzhafter Datenverlust)

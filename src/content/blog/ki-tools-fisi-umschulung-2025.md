@@ -11,12 +11,13 @@ tags:
 heroImage: ../../assets/blog/motiv-agents.webp
 heroImageAlt: 'Geöffneter Karteikasten aus dunklem Holz, eine Karte ragt heraus.'
 publishedAt: 2025-11-15
+updatedAt: 2026-12-28
 author: Alexander Schneider
 ---
 
 ## Die Situation
 
-Seit März 2025 befinde ich mich in der FISI-Umschulung am BFW Leipzig und nutze KI-Tools mittlerweile jeden Tag – nicht um zu schummeln, sondern als mächtiges Werkzeug für meinen Lernprozess.
+Seit Juni 2025 befinde ich mich in der FISI-Umschulung am BFW Leipzig und nutze KI-Tools mittlerweile jeden Tag – nicht um zu schummeln, sondern als mächtiges Werkzeug für meinen Lernprozess.
 
 Besonders relevant ist das Thema durch den seit Februar 2025 geltenden EU AI Act, der Unternehmen dazu verpflichtet, Mitarbeiter im Umgang mit KI zu schulen.
 
@@ -107,7 +108,7 @@ Es gibt tolle Ressourcen, um fit zu werden:
 - **Elements of AI (IHK):** Ein kostenloser Online-Kurs (15-20h), der die Grundlagen und Ethik von KI vermittelt.
 - **GFN "Fit mit KI":** Ein spezielles Modul für GFN-Umschüler, das oft auch eine Copilot-Lizenz beinhaltet.
 - **YouTube:** Es gibt unzählige gute Tutorials zu "Prompt Engineering", die dir zeigen, wie du bessere Fragen an die KI stellst.
-- **[Terminal Missionen](/projekte/terminal-missionen/app/):** Mein kostenloses Tool, um Linux, Docker und Git direkt im Browser zu üben – ohne Risiko.
+- **[Terminal Missionen](/projekte/terminal-missionen/app/):** Mein kostenloser Linux-Krimi. Du übst Linux und etwas Git in einem echten Alpine Linux im Browser.
 
 ## Mein KI-Setup (Stand November 2025)
 
@@ -143,6 +144,6 @@ Bei Fragen schreib mir gerne: [schneider@alex-schneider.dev](mailto:schneider@al
 
 - [GFN IT-Umschulung mit KI](https://www.gfn.de/it-umschulung-ki/)
 - [IHK KI-Weiterbildung](https://www.ihk.de/rhein-neckar/ausbildung-weiterbildung/weiterbildung-channel/seminar-zertifikat/future-skills/ki-weiterbildung-5873762)
-- Eigene Erfahrung (8 Monate FISI-Umschulung BFW Leipzig)
+- Eigene Erfahrung aus der FISI-Umschulung am BFW Leipzig
 
 **Zum Üben:** [Wie ich ein C#-Lernspiel für die FISI-Prüfung gebaut habe](/blog/csharp-trainer-fisi-browser/)

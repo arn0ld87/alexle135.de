@@ -1,7 +1,7 @@
 ---
 title: '5 Tools die mein FISI-Lernen beschleunigt haben'
 summary: Keine Buzzwords, keine Werbung - nur Tools die mir wirklich geholfen haben
-tldr: 'Fünf Tools, die meine FISI-Umschulung spürbar entlastet haben. Karteikarten-App fürs Spaced-Learning, VPN fürs Homelab, Mind-Map-Tool für Zusammenhänge zwischen Lernfeldern, Terminal-Recorder für Übungsmitschnitte und ein simpler Pomodoro-Timer. Konkret mit Alltags-Einsatz statt Feature-Liste.'
+tldr: 'Fünf Tools aus meiner FISI-Umschulung: Obsidian für Notizen, Claude und ChatGPT zum Erklären, Anki für Karteikarten, tmux fürs Terminal und Git mit GitHub für alles, was versioniert gehört. Jeweils mit dem, wofür ich es im Alltag nehme.'
 tags:
   - FISI
   - Tools
@@ -10,6 +10,7 @@ tags:
 heroImage: ../../assets/blog/motiv-desk.webp
 heroImageAlt: 'Zugeklappter Laptop mit Konsolenkabel, Crimpzange und Notizblock.'
 publishedAt: 2025-11-14
+updatedAt: 2026-12-28
 author: Alexander Schneider
 ---
 

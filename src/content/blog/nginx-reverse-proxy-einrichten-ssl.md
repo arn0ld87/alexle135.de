@@ -4,7 +4,7 @@ metaDescription: "Nginx als Reverse Proxy einrichten: interne Apps über einen z
 summary: "Statt interne Apps direkt freizugeben: Ein sauberes Gateway-Setup mit Nginx und Let's Encrypt. TLS-Verschlüsselung, lokales Port-Mapping und sicheres Routing an einem zentralen Einstiegspunkt."
 tldr: 'Ein Reverse Proxy wie Nginx nimmt Anfragen von außen entgegen und leitet sie intern an deine eigentliche App weiter. Dadurch brauchst du keine offenen App-Ports nach außen, kannst HTTPS zentral terminieren und mehrere Services sauber unter Domains oder Subdomains betreiben.'
 publishedAt: 2025-10-28
-updatedAt: 2026-04-20
+updatedAt: 2026-12-28
 tags:
   - Nginx
   - Reverse Proxy
@@ -583,4 +583,4 @@ Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 - [Nginx Official Docs](https://nginx.org/en/docs/)
 - [Let's Encrypt Certbot](https://certbot.eff.org/)
 - [DigitalOcean Nginx Tutorials](https://www.digitalocean.com/community/tutorials/)
-- Eigene Praxiserfahrung (10 Monate Nginx)
+- Eigene Praxiserfahrung

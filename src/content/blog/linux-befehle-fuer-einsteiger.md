@@ -1,7 +1,7 @@
 ---
 title: 'Die 10 wichtigsten Linux-Befehle für Einsteiger'
 summary: Diese Befehle nutze ich täglich - vom ersten Login bis zur Systemadministration
-tldr: 'Zehn Linux-Befehle, mit denen ich im Alltag wirklich durchkomme. Navigation mit cd und ls, Dateien anfassen mit cp, mv und rm, suchen mit grep und less, Prozesse im Blick mit ps und top, Rechte mit chmod. Jeder Befehl mit einem kurzen Beispiel aus dem echten Workflow statt Man-Page-Zitat.'
+tldr: 'Zehn Linux-Befehle, mit denen ich im Alltag wirklich durchkomme. Navigation mit ls, cd und pwd, Dateien lesen mit cat, suchen mit grep, Rechte mit chmod und sudo, Dienste mit systemctl, Speicherplatz mit df und du, Prozesse mit ps und top. Jeder Befehl mit einem kurzen Beispiel.'
 tags:
   - Linux
   - Terminal
@@ -11,6 +11,7 @@ tags:
 heroImage: ../../assets/blog/motiv-terminal.webp
 heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
 publishedAt: 2025-11-15
+updatedAt: 2026-12-28
 author: Alexander Schneider
 ---
 
@@ -282,7 +283,7 @@ Diese 10 Befehle sind mein tägliches Brot. Wenn du diese beherrschst, kannst du
 **Mein Tipp:**
 Lies das hier nicht nur durch. Öffne ein Terminal und probiere jeden Befehl aus. Nur durch das Machen lernst du es wirklich.
 
-**Kein Linux-System zur Hand?** Probier meine [Terminal Missionen](/projekte/terminal-missionen/app/) – eine Browser-Simulation, in der du alle Befehle risikofrei üben kannst.
+**Kein Linux-System zur Hand?** Probier meine [Terminal Missionen](/projekte/terminal-missionen/app/). Da läuft ein echtes Alpine Linux im Browser, in dem du viele dieser Befehle ohne Risiko üben kannst.
 
 Bei Fragen schreib mir gerne: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
@@ -291,5 +292,4 @@ Bei Fragen schreib mir gerne: [schneider@alex-schneider.dev](mailto:schneider@al
 **Quellen:**
 
 - Linux Foundation Training
-- Eigene Erfahrung (8 Monate tägliche Linux-Nutzung)
 - [Ubuntu Dokumentation](https://ubuntu.com/server/docs)

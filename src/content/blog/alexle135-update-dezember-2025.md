@@ -2,6 +2,7 @@
 title: 'alexle135.de Update Dezember 2025 – Was ist neu?'
 summary: 'Community Update: Terminal Missionen, neues Design, Tech-Stack Upgrade und was als Nächstes kommt. Ein Überblick für alle, die meine Projekte verfolgen.'
 publishedAt: 2025-12-04
+updatedAt: 2026-12-28
 tags:
   - Update
   - Community
@@ -11,6 +12,8 @@ heroImage: ../../assets/blog/motiv-server.webp
 heroImageAlt: 'Geöffneter Server auf einer dunklen Werkbank, eine Festplatte halb herausgezogen.'
 author: Alexander Schneider
 ---
+
+> **Aktualisiert am 28.12.2026.** Das ist der Stand vom Dezember 2025. Die Tracks zu Linux, Docker und Git gibt es nicht mehr, dort läuft heute der [Linux-Krimi](/projekte/terminal-missionen/). Auch die Pläne weiter unten sind überholt.
 
 ## Hey Community! 👋
 
@@ -29,8 +32,8 @@ Mein größtes Projekt der letzten Monate: **Terminal Missionen** – eine inter
 
 **Was es kann:**
 
-- Echtes Linux-Terminal im Browser, keine Installation nötig
-- 11 Missions in 3 Kategorien: Linux, Docker, Git
+- Terminal im Browser mit nachgebauten Linux-Befehlen, keine Installation nötig
+- Missionen in 3 Kategorien: Linux, Docker, Git
 - CTF-Challenges für Fortgeschrittene
 - Schritt-für-Schritt Validierung mit Hints
 
@@ -40,13 +43,13 @@ Mein größtes Projekt der letzten Monate: **Terminal Missionen** – eine inter
 - DevOps-Einsteiger
 - Alle, die Linux lernen wollen
 
-[→ Terminal Missionen ausprobieren](/projekte/terminal-missionen/app/)
+[→ Heutige Fassung ausprobieren](/projekte/terminal-missionen/app/)
 
 ### Die Technik dahinter
 
 Falls du dich fragst, wie ein Terminal im Browser funktioniert:
 
-- **WebContainer API:** WebAssembly-basierte Linux-Runtime
+- **WebContainer API:** Node.js im Browser, kein Linux
 - **Custom Node.js Shell:** 25+ Linux-Befehle implementiert
 - **xterm.js:** Terminal-Rendering
 - **React 19:** Interaktive UI
@@ -136,18 +139,18 @@ Oder kommentier direkt... okay, Kommentare gibt's noch nicht. Steht auf der List
 
 ---
 
-## Zusammenfassung
+## Zusammenfassung (Dezember 2025)
 
-| Feature                    | Status         |
-| -------------------------- | -------------- |
-| Terminal Missionen         | ✅ Live        |
-| Linux Track (6 Missionen)  | ✅ Fertig      |
-| Docker Track (3 Missionen) | ✅ Fertig      |
-| Git Track (3 Missionen)    | ✅ Fertig      |
-| Glassmorphism Design       | ✅ Fertig      |
-| Mobile-Optimierung         | ✅ Fertig      |
-| Kubernetes Track           | 🔜 Coming Soon |
-| User-Accounts              | 🔜 Geplant     |
+| Feature              | Status         |
+| -------------------- | -------------- |
+| Terminal Missionen   | ✅ Live        |
+| Linux Track          | ✅ Fertig      |
+| Docker Track         | ✅ Fertig      |
+| Git Track            | ✅ Fertig      |
+| Glassmorphism Design | ✅ Fertig      |
+| Mobile-Optimierung   | ✅ Fertig      |
+| Kubernetes Track     | 🔜 Coming Soon |
+| User-Accounts        | 🔜 Geplant     |
 
 Danke fürs Lesen! Und jetzt: [Terminal öffnen und loslegen](/projekte/terminal-missionen/app/) 🐧
 
