@@ -11,7 +11,6 @@ let post = {
   summary: '',
   content: '',
   published: false,
-  tags: [] as string[],
 };
 
 if (id && id !== 'new') {
@@ -24,7 +23,6 @@ if (id && id !== 'new') {
         summary: typeof data.summary === 'string' ? data.summary : '',
         content: typeof data.content === 'string' ? data.content : '',
         published: data.published === true,
-        tags: Array.isArray(data.tags) ? data.tags.filter((tag): tag is string => typeof tag === 'string') : [],
       };
     }
   } catch {
@@ -137,12 +135,12 @@ const pageTitle = id === 'new' ? 'Neuer Beitrag' : 'Beitrag bearbeiten';
 
       const postId = (window as unknown as { __postId: string }).__postId;
       const formData = new FormData(form);
+      // Nur Felder senden, die das Formular anzeigt: Was fehlt (z. B. tags), lässt die API unverändert.
       const payload: Record<string, unknown> = {
         title: String(formData.get('title') ?? ''),
         slug: String(formData.get('slug') ?? ''),
         summary: String(formData.get('summary') ?? ''),
         published: formData.get('published') === 'on',
-        tags: [],
       };
 
       const editorField = document.querySelector<HTMLTextAreaElement>(

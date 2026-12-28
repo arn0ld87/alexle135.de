@@ -86,38 +86,44 @@
 </style>
 
 <script>
-  const banner = document.getElementById('cookie-banner');
-  const acceptBtn = document.getElementById('cookie-accept');
-  const rejectBtn = document.getElementById('cookie-reject');
-
-  function hideBanner() {
-    banner?.setAttribute('hidden', '');
-  }
+  // Das Script läuft pro Browser-Session nur einmal, der ClientRouter ersetzt das Banner
+  // aber bei jedem Seitenwechsel. Elemente deshalb immer frisch suchen und Klicks am
+  // document abfangen, das den Wechsel überlebt.
+  const getBanner = () => document.getElementById('cookie-banner');
 
   function updateConsent(decision: 'granted' | 'denied') {
+    const previous = localStorage.getItem('cookie-consent');
     localStorage.setItem('cookie-consent', decision);
     if (typeof window.gtag === 'function') {
       window.gtag('consent', 'update', { analytics_storage: decision });
-      // Der erste page_view ging noch ohne Einwilligung raus und zählt in GA4 nicht; nach Zustimmung neu senden.
-      if (decision === 'granted') window.gtag('event', 'page_view');
+      // Der erste page_view ging noch ohne Einwilligung raus und zählt in GA4 nicht; nach Zustimmung
+      // neu senden. War die Zustimmung schon erteilt, ist er gezählt.
+      if (decision === 'granted' && previous !== 'granted') window.gtag('event', 'page_view');
     }
     // Weitere consent-gegatete Drittanbieter (z. B. LinkedInBadge) ohne Reload informieren.
     window.dispatchEvent(new CustomEvent('cookie-consent-changed', { detail: decision }));
-    hideBanner();
+    getBanner()?.setAttribute('hidden', '');
   }
 
   // Nur anzeigen, wenn noch keine Entscheidung getroffen wurde
-  if (!localStorage.getItem('cookie-consent')) {
-    banner?.removeAttribute('hidden');
+  function showIfUndecided() {
+    if (!localStorage.getItem('cookie-consent')) getBanner()?.removeAttribute('hidden');
   }
 
-  // Erneutes Öffnen über den Footer-Link „Cookie-Einstellungen“ (Widerruf/Zustimmung jederzeit).
-  document.addEventListener('click', (event) => {
-    if ((event.target as Element | null)?.closest('[data-open-cookie-settings]')) {
-      banner?.removeAttribute('hidden');
-    }
-  });
+  // Schutz vor doppelten Listenern, falls der ClientRouter das Script doch erneut ausführt.
+  if (!window.cookieBannerInitialized) {
+    window.cookieBannerInitialized = true;
 
-  acceptBtn?.addEventListener('click', () => updateConsent('granted'));
-  rejectBtn?.addEventListener('click', () => updateConsent('denied'));
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('#cookie-accept')) updateConsent('granted');
+      else if (target?.closest('#cookie-reject')) updateConsent('denied');
+      // Footer-Link „Cookie-Einstellungen“: Widerruf/Zustimmung jederzeit.
+      else if (target?.closest('[data-open-cookie-settings]')) getBanner()?.removeAttribute('hidden');
+    });
+
+    // after-swap statt page-load: Das Banner steht schon vor dem ersten Bild der neuen Seite.
+    document.addEventListener('astro:after-swap', showIfUndecided);
+    showIfUndecided();
+  }
 </script>
