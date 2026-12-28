@@ -696,7 +696,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 ## Fazit: Bash macht dich effizienter
 
-Diese 5 Scripts sparen mir **~2 Stunden pro Woche**:
+Diese 5 Scripts nehmen mir Handarbeit ab:
 
 - ✅ Backups automatisiert
 - ✅ System-Checks ohne manuelle Arbeit
@@ -713,4 +713,4 @@ Diese 5 Scripts sparen mir **~2 Stunden pro Woche**:
 **Welches Script nutzt du zuerst?**
 Schreib mir deine Erfahrungen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
-**Weiterlesen:** [IT-Automatisierung für kleine Unternehmen: 5 Prozesse](/blog/it-automatisierung-kleine-unternehmen/) und der [Automatisierungs-ROI-Rechner](/projekte/roi-rechner/), um den Nutzen eines Scripts zu beziffern.
+**Weiterlesen:** Der [Automatisierungs-ROI-Rechner](/projekte/roi-rechner/) hilft, den Nutzen eines Scripts zu beziffern.

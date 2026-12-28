@@ -1,5 +1,5 @@
 ---
-title: 'Docker Compose: 5 Stacks, die ich täglich nutze'
+title: 'Docker Compose: 5 Stacks zum Nachbauen'
 summary: 'Fertige docker-compose.yml Dateien zum Kopieren. Webserver, Datenbanken, Reverse Proxy und Monitoring als Ausgangspunkt für eigene Stacks.'
 tldr: 'Docker Compose ist für kleine bis mittlere Setups der schnellste Weg, mehrere Container gemeinsam zu starten, zu vernetzen und reproduzierbar zu dokumentieren. Der eigentliche Gewinn ist nicht nur ein einzelner Befehl, sondern eine lesbare Datei für Services, Ports, Volumes, Umgebungsvariablen und spätere Änderungen.'
 publishedAt: 2025-11-20
@@ -402,15 +402,22 @@ Compose ist kein Notbehelf. Für kleine und mittlere Setups ist es oft der vern�
 
 ## Wann Compose reicht und wann nicht mehr
 
-Compose reicht aus meiner Sicht sehr weit, wenn:
+„Du musst unbedingt Kubernetes lernen!“ Den Satz höre ich ständig. Ich habe den Hype mitgemacht, Minikube installiert, Pods deployt und Ingress-Controller aufgesetzt. Für die meisten meiner Projekte ist das Overkill.
 
-- das Setup überschaubar bleibt
-- du wenige Hosts hast
-- Deployment und Betrieb noch gut nachvollziehbar sind
+Kubernetes verteilt Container über viele Server, startet abgestürzte neu, skaliert automatisch und verteilt die Last. Dafür brauchst du Deployments, Services, Ingress, Secrets und Persistent Volumes, bevor überhaupt etwas läuft. Ein Webserver mit Datenbank sind in Compose ein paar Zeilen in einer Datei, in Kubernetes schnell mehrere Dateien.
 
-Ich fange fast immer damit an. Erst wenn Dinge wie Scheduling über viele Nodes, komplexe Autoskalierung oder sehr große Teams dazukommen, schaue ich mir schwerere Orchestrierung an.
+| Compose reicht, wenn                          | Kubernetes lohnt sich, wenn                         |
+| --------------------------------------------- | --------------------------------------------------- |
+| ein Server die Last trägt                     | Container auf viele Server verteilt werden müssen   |
+| der Traffic vorhersehbar ist                  | die Last stark schwankt und automatisch skaliert    |
+| du allein oder in einem kleinen Team bist     | mehrere Teams getrennt auf einer Plattform arbeiten |
+| ein kurzer Ausfall beim Update vertretbar ist | ein Ausfall sofort Geld kostet                      |
 
-Für FISI-Lernen, Homelab, interne Tools und viele kleine Produktionssysteme ist Compose nicht die Vorstufe. Es ist oft schon die passende Lösung.
+Dazwischen gibt es Stufen. Docker Swarm verteilt Compose-ähnliche Stacks auf mehrere Server. K3s ist ein schlankes Kubernetes, das auch in einer VM zum Üben läuft. Und bei Managed Kubernetes betreibt ein Cloud-Anbieter die Steuerung für dich, gegen Geld.
+
+Für diese Website nutze ich einen einzelnen VPS, früher bei Contabo, heute bei netcup, mit Docker Compose und Traefik davor. Ein Server reicht, und unnötige Komplexität will ich nicht.
+
+Zum Lernen würde ich in dieser Reihenfolge vorgehen: Container, Images, Volumes und Netzwerke, dann Compose, dann ein Reverse Proxy, dann Logs und Metriken. Erst wenn du damit an Grenzen stößt, ist Kubernetes dran.
 
 ## Nächste Schritte
 
@@ -423,4 +430,4 @@ Wenn du Docker erst lernst, ist genau das der Punkt: nicht zehn Stacks kopieren,
 
 **Weiterlesen:** [Docker auf Ubuntu installieren](/blog/docker-ubuntu-setup/)
 
-**Wenn Compose nicht mehr reicht:** [Warum Kubernetes nicht für jeden Sinn macht](/blog/kubernetes-realitaet/) und [Proxmox-Heimlabor für unter 500 €](/blog/proxmox-homelab/), um Compose-Stacks auf eigener Hardware zu betreiben.
+**Zu Hause betreiben:** [Selfhosting ohne Google](/blog/selfhosted-setup-2025-ohne-google/)

@@ -2,6 +2,7 @@
 title: 'Ansible: Wie ich aufgehört hab, Server manuell einzurichten'
 summary: 'Nach dem dritten Server hatte ich keine Lust mehr auf die gleichen 20 Befehle. Ansible macht das jetzt für mich.'
 publishedAt: 2025-11-21
+updatedAt: 2026-12-28
 tags:
   - Ansible
   - DevOps
@@ -197,7 +198,7 @@ Ausführen:
 ansible-playbook -i inventory.ini secure-server.yml
 ```
 
-5 Minuten. Server ist sicher. Reproduzierbar.
+Danach steht die Grundabsicherung, auf jedem Server gleich.
 
 ## Fehler, die ich gemacht hab
 
@@ -353,11 +354,11 @@ ansible/
 └── README.md
 ```
 
-Alles in Git. Wenn ein Server stirbt, hab ich in Minuten einen neuen.
+Alles in Git. Wenn ein Server stirbt, richtet das Playbook den nächsten genauso ein. Die Daten müssen aus dem Backup kommen.
 
 ## Fazit
 
-Ansible hat meine Server-Verwaltung verändert. Statt 30 Minuten manuelle Konfiguration brauch ich 5 – und das Ergebnis ist jedes Mal identisch.
+Ansible hat meine Server-Verwaltung verändert. Ich tippe die Grundkonfiguration nicht mehr von Hand, und das Ergebnis ist jedes Mal identisch.
 
 Fang klein an. Ein Playbook für dein Basis-Setup. Dann schrittweise erweitern.
 

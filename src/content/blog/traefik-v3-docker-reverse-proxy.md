@@ -161,4 +161,4 @@ Ja, sofort. Sobald du `SharedArrayBuffer` oder `performance.measureUserAgentSpec
 **Was passiert, wenn Let's Encrypt die Renewal-Challenge nicht durchkriegt?**
 Traefik versucht es im Default alle 12 Stunden, bis es klappt, und behält das alte Zertifikat so lange aktiv. Wer paranoid sein will, setzt `acme.certificatesDuration` und überwacht das Zertifikats-Ablaufdatum per externem Monitor (Uptime Kuma, Blackbox-Exporter).
 
-**Weiterlesen:** [Astro-SSR in Production mit PM2 und Nginx](/blog/astro-pm2-deploy/) als klassische Alternative zum Container-Setup, und [Kubernetes: wann sich ein Cluster lohnt](/blog/kubernetes-realitaet/).
+**Weiterlesen:** [Astro mit PM2 hinter Nginx](/blog/nginx-reverse-proxy-einrichten-ssl/#beispiel-astro-mit-pm2-hinter-nginx) als klassische Alternative zum Container-Setup, und [wann Compose reicht und wann nicht mehr](/blog/docker-compose-beispiele/#wann-compose-reicht-und-wann-nicht-mehr).

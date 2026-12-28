@@ -22,7 +22,7 @@ import { onRequest } from './middleware';
 function createContext(
   pathname: string,
   cookieValues: Record<string, string> = {},
-  requestOpts: { method?: string; headers?: Record<string, string> } = {}
+  requestOpts: { method?: string; headers?: Record<string, string>; routePattern?: string } = {}
 ) {
   const jar = new Map(Object.entries(cookieValues));
   const cookies = {
@@ -52,6 +52,7 @@ function createContext(
       locals: {},
       redirect,
       isPrerendered: false,
+      routePattern: requestOpts.routePattern,
       clientAddress: '203.0.113.42',
     },
     redirect,
@@ -228,6 +229,41 @@ describe('middleware', () => {
     expect(response.status).toBe(200);
     expect(enforceLimitMock).toHaveBeenCalledWith(context.request, 'admin-api', '203.0.113.42');
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['/blog/kubernetes-realitaet', '/blog/kubernetes-realitaet/'])(
+    'leitet %s mit Parametern in einem Schritt um',
+    async (path) => {
+      const { context } = createContext(`${path}?utm_source=x`);
+      const next = vi.fn();
+      const response = await onRequest(context as never, next);
+      expect(response.status).toBe(301);
+      expect(response.headers.get('location')).toBe(
+        'https://alex-schneider.dev/blog/docker-compose-beispiele/?utm_source=x'
+      );
+      expect(next).not.toHaveBeenCalled();
+    }
+  );
+
+  it('hängt bei Laufzeitseiten den Schrägstrich an', async () => {
+    const { context } = createContext('/kontakt', {}, { routePattern: '/kontakt' });
+    const response = await onRequest(context as never, vi.fn());
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://alex-schneider.dev/kontakt/');
+  });
+
+  it.each([
+    ['/api/contact', 'GET', '/api/contact'],
+    ['/healthz', 'GET', '/healthz'],
+    ['/projekte/terminal-missionen/app', 'GET', '/projekte/terminal-missionen/app'],
+    ['/gibt-es-nicht', 'GET', '/404'],
+    ['/kontakt', 'POST', '/kontakt'],
+    ['/rss.xml', 'GET', '/rss.xml'],
+  ])('lässt %s (%s) ohne Umleitung durch', async (path, method, routePattern) => {
+    const { context } = createContext(path, {}, { method, routePattern });
+    const next = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    const response = await onRequest(context as never, next);
+    expect(response.status).toBe(200);
   });
 
   it('redirects the legacy studio host to the canonical domain', async () => {

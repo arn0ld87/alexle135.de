@@ -229,4 +229,3 @@ Wie es mit echtem Linux aussieht: [Linux-Krimi starten](/projekte/terminal-missi
 
 - [Linux-Befehle für Einsteiger](/blog/linux-befehle-fuer-einsteiger/)
 - [Docker Ubuntu Setup](/blog/docker-ubuntu-setup/)
-- [Terminal Missionen: die Ankündigung von damals](/blog/terminal-missionen-launch-dezember-2025/)

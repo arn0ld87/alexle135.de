@@ -78,7 +78,7 @@ Windows Terminal Missionen simuliert eine Windows-Umgebung direkt im Browser. Du
 
 **Praxistipp aus meiner Umschulung:** Ich übe die Missionen am Abend nach der Berufsschule. So festigt sich das Gelernte, und ich kann am nächsten Tag in der Praxis direkt mitreden.
 
-**Weitere FISI-Ressourcen:** [KI-Tools für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/) | [Linux-Befehle lernen](/blog/interaktive-linux-tutorials-terminal-lernen/)
+**Weitere FISI-Ressourcen:** [KI-Tools für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/) | [Linux-Befehle lernen](/blog/linux-lernen-strategien-fisi-umschueler/)
 
 ### 💼 Systemadministratoren
 
@@ -469,7 +469,7 @@ exit
 
 ### Weitere Alexle135 Guides
 
-- **[Linux-Befehle lernen](/blog/interaktive-linux-tutorials-terminal-lernen/)** – Für Cross-Platform Skills
+- **[Linux-Befehle lernen](/blog/linux-lernen-strategien-fisi-umschueler/)** – Für Cross-Platform Skills
 - **[Docker Ubuntu Setup](/blog/docker-ubuntu-setup/)** – Container auf Windows/WSL
 - **[KI-Tools für FISI](/blog/ki-tools-fisi-umschulung-2025/)** – Lerntools die ich nutze
 

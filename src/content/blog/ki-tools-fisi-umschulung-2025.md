@@ -1,7 +1,7 @@
 ---
-title: 'KI-Tools für die FISI-Umschulung 2025 - Was wirklich hilft'
-summary: Welche KI-Tools ich in meiner FISI-Umschulung täglich nutze und wie sie mir Zeit sparen (ohne Schummelei)
-tldr: 'Welche KI-Tools mir beim FISI-Lernen wirklich Arbeit abnehmen. Konzepte nochmal in eigenen Worten erklären lassen, fremden Code zerlegen, eigene Notizen strukturieren. Wo die Tools helfen, wo sie stören und wo man trotzdem selbst denken muss, damit die AP1 kein Blindflug wird.'
+title: 'KI- und Lerntools für die FISI-Umschulung: was mir hilft'
+summary: 'Welche KI-Tools ich in der FISI-Umschulung nutze, wo sie danebenliegen und mit welchen vier Werkzeugen ohne KI ich lerne.'
+tldr: 'Welche KI-Tools mir beim FISI-Lernen wirklich Arbeit abnehmen. Konzepte nochmal in eigenen Worten erklären lassen, fremden Code zerlegen, eigene Notizen strukturieren. Wo die Tools helfen, wo man selbst denken muss und warum Obsidian, Anki, tmux und Git genauso dazugehören.'
 tags:
   - KI
   - FISI
@@ -31,7 +31,7 @@ Auch beim Coden sparen sie Zeit, indem sie Boilerplate-Code automatisieren oder 
 
 Wichtig ist dabei aber immer: **KI ersetzt nicht das Lernen.** Du musst weiterhin verstehen, was du tust, aber du kommst schneller ans Ziel.
 
-## Die Tools, die ich täglich nutze
+## Die KI-Tools
 
 ### 1. ChatGPT (OpenAI) - Der Allrounder
 
@@ -43,7 +43,7 @@ Auch für das Generieren und Verstehen von Code-Snippets oder das Schreiben von 
 
 > "Erkläre mir OSI-Schicht 2 so, als wäre ich Anfänger und nutze ein Beispiel aus dem Alltag."
 
-Ich nutze ChatGPT Plus für 20€ im Monat, da der Zugriff auf GPT-4 deutlich bessere Ergebnisse liefert, aber auch die kostenlose Version ist für den Einstieg sehr gut geeignet.
+Ich hatte dafür ChatGPT Plus für 20€ im Monat. Zum Einstieg reicht die kostenlose Version.
 
 ### 2. GitHub Copilot - Der Code-Assistent
 
@@ -60,11 +60,9 @@ Wenn ich technische Dokumentationen suche oder aktuelle Technologietrends recher
 
 Das ist besonders wertvoll, wenn man spezifische Fragen hat, wie z.B. "Wie konfiguriere ich SSH-Keys auf Ubuntu 24.04?". Perplexity liefert oft eine Schritt-für-Schritt-Anleitung inklusive Links zur offiziellen Dokumentation.
 
-### 4. Notion AI - Notizen & Dokumentation
+### 4. Notion AI - früher für Notizen
 
-Um meine Lernnotizen zu strukturieren, nutze ich Notion AI. Es hilft mir, Zusammenfassungen zu erstellen oder aus meinen Notizen direkt Lernkarten für die Prüfungsvorbereitung zu generieren.
-
-So kann ich zum Beispiel meine Docker-Notizen in ein Frage-Antwort-Format umwandeln lassen, um mich abzufragen.
+Für meine Lernnotizen habe ich früher Notion AI genutzt, zum Zusammenfassen und für Fragen zum Abfragen. Heute nutze ich Notion nicht mehr. Es war mir oft zu langsam, und die Abhängigkeit von der Cloud mag ich nicht. Meine Notizen liegen in Obsidian, mehr dazu weiter unten.
 
 ### 5. Microsoft Copilot - In Windows integriert
 
@@ -78,19 +76,31 @@ Früher lief es oft so: Der Dozent erklärt ein Thema wie VLANs, ich verstehe nu
 
 Heute lasse ich mir das Konzept parallel oder im Nachgang von ChatGPT erklären: "Erkläre mir VLANs mit einem Beispiel aus dem Alltag". Oft verstehe ich das Konzept so innerhalb von 10 Minuten und kann direkt tiefergehende Fragen stellen, etwa zur Konfiguration auf einem Cisco Switch.
 
-Das spart mir locker 1,5 Stunden Lernzeit pro Thema.
-
 ### Szenario 2: Projektdokumentation schreiben
 
 Das Schreiben von Dokumentationen war früher ein Zeitfresser. Jetzt schreibe ich nach Abschluss eines Projekts kurz die wichtigsten Stichpunkte auf und lasse ChatGPT einen ersten Entwurf für die technische Dokumentation formulieren.
 
-Diesen muss ich dann nur noch durchlesen, korrigieren und anpassen. Statt 3 Stunden brauche ich so oft nur noch eine Stunde für eine saubere Doku.
+Den lese ich durch, korrigiere und passe ihn an. Das geht schneller, als vor einer leeren Seite zu sitzen.
 
 ### Szenario 3: Code debuggen
 
 Fehlersuche kann frustrierend sein. Statt Fehlermeldungen blind zu googeln und mich durch StackOverflow zu wühlen, kopiere ich den fehlerhaften Code und die Meldung in ChatGPT: "Dieser Code gibt Fehler X. Was ist falsch?".
 
 Meistens bekomme ich sofort eine Erklärung und einen Lösungsvorschlag. Wichtig ist hierbei, die Erklärung auch zu lesen, um zu verstehen, _warum_ es nicht funktioniert hat.
+
+### Szenario 4: Ein Script schreiben lassen
+
+Für wiederkehrende Admin-Aufgaben beschreibe ich genau, was passieren soll:
+
+```text
+Erstelle ein Bash-Script, das alle Log-Dateien älter als 30 Tage findet,
+sie nach /backup/old_logs verschiebt und eine Zusammenfassung ausgibt.
+Erkläre jede Zeile.
+```
+
+Dann lese ich es Zeile für Zeile und probiere es in einer VM aus. Erst danach kommt es auf einen echten Server.
+
+**Nichts Echtes in den Prompt:** Passwörter, interne IP-Adressen und Firmennamen haben dort nichts verloren. Ersetz sie durch Beispielwerte.
 
 ## Was KI NICHT kann (und warum du trotzdem lernen musst)
 
@@ -110,17 +120,28 @@ Es gibt tolle Ressourcen, um fit zu werden:
 - **YouTube:** Es gibt unzählige gute Tutorials zu "Prompt Engineering", die dir zeigen, wie du bessere Fragen an die KI stellst.
 - **[Terminal Missionen](/projekte/terminal-missionen/app/):** Mein kostenloser Linux-Krimi. Du übst Linux und etwas Git in einem echten Alpine Linux im Browser.
 
-## Mein KI-Setup (Stand November 2025)
+## Mein KI-Setup im November 2025
 
-| Tool               | Zweck                   | Kosten/Monat | Lohnt sich? |
-| ------------------ | ----------------------- | ------------ | ----------- |
-| **ChatGPT Plus**   | Erklärungen, Code, Doku | 20€          | Ja          |
-| **GitHub Copilot** | Code-Completion         | 0€ (Student) | Ja          |
-| **Perplexity AI**  | Recherche               | 0€ (Free)    | Ja          |
-| **Notion AI**      | Notizen                 | 10€          | Optional    |
-| **MS Copilot**     | Quick-Help              | 0€ (Free)    | Ja          |
+| Tool               | Zweck                   | Kosten/Monat |
+| ------------------ | ----------------------- | ------------ |
+| **ChatGPT Plus**   | Erklärungen, Code, Doku | 20€          |
+| **GitHub Copilot** | Code-Completion         | 0€ (Student) |
+| **Perplexity AI**  | Recherche               | 0€ (Free)    |
+| **MS Copilot**     | Quick-Help              | 0€ (Free)    |
 
-Insgesamt liege ich bei ca. 20-30€ im Monat. Angesichts der Zeitersparnis von 3-5 Stunden pro Woche ist das für mich eine absolut lohnende Investition.
+Preise und Modelle ändern sich schnell. Schau vor einem Abo nach, was gerade gilt.
+
+## Vier Werkzeuge ohne KI
+
+KI erklärt mir Dinge. Behalten und üben muss ich sie selbst, und dafür nutze ich vier andere Werkzeuge.
+
+**Obsidian für Notizen.** Jede Notiz ist eine einfache Markdown-Datei auf meinem Rechner. Ich lege pro Thema eine an und verlinke sie untereinander, dadurch sieht man, was zusammenhängt. Kostenlos, nur der Sync-Dienst kostet.
+
+**Anki für Fakten.** Portnummern, Befehle, Subnetting: Anki zeigt eine Karte dann wieder, wenn ich sie fast vergessen hätte. Schreib die Karten selbst und lade keine fertigen Decks. Beim Formulieren lernst du schon.
+
+**tmux im Terminal.** Links läuft der Server, rechts oben die Logs, rechts unten eine Konfigurationsdatei. Die Sitzung überlebt, wenn die SSH-Verbindung abreißt. Wie das geht, steht in der [tmux-Anleitung](/blog/tmux-terminal-multiplexing-server-admins/).
+
+**Git für alles, was sich ändert.** Code, Skripte, Spickzettel, Konfigurationen. Mache ich etwas kaputt, gehe ich zur letzten funktionierenden Version zurück. Für den Einstieg gibt es meinen [Git-Workflow](/blog/git-workflow-einsteiger-branching-merge/).
 
 ## Rechtliches & Ethik
 
@@ -146,4 +167,4 @@ Bei Fragen schreib mir gerne: [schneider@alex-schneider.dev](mailto:schneider@al
 - [IHK KI-Weiterbildung](https://www.ihk.de/rhein-neckar/ausbildung-weiterbildung/weiterbildung-channel/seminar-zertifikat/future-skills/ki-weiterbildung-5873762)
 - Eigene Erfahrung aus der FISI-Umschulung am BFW Leipzig
 
-**Zum Üben:** [Wie ich ein C#-Lernspiel für die FISI-Prüfung gebaut habe](/blog/csharp-trainer-fisi-browser/)
+**Zum Üben:** [CodeHack, mein C#-Lernspiel für die FISI-Prüfung](/projekte/csharp-trainer/)

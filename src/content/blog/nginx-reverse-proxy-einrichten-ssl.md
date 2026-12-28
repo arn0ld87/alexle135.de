@@ -274,6 +274,64 @@ sudo systemctl reload nginx
 
 **Wiederholen für alle weiteren Apps.**
 
+## Beispiel: Astro mit PM2 hinter Nginx
+
+So lief diese Website, bevor sie zu [Docker und Traefik](/blog/traefik-v3-docker-reverse-proxy/) umgezogen ist. Für ein kleines Setup ohne Container ist das weiter ein brauchbarer Weg.
+
+Der Astro-Build mit dem Node-Adapter liefert zwei Ordner: `dist/client` mit den statischen Dateien und `dist/server` mit dem Einstiegspunkt der App. PM2 hält die App am Laufen, Nginx liefert die Dateien aus und reicht alles andere weiter.
+
+`ecosystem.config.cjs` im Projekt:
+
+```js
+module.exports = {
+  apps: [
+    {
+      name: 'example-app',
+      script: './dist/server/entry.mjs',
+      env: {
+        NODE_ENV: 'production',
+        PORT: 3000,
+        HOST: '127.0.0.1', // nur für Nginx erreichbar
+      },
+    },
+  ],
+};
+```
+
+Die Zeile mit `HOST` ist wichtig. Lauscht die App auf allen Adressen, kommt man an Nginx und HTTPS vorbei direkt auf Port 3000.
+
+```bash
+pm2 startOrRestart ecosystem.config.cjs
+pm2 save
+pm2 startup   # gibt einen Befehl aus, den du einmal ausführst
+```
+
+Im `server`-Block für HTTPS zeigt `root` auf den Client-Ordner. Was dort nicht liegt, geht an die App:
+
+```nginx
+root /srv/www/example.com/dist/client;
+
+# Dateien mit Hash im Namen ändern sich nie
+location /_astro/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+}
+
+location / {
+    try_files $uri $uri/index.html @app;
+}
+
+location @app {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Lade einen neuen Stand zuerst in ein eigenes Verzeichnis hoch und schalte danach einen Symlink um. Sonst sehen Besucher während des Uploads eine halbe Seite. Liefert `/_astro/` einen 404, fehlt meistens genau dieser Ordner im Upload.
+
 ## Häufige Fehler (die ich gemacht habe)
 
 ### Fehler 1: "502 Bad Gateway"

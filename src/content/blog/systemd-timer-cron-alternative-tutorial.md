@@ -576,7 +576,7 @@ User=root  # ← Explizit setzen
 
 Was sich mit systemd Timern geändert hat:
 
-**✅ Debugging ist 10x einfacher**  
+**✅ Debugging ist einfacher**  
 `journalctl` zeigt mir sofort, was schief ging
 
 **✅ Zuverlässiger**  

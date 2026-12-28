@@ -73,7 +73,17 @@ rm -rf /                   # Container ist danach kaputt
 docker run -it ubuntu bash # Frischer Container, kein Problem
 ```
 
-**Das Mindset:** Fehler sind kein Versagen, sondern Feedback. Je mehr ich kaputt mache, desto mehr lerne ich.
+**Das Mindset:** Je mehr ich kaputt mache, desto mehr lerne ich.
+
+Für den Einstieg habe ich mir das Übungsgelände selbst gebaut. In der Berufsschule fallen Begriffe wie `chmod` und `grep`, nur hast du dort keinen Server zum Üben. In den [Terminal Missionen](/projekte/terminal-missionen/) läuft deshalb ein echtes Alpine Linux im Browser, verpackt als Krimi: volle Platte, fremder Login, mysteriöser Cronjob. Geprüft wird, ob das Problem weg ist, egal mit welchem Befehl.
+
+Drei Dinge helfen dabei:
+
+- **Tipps erst nehmen, wenn du festhängst.** Der falsche Versuch vorher gehört zum Lernen.
+- **Nach einer Woche wiederholen.** Klappt es ohne Tipps, sitzt es.
+- **Im echten Terminal nachmachen,** in einer VM oder in WSL. Lies vorher, was ein Befehl tut, denn dort gibt es kein Zurücksetzen.
+
+Docker kommt in den Missionen nicht vor. Dafür nimmst du die [Docker-Anleitung für Ubuntu](/blog/docker-ubuntu-setup/). Für CMD und PowerShell gibt es die [Windows Terminal Missionen](/projekte/windows-terminal-missionen/).
 
 ## Strategie 3: Spickzettel statt Auswendiglernen
 
@@ -81,7 +91,7 @@ Niemand merkt sich alle Befehle. Nicht mal Sysadmins mit 20 Jahren Erfahrung.
 
 **Mein System:**
 
-1. **Notion-Datenbank** mit meinen meistgenutzten Befehlen
+1. **Eine Liste** mit meinen meistgenutzten Befehlen, früher in Notion, heute in Obsidian
 2. **tldr** statt man-Pages, also `tldr tar` statt `man tar`
 3. **History nutzen:** `Ctrl+R` und tippen
 
@@ -210,6 +220,7 @@ Du schaffst das. Ich hab auch klein angefangen.
 
 **Weiterführend:**
 
+- [The Linux Command Line](https://linuxcommand.org/tlcl.php), kostenloses Buch auf Englisch
 - [Linux-Befehle für Einsteiger](/blog/linux-befehle-fuer-einsteiger/)
 - [KI-Tools für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/)
 - [Docker Ubuntu Setup](/blog/docker-ubuntu-setup/)
