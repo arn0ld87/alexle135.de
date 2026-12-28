@@ -295,9 +295,8 @@ export default function Pager({
                   data-testid="pager-text"
                   className="line-clamp-2 text-base leading-snug break-words text-[color:var(--lk-ink)] max-[759px]:text-sm [@media(max-height:820px)]:line-clamp-1"
                 >
-                  {zeilen.map((z, i) => (
-                    <span key={i}>{z} </span>
-                  ))}
+                  {/* Ein einziger Text: Im gekürzten Absatz schluckt der Browser Leerzeichen am Spanende. */}
+                  {zeilen.join(' ')}
                   {!fertig && <span className="pager-cursor">▌</span>}
                 </p>
               </>

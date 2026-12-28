@@ -34,6 +34,16 @@ describe('Pager', () => {
     expect(screen.queryByText('Noch keine Nachricht.')).toBeNull();
   });
 
+  it('setzt die Zeilen im Spielmodus als einen Text mit Leerzeichen dazwischen', () => {
+    setReducedMotion(true);
+    render(
+      <Pager nachrichten={[n(1, ['Rechtsklick öffnet das Menü.', 'Was du speicherst'])]} spiel />
+    );
+    expect(text()).toBe('Rechtsklick öffnet das Menü. Was du speicherst');
+    // Als Spans verlor der gekürzte Absatz im Browser das Leerzeichen am Zeilenende.
+    expect(screen.getByTestId('pager-text').querySelector('span')).toBeNull();
+  });
+
   it('wählt die Pose je Nachricht, sonst die Standardpose der Art', () => {
     setReducedMotion(true);
     const { container, rerender } = render(<Pager nachrichten={[n(1, ['x'])]} />);
