@@ -9,7 +9,7 @@ const ORDNER = 'public/missions/trailer';
 // Hash-Präfixe der Dateien je Staffel; jede Staffel hat genau eine Datei je Art.
 const STAFFELN = [
   { name: 'Staffel 1', v1080: '9a1831d9', v720: '8ce2ab02', karte: '8558534e', og: 'd5e9bbfa' },
-  { name: 'Staffel 2', v1080: '0a602062', v720: '89a712a0', karte: '1d372779', og: '65a03034' },
+  { name: 'Staffel 2', v1080: '0a602062', v720: '89a712a0', karte: 'b62674e8', og: 'fd7f7d14' },
 ];
 
 const eindeutig = (muster: RegExp, hash: string) => {
