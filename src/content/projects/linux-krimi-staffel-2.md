@@ -18,6 +18,12 @@ trailer:
   srcKlein: /missions/trailer/trailer-720-89a712a0.mp4
   poster: /missions/trailer/titelkarte-1d372779.jpg
   untertitel: /missions/trailer/untertitel-076b19d3.vtt
+  seite:
+    titel: 'Trailer: Linux-Krimi Staffel 2, Rechenwerk Ostwind'
+    beschreibung: 'Trailer zu Staffel 2 des Linux-Krimis, 71 Sekunden: drei Verdächtige, ein Kaffeeautomat und ein Server, auf dem du beweisen musst, wer lügt.'
+    text: 'Bei der Rechenwerk Ostwind GmbH rechnet nachts die Kaffeekasse, und keiner will es gewesen sein. Du bekommst ein Testkonto, sicherst Belege und musst deinen Verdacht beweisen. Der Trailer ist von Oktober 2026 und nennt zwei spielbare Episoden, inzwischen laufen Episode 0 bis 3 im Browser.'
+    hochgeladen: '2026-10-25T15:38:58+01:00'
+    dauer: PT1M11S
   textfassung:
     - 'Erzähler: Jede Firma hat Geheimnisse. Die meisten liegen auf einem Server. Rechenwerk Ostwind, eine ganz normale Firma mit einer ganz normalen Kaffeekasse.'
     - 'Margit: Du prüfst alles. Aber nur, was im Einsatzrahmen steht.'

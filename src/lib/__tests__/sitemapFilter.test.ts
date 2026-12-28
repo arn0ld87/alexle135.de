@@ -34,6 +34,8 @@ describe('isExcludedFromSitemap', () => {
     '/changelog/',
     '/blog/',
     '/projekte/terminal-missionen/',
+    '/projekte/terminal-missionen/trailer/',
+    '/projekte/linux-krimi-staffel-2/trailer/',
     '/projekte/terminal-missionen/app/',
     '/projekte/terminal-missionen/app/staffel-2/',
     '/legal/impressum/',
