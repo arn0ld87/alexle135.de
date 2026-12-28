@@ -33,14 +33,28 @@ export const FENSTER_WARTEN_S = 45;
 export const FENSTER_TIMEOUT_MS = 53_000;
 
 /**
- * Bash als root: endet mit 0, sobald das Fenster des Dateimanagers sichtbar ist, und mit 1, wenn es
- * bis zur Obergrenze ausbleibt. Bis zum ersten Fenster vergehen Sekunden, und ein Doppelklick davor
- * geht verloren. Es heißt wie der gezeigte Ordner, und sichtbar macht es erst der Fenstermanager.
- * Wurde keins angefordert, endet der Lauf sofort.
+ * Bash als root: endet mit 0, sobald der Dateimanager offen und fertig gezeichnet ist, und mit 1,
+ * wenn das bis zur Obergrenze ausbleibt. Bis zum ersten Fenster vergehen Sekunden, und ein
+ * Doppelklick davor geht verloren. Das Fenster heißt wie der gezeigte Ordner; sichtbar macht es erst
+ * der Fenstermanager. Auf langsamen Geräten ist es dann noch leer: Fertig ist es, wenn das Programm
+ * zweimal nacheinander keine Rechenzeit mehr verbraucht hat (Felder 14 und 15 in /proc/PID/stat).
+ * Wurde kein Fenster angefordert, endet der Lauf sofort.
  */
 export const DATEIMANAGER_ABWARTEN = `[ -e ${FENSTER_ERWARTET} ] || exit 0
-DISPLAY=:0 su -s /bin/bash azubi -c 'while ((SECONDS < ${FENSTER_WARTEN_S})); do
-  [[ $(xwininfo -name azubi 2>/dev/null) == *"Map State: IsViewable"* ]] && exit 0
+DISPLAY=:0 su -s /bin/bash azubi -c 'stat= alt= ruhig=0
+while ((SECONDS < ${FENSTER_WARTEN_S})); do
+  if [ -n "$stat" ]; then
+    read -ra f < "$stat" || exit 1
+    jetzt=$((f[13] + f[14]))
+    if [ "$jetzt" = "$alt" ]; then ruhig=$((ruhig + 1)); else ruhig=0; fi
+    ((ruhig >= 2)) && exit 0
+    alt=$jetzt
+  elif [[ $(xwininfo -name azubi 2>/dev/null) == *"Map State: IsViewable"* ]]; then
+    for p in /proc/[0-9]*/comm; do
+      read -r name < "$p" && [ "$name" = pcmanfm ] && stat=\${p%comm}stat
+    done 2>/dev/null
+    continue
+  fi
   sleep 0.5
 done
 exit 1'

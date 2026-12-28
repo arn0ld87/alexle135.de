@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -63,7 +63,8 @@ describe('rahmenSetupSkript', () => {
   });
 
   // Der Lauf mit Attrappen: su führt den Befehl aus, xwininfo zeigt das Fenster ab dem n-ten Aufruf.
-  const warteLauf = (abAufruf: number, grenze = 45) => {
+  // Danach liest jede Runde die Rechenzeit; `sleep` schreibt vorher den nächsten Wert der Liste.
+  const warteLauf = (abAufruf: number, zeiten: number[], grenze = 45) => {
     const ordner = mkdtempSync(join(tmpdir(), 'dateimanager-'));
     try {
       const marke = join(ordner, 'erwartet');
@@ -75,21 +76,40 @@ describe('rahmenSetupSkript', () => {
         'xwininfo',
         `echo x >> ${ordner}/n; [ "$(wc -l < ${ordner}/n)" -ge ${abAufruf} ] && echo '  Map State: IsViewable' || echo '  Map State: IsUnMapped'`
       );
-      const skript = DATEIMANAGER_ABWARTEN.replaceAll('/run/mission/dateimanager', marke).replace(
-        `SECONDS < ${FENSTER_WARTEN_S}`,
-        `SECONDS < ${grenze}`
+      const skript = DATEIMANAGER_ABWARTEN.replaceAll('/run/mission/dateimanager', marke)
+        .replace('/proc/[0-9]*', `${ordner}/proc/[0-9]*`)
+        .replace(`SECONDS < ${FENSTER_WARTEN_S}`, `SECONDS < ${grenze}`);
+      mkdirSync(join(ordner, 'proc/7'), { recursive: true });
+      writeFileSync(join(ordner, 'proc/7/comm'), 'pcmanfm\n');
+      const stat = join(ordner, 'proc/7/stat');
+      const zeile = (zeit: number) => `7 (pcmanfm) S ${'0 '.repeat(10)}${zeit} 1 0`;
+      writeFileSync(stat, `${zeile(0)}\n`);
+      writeFileSync(join(ordner, 'zeiten'), zeiten.map((z) => `${zeile(z)}\n`).join(''));
+      programm(
+        'sleep',
+        `[ -e ${ordner}/m ] || { echo 1 > ${ordner}/m; }; i=$(<${ordner}/m); z=$(sed -n "$i"p ${ordner}/zeiten); [ -z "$z" ] || echo "$z" > ${stat}; echo $((i + 1)) > ${ordner}/m; exec /bin/sleep 0.05`
       );
       const env = { ...process.env, PATH: `${ordner}:${process.env.PATH}` };
-      return spawnSync('bash', ['-c', skript], { env }).status;
+      const { status } = spawnSync('bash', ['-c', skript], { env });
+      const pausen = existsSync(join(ordner, 'm')) ? readFileSync(join(ordner, 'm'), 'utf8') : '1';
+      return { status, pausen: Number(pausen) - 1 };
     } finally {
       rmSync(ordner, { recursive: true, force: true });
     }
   };
 
-  it('wartet, bis das Fenster des Dateimanagers sichtbar ist, und gibt an der Obergrenze auf', () => {
-    expect(warteLauf(1)).toBe(0);
-    expect(warteLauf(3)).toBe(0);
-    expect(warteLauf(99, 1)).toBe(1);
+  it('wartet, bis der Dateimanager sichtbar und fertig gezeichnet ist', () => {
+    // Sichtbar ab dem ersten Blick und schon ruhig: drei Messungen, also zwei Pausen.
+    expect(warteLauf(1, [])).toEqual({ status: 0, pausen: 2 });
+    expect(warteLauf(3, [])).toEqual({ status: 0, pausen: 4 });
+    // Zeichnet er noch, zählt die Ruhe erst danach; eine kurze Pause dazwischen genügt nicht.
+    expect(warteLauf(1, [5, 5, 9, 12])).toEqual({ status: 0, pausen: 6 });
+  });
+
+  it('gibt an der Obergrenze auf, mit oder ohne Fenster', () => {
+    expect(warteLauf(999, [], 1).status).toBe(1);
+    const immerFleissig = Array.from({ length: 200 }, (_, i) => i + 1);
+    expect(warteLauf(1, immerFleissig, 1).status).toBe(1);
     expect(FENSTER_WARTEN_S * 1000).toBeLessThan(FENSTER_TIMEOUT_MS);
     expect(FENSTER_TIMEOUT_MS).toBeLessThan(55_000);
   });
