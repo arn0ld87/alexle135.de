@@ -5,6 +5,7 @@ import '../styles/home.css';
 import { isPublishedBlogPost } from '../utils/content';
 import { selectTools } from '../lib/home/tools';
 import { selectPosts } from '../lib/home/logbook';
+import { PERSON } from '../lib/person';
 import Hero from '../components/home/Hero.astro';
 import LogoAnimation from '../components/site/LogoAnimation.astro';
 import FisiTool from '../components/home/FisiTool.astro';
@@ -31,30 +32,12 @@ const blogRows = selectPosts(publishedPosts, 5);
 ---
 
 <V2Layout
-  title="DevOps & Systemintegration in Leipzig"
-  description="Alexander Schneider aus Leipzig, angehender Fachinformatiker Systemintegration. Meine Projekte zu Linux, Docker, CI/CD, Automatisierung und KI."
+  title="Alexander Schneider, Systemintegration in Leipzig"
+  description="Alexander Schneider aus Leipzig, angehender Fachinformatiker Systemintegration. Projekte zu Linux, Docker und Automatisierung. Junior-Stelle ab Sommer 2027 gesucht."
   schema={{
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Person",
-        "@id": "https://alex-schneider.dev/#person",
-        "name": "Alexander Schneider",
-        "url": "https://alex-schneider.dev/ueber-mich/",
-        "image": new URL(portrait.src, Astro.site).href,
-        "jobTitle": "Angehender Fachinformatiker Systemintegration",
-        "address": { "@type": "PostalAddress", "addressLocality": "Leipzig", "addressCountry": "DE" },
-        "sameAs": [
-          "https://www.wikidata.org/wiki/Q139493022",
-          "https://github.com/arn0ld87",
-          "https://www.linkedin.com/in/alexander-schneider-9a8b38379",
-          "https://www.xing.com/profile/Alexander_Schneider010923/web_profiles",
-          "https://www.threads.net/@alexle135",
-          "https://www.instagram.com/alexxaar87",
-          "https://www.facebook.com/AlexLE135"
-        ],
-        "knowsAbout": ["DevOps", "Linux", "Docker", "CI/CD", "Systemintegration", "Automatisierung", "KI-Workflows", "Nginx", "systemd", "Proxmox"]
-      },
+      { ...PERSON, "image": new URL(portrait.src, Astro.site).href },
       {
         "@type": "WebSite",
         "@id": "https://alex-schneider.dev/#website",

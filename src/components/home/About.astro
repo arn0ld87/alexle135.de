@@ -23,10 +23,18 @@ const large = '/media/portrait/alex-portrait-800.webp';
   <div>
     <h2 id="me-title" class="home-h2">Umschüler mit Homelab</h2>
     <p>
-      Meine Umschulung am BFW Leipzig läuft bis Juni 2027. Nebenbei betreibe ich ein Homelab, das
-      nie für Zuschauer gedacht war, und schreibe auf, was dabei klappt und was nicht.
+      Meine Umschulung am BFW Leipzig läuft bis Juni 2027, ab Januar mit
+      Betriebspraktikum. Nebenbei betreibe ich ein Homelab, das nie für Zuschauer gedacht war, und
+      schreibe auf, was dabei klappt und was nicht.
     </p>
-    <p><a class="home-go" href="/ueber-mich/">Mehr über mich</a></p>
+    <p>
+      Danach suche ich eine Junior-Stelle in Systemintegration oder DevOps, remote oder in der
+      Region Leipzig.
+    </p>
+    <p class="me__acts">
+      <a class="home-go" href="/ueber-mich/">Mehr über mich</a>
+      <a class="home-go" href="/kontakt/">Kontakt</a>
+    </p>
   </div>
 </section>
 
@@ -38,6 +46,12 @@ const large = '/media/portrait/alex-portrait-800.webp';
     align-items: end;
     padding: clamp(4rem, 8vw, 7rem) var(--page-pad) 0;
     background: var(--panel);
+  }
+
+  .me__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
   }
 
   img {
