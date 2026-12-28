@@ -6,7 +6,7 @@
 
 - [Startseite](https://alex-schneider.dev/) — Hero, Leistungsüberblick, aktuelle Blog-Artikel.
 - [Über mich](https://alex-schneider.dev/ueber-mich/) — Werdegang (Bundeswehr, Post, Handel, Selbstständigkeit, jetzt FISI), Homelab-Inventar (ARM-VPS bei Netcup mit Docker-Diensten hinter Traefik, Tailscale, AdGuard, Desktop-PC mit Omarchy als Heimserver), KI-Projekte Hermes und Agora (eingestellt).
-- [Ein Linux-Krimi · Staffel 2](https://alex-schneider.dev/projekte/linux-krimi-staffel-2/) — Hauptprojekt: Lernspiel in einem echten Alpine Linux. Als Junior-Pentester Spuren eines Eindringlings finden und mit gesicherten Belegen beweisen, wer es war. Episode 0 bis 3 im Browser, die ganze Staffel als App für Mac und Windows.
+- [Ein Linux-Krimi · Staffel 2](https://alex-schneider.dev/projekte/linux-krimi-staffel-2/) — Hauptprojekt: Lernspiel in einem echten Alpine Linux. Als Junior-Pentester Spuren eines Eindringlings finden und mit gesicherten Belegen beweisen, wer es war. Im Browser oder als kostenlose App NACHTDIFF für Mac und Windows. Stand Dezember 2026: Episode 0 bis 3 im Browser, die ganze Staffel in der App.
 - [Projekte](https://alex-schneider.dev/projekte/) — Übersicht eigener Tools und Lernprodukte (Linux-Krimi, Terminal-Missionen, IHK-Radar, ROI-Rechner, Docker-Compose-Builder).
 - [Blog](https://alex-schneider.dev/blog/) — Archiv mit technischen Tutorials und Feldnotizen.
 - [Kontakt](https://alex-schneider.dev/kontakt/) — Kontaktformular, E-Mail und Telefon.
