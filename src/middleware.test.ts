@@ -238,9 +238,7 @@ describe('middleware', () => {
       const next = vi.fn();
       const response = await onRequest(context as never, next);
       expect(response.status).toBe(301);
-      expect(response.headers.get('location')).toBe(
-        'https://alex-schneider.dev/blog/docker-compose-beispiele/?utm_source=x'
-      );
+      expect(response.headers.get('location')).toBe('/blog/docker-compose-beispiele/?utm_source=x');
       expect(next).not.toHaveBeenCalled();
     }
   );
@@ -249,7 +247,7 @@ describe('middleware', () => {
     const { context } = createContext('/kontakt', {}, { routePattern: '/kontakt' });
     const response = await onRequest(context as never, vi.fn());
     expect(response.status).toBe(301);
-    expect(response.headers.get('location')).toBe('https://alex-schneider.dev/kontakt/');
+    expect(response.headers.get('location')).toBe('/kontakt/');
   });
 
   it.each([

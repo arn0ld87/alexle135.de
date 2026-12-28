@@ -64,9 +64,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
       ? undefined
       : trailingSlashTarget(pathname, method, context.routePattern));
   if (movedTo) {
-    const target = new URL(movedTo, context.url);
-    target.search = context.url.search;
-    return withSecurityHeaders(context.redirect(target.toString(), 301), pathname);
+    // Relatives Ziel: Hinter Traefik kennt die App ihren öffentlichen Host nicht, eine absolute
+    // Adresse zeigte dort auf http://localhost:3000.
+    const location = `${movedTo}${context.url.search}`;
+    return withSecurityHeaders(context.redirect(location, 301), pathname);
   }
 
   const isAdminApi = pathname.startsWith(ADMIN_API_PREFIX);
