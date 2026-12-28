@@ -85,8 +85,8 @@ const schreibe = (ziel: string, zeilen: readonly string[]) =>
  * Bash als root: legt den fiktiven Ausgangszustand an; jeder Fehler beendet das Skript mit Exit 1.
  * Jeder Programmstart kostet Zeit (Agent: 55 s), deshalb starten nur install und chown, rm nur nach
  * einem früheren Lauf. Der Ausgang trägt das Sticky-Bit: azubi kann dort die eigene Exportdatei
- * verschieben, Status und Empfang (root) aber weder ändern noch löschen. Die Exportdatei ist
- * schreibgeschützt, damit ein vertauschtes `>` sie nicht überschreibt.
+ * verschieben, Status und Empfang (root) aber weder ändern noch löschen. Die Exportdatei bleibt
+ * beschreibbar: Sonst fragt `mv` nach, wenn in der Quarantäne schon eine Kopie liegt.
  */
 const SETUP = bash`set -eu
 export LC_ALL=C
@@ -116,7 +116,6 @@ ${schreibe(VORSCHAU_TSV, VORSCHAU_ZEILEN)}
 ${schreibe(VORSCHAU_INFO, [VORSCHAU_INFO_ZEILE])}
 ${schreibe(STATUS, STATUS_ZEILEN)}
 ${schreibe(EMPFANG, [EMPFANG_ZEILE])}
-umask 333
 ${schreibe(EXPORT, EXPORT_ZEILEN)}
 chown azubi:azubi ${sh(EXPORT)}
 exit 0

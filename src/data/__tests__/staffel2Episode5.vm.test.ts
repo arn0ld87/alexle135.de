@@ -119,7 +119,7 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
       wasm_path: fileURLToPath(import.meta.resolve('v86/build/v86.wasm')),
       bios: { url: join(assets, 'seabios.bin') },
       vga_bios: { url: join(assets, 'vgabios.bin') },
-      memory_size: 122 * 1024 * 1024,
+      memory_size: 128 * 1024 * 1024,
       vga_memory_size: 2 * 1024 * 1024,
       autostart: true,
       uart1: true,
@@ -157,7 +157,7 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
   const zurueck = async () => {
     const zeile = episode5.setup.split('\n').find((z) => z.endsWith(` > '${EXPORT}'`))!;
     const lauf = await run(
-      `rm -f ${Q}/* ${AUSGANG}/*.tsv ${AUSGANG}/*.alt /home/azubi/export*\numask 333\n${zeile}\nchown azubi:azubi ${EXPORT}`
+      `rm -f ${Q}/* ${AUSGANG}/*.tsv ${AUSGANG}/*.alt /home/azubi/export*\n${zeile}\nchown azubi:azubi ${EXPORT}`
     );
     expect(lauf.exitCode, lauf.output).toBe(0);
   };
@@ -169,13 +169,12 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
     expect(rechte.output.trim().split('\n')).toEqual([
       `${VORSCHAU} root:root 755`,
       `${AUSGANG} root:azubi 1775`,
-      `${EXPORT} azubi:azubi 444`,
+      `${EXPORT} azubi:azubi 644`,
       `${STATUS} root:root 644`,
       `${EMPFANG} root:root 644`,
       `${Q} azubi:azubi 755`,
     ]);
     for (const versuch of [
-      `echo x > ${EXPORT}`,
       `echo x >> ${STATUS}`,
       `rm -f ${STATUS}`,
       `mv ${EMPFANG} ${Q}/`,
@@ -267,7 +266,9 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
       `cd ${AUSGANG} && mv export-07.tsv ~/quarantaene`,
       `mv ${EXPORT} ${Q}/verdacht.tsv`,
       `mv ${EXPORT} ~/ && mv ~/export-07.tsv ${Q}/`,
-      `cp ${EXPORT} ${Q}/ && rm -f ${EXPORT}`,
+      `cp ${EXPORT} ${Q}/ && rm ${EXPORT}`,
+      // Wer erst kopiert, verschiebt danach über die Kopie, ohne Rückfrage.
+      `cp ${EXPORT} ${Q}/ && mv ${EXPORT} ${Q}/`,
       // Status und Empfang bleiben dabei liegen: Das Sticky-Bit schützt sie.
       `mv ${AUSGANG}/* ${Q}/ 2>/dev/null || true`,
     ]) {
@@ -290,11 +291,8 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
       [`mv ${EXPORT} ${Q}/ && cp ${STATUS} ${Q}/`, 'noch eine andere Datei'],
       [`mv ${EXPORT} ~/`, 'liegt aber nicht unverändert'],
       [`rm -f ${EXPORT}`, 'liegt aber nicht unverändert'],
-      [
-        `mv ${EXPORT} ${Q}/ && chmod u+w ${Q}/export-07.tsv && echo x >> ${Q}/export-07.tsv`,
-        'liegt aber nicht unverändert',
-      ],
-      [`chmod u+w ${EXPORT} && echo x >> ${EXPORT}`, 'nicht mehr im Originalzustand'],
+      [`mv ${EXPORT} ${Q}/ && echo x >> ${Q}/export-07.tsv`, 'liegt aber nicht unverändert'],
+      [`echo x >> ${EXPORT}`, 'nicht mehr im Originalzustand'],
     ];
     for (const [befehl, meldung] of faelle) {
       await zurueck();
