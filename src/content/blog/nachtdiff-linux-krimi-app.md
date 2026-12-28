@@ -30,7 +30,7 @@ So fängt NACHTDIFF an. Das ist Staffel 2 meines Linux-Krimis, als App für Mac 
 <source src="/media/nachtdiff/nachtdiff-720-8c438c16.mp4" type="video/mp4" />
 <a href="/media/nachtdiff/nachtdiff-720-8c438c16.mp4">Video öffnen</a>
 </video>
-<figcaption class="ds-fact py-3">27 Sekunden, nur Geräusche, keine Sprache. Aufgenommen in der Windows-Fassung.</figcaption>
+<figcaption class="ds-fact py-3">27 Sekunden, nur Geräusche, keine Sprache. Zu sehen ist die Oberfläche der Windows-Fassung.</figcaption>
 </figure>
 
 ## Was du da spielst
