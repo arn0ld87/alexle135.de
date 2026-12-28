@@ -173,13 +173,16 @@ test('E5-2: Neuladen mitten im Fall beginnt von vorn und bleibt lösbar; schmale
     pager: PAGER.sha,
     timeout: 120_000,
   });
-  // Geprüft wird je Spur nur der aktuelle Schritt; der Pager nennt dafür das leere Enter.
-  await befehl(page, '', { pager: PAGER.quarantaene, timeout: 120_000 });
-  // Status schon vor der Antwort gesichert: Auch hier nennt der Pager das leere Enter.
+  // Schon verschoben: Der nächste Schritt hakt sich ohne weiteres Enter ab.
+  await expect(pager(page)).toContainText(PAGER.quarantaene, { timeout: 120_000 });
+  // Auch ein vor der Antwort gesicherter Status zählt gleich nach ihr.
   await befehl(page, STATUS);
   await waehleSpur(page, 'Ausgang');
   await antworte(page, FRAGE.paket, 'export-07', PAGER.paket);
-  await befehl(page, '', { pager: PAGER.status, timeout: 120_000 });
+  await expect(pager(page)).toContainText(PAGER.status, { timeout: 120_000 });
+  for (const meldung of [PAGER.sha, PAGER.quarantaene, PAGER.paket, PAGER.status]) {
+    expect(await anzahlImPager(page, meldung), meldung).toBe(1);
+  }
   await waehleSpur(page, 'Ausgang');
   await antworte(page, FRAGE.uebergabe, 'offen', PAGER.uebergabe);
   await waehleBelege(page, ['export-status', 'export-sha256']);

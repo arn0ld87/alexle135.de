@@ -95,8 +95,9 @@ describe('Bildschirmbedarf einer Ermittlung', () => {
     const standPruefen = screen.getByRole('button', { name: 'Stand prüfen' });
     await waitFor(() => expect(standPruefen).toBeEnabled());
     await user.click(standPruefen);
+    // Nur der volle Lauf prüft den Einsatzrahmen; das kleine Bündel danach gehört zum Nachlauf.
     await waitFor(() =>
-      expect(run.mock.calls.filter((c) => istBuendel(c[0] as string))).toHaveLength(1)
+      expect(run.mock.calls.filter((c) => String(c[0]).includes("'e.verstoss'"))).toHaveLength(1)
     );
     await waitFor(() => expect(pagerText()).toContain('Erledigt: Lege eine Notiz an'));
   });

@@ -456,8 +456,11 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
         if (!istAktuell()) return;
         const richtig = res.exitCode === 0;
         const neu = wendeAntwortAn(ermittlung, zustand.current, spur.id, schritt.id, richtig);
-        if (neu.ereignisse.length) schreibeZustand(neu.zustand, neu.ereignisse);
-        else if (!richtig) melde('auftrag', [satz(ANTWORT_FALSCH_HINWEIS)]);
+        if (neu.ereignisse.length) {
+          schreibeZustand(neu.zustand, neu.ereignisse);
+          // Den Schritt danach hat die Person womöglich schon erledigt.
+          lauf.current?.nachziehen(spur.id);
+        } else if (!richtig) melde('auftrag', [satz(ANTWORT_FALSCH_HINWEIS)]);
       } catch {
         if (istAktuell()) melde('auftrag', [satz(ANTWORT_FEHLER_HINWEIS)]);
       } finally {

@@ -442,6 +442,50 @@ export function wendePruefungAn(
   return { zustand: schliesseAb(e, neu, ereignisse), ereignisse };
 }
 
+/**
+ * Nachlauf: der aktuelle Schritt der genannten, gerade vorgerückten Spuren, ohne Belege, Rahmen und
+ * Diagnosen. Ein Ablesen-Schritt gehört nie dazu; ihn erledigt nur die Antwort der Person.
+ */
+export function nachlaufPruefungen(
+  e: Ermittlung,
+  z: ErmittlungsZustand,
+  spurIds: readonly string[]
+): Pruefung[] {
+  if (z.geloest) return [];
+  return e.spuren.flatMap((spur) => {
+    const schritt = spurIds.includes(spur.id) ? aktuellerSchritt(spur, z) : null;
+    return schritt && schritt.art !== 'ablesen'
+      ? [{ id: pruefIdSchritt(spur.id, schritt.id), skript: schritt.verify }]
+      : [];
+  });
+}
+
+/**
+ * Führt einen Nachlauf in den Zustand. Er zählt nicht als vollständige Prüfung: Belege, Sperre,
+ * Rahmen und Diagnosen bleiben, wie sie sind.
+ */
+export function wendeNachlaufAn(
+  e: Ermittlung,
+  z: ErmittlungsZustand,
+  ausgabe: PruefungsAusgabe
+): { zustand: ErmittlungsZustand; ereignisse: ErmittlungsEreignis[] } {
+  if (z.geloest) return { zustand: z, ereignisse: [] };
+  if (!ausgabe.vollstaendig) {
+    return { zustand: z, ereignisse: [{ type: 'pruefung-unvollstaendig' }] };
+  }
+  let zustand = z;
+  const ereignisse: ErmittlungsEreignis[] = [];
+  for (const spur of e.spuren) {
+    const schritt = aktuellerSchritt(spur, z);
+    if (!schritt || schritt.art === 'ablesen') continue;
+    const bestanden = ausgabe.ergebnisse[pruefIdSchritt(spur.id, schritt.id)] === true;
+    const neu = wendeAntwortAn(e, zustand, spur.id, schritt.id, bestanden);
+    zustand = neu.zustand;
+    ereignisse.push(...neu.ereignisse);
+  }
+  return { zustand, ereignisse };
+}
+
 /** Eine richtige Antwort erledigt den aktuellen Schritt wie ein bestandenes verify; sonst nichts. */
 export function wendeAntwortAn(
   e: Ermittlung,

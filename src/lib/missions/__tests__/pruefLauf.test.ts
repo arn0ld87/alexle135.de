@@ -483,3 +483,147 @@ describe('pruefLauf', () => {
     await p;
   });
 });
+
+describe('pruefLauf: vorab erledigte Schritte', () => {
+  const ablesen = (id: string): ErmittlungsSchritt => ({
+    ...schritt(id, 'true'),
+    art: 'ablesen',
+    antwort: { frage: 'Frage?', pruefung: 'true' },
+  });
+  const mitSpuren = (a: ErmittlungsSchritt[], b = [schritt('s1', 'false')]): Ermittlung => ({
+    ...fixture,
+    spuren: [
+      { id: 'a', titel: 'A', schritte: a },
+      { id: 'b', titel: 'B', schritte: b },
+    ],
+  });
+  const erledigte = (geschrieben: Geschrieben[]) =>
+    geschrieben
+      .flatMap((g) => g.ereignisse)
+      .flatMap((e) => (e.type === 'schritt-erledigt' ? [`${e.spurId}/${e.schrittId}`] : []));
+  const skripte = (gesendet: string[]) =>
+    runZeilen(gesendet).map((zeile) =>
+      Buffer.from(zeile.trim().split(' ')[2] ?? '', 'base64').toString()
+    );
+
+  it('hakt sie nach einem einzigen Anstoß der Reihe nach ab, jeden genau einmal', async () => {
+    const ermittlung = mitSpuren([
+      schritt('s1', 'true'),
+      schritt('s2', 'true'),
+      schritt('s3', 'true'),
+      schritt('s4', 'false'),
+    ]);
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(erledigte(a.geschrieben)).toEqual(['a/s1', 'a/s2', 'a/s3']);
+    expect(a.lese().erledigt).toEqual({ a: 3 });
+    expect(a.lauf.laeuft()).toBe(false);
+  });
+
+  it('hält vor einem Ablesen-Schritt an, auch wenn dessen verify bestünde', async () => {
+    const ermittlung = mitSpuren([schritt('s1', 'true'), ablesen('s2'), schritt('s3', 'true')]);
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(erledigte(a.geschrieben)).toEqual(['a/s1']);
+    expect(runZeilen(a.gesendet)).toHaveLength(1);
+  });
+
+  it('zieht nach einer Antwort nur die beantwortete Spur nach', async () => {
+    const ermittlung = mitSpuren([ablesen('s1'), schritt('s2', 'true')], [schritt('s1', 'true')]);
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.setze({ ...startZustand(), erledigt: { a: 1 } });
+    a.lauf.nachziehen('a');
+    await a.lauf.leerlauf();
+    expect(erledigte(a.geschrieben)).toEqual(['a/s2']);
+  });
+
+  it('prüft im Nachlauf nur den nächsten Schritt und zählt die Sperre nicht herunter', async () => {
+    const ermittlung = mitSpuren([schritt('s1', 'true'), schritt('s2', 'true')]);
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.setze({ ...startZustand(), sperreBis: 2, sperreRestPruefungen: 3 });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(a.lese().erledigt).toEqual({ a: 2 });
+    expect(a.lese().sperreBis).toBe(2);
+    expect(a.lese().sperreRestPruefungen).toBe(2);
+    expect(a.lese().belegeErkannt).toEqual(['b1']);
+    const [, zweites] = skripte(a.gesendet);
+    expect(zweites).toContain('s.a.s2');
+    expect(zweites).not.toMatch(/'b\.|'e\.|'s\.b\./);
+  });
+
+  it('ersetzt den Nachlauf durch einen vorgemerkten vollen Lauf', async () => {
+    const erste = halter();
+    let aufrufe = 0;
+    const ermittlung = mitSpuren([schritt('s1', 'true'), schritt('s2', 'true')]);
+    const a = aufbau(
+      async (skript, id) => {
+        aufrufe += 1;
+        if (aufrufe === 1) await erste.warten;
+        return bashAntwort(skript, id);
+      },
+      { ermittlung }
+    );
+    a.lauf.anstossen();
+    a.lauf.anstossen();
+    erste.freigeben();
+    await a.lauf.leerlauf();
+    expect(erledigte(a.geschrieben)).toEqual(['a/s1', 'a/s2']);
+    expect(runZeilen(a.gesendet)).toHaveLength(2);
+  });
+
+  it('meldet einen gescheiterten Nachlauf und holt den Schritt beim nächsten Anstoß nach', async () => {
+    let aufrufe = 0;
+    const ermittlung = mitSpuren([schritt('s1', 'true'), schritt('s2', 'true')]);
+    const a = aufbau(
+      (skript, id) => {
+        aufrufe += 1;
+        return aufrufe === 2 ? { art: 'err', grund: 'kaputt' } : bashAntwort(skript, id);
+      },
+      { ermittlung }
+    );
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(a.fehler).toHaveLength(1);
+    expect(a.lese().erledigt).toEqual({ a: 1 });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(erledigte(a.geschrieben)).toEqual(['a/s1', 'a/s2']);
+  });
+
+  it('dreht sich nicht im Kreis, wenn schreibeZustand den Stand nicht übernimmt', async () => {
+    const ermittlung = mitSpuren([schritt('s1', 'true'), schritt('s2', 'true')]);
+    const a = aufbau(bashAntwort, { ermittlung, schreibeZustand: () => {} });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(runZeilen(a.gesendet)).toHaveLength(1);
+  });
+
+  it('schließt den Fall ab, wenn der letzte offene Schritt schon erledigt war', async () => {
+    const ermittlung = mitSpuren(
+      [schritt('s1', 'true'), schritt('s2', 'true')],
+      [schritt('s1', 'true')]
+    );
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.setze({ ...startZustand(), vorwurfRichtig: true });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    expect(a.lese().geloest).toBe(true);
+    const typen = a.geschrieben.flatMap((g) => g.ereignisse).map((e) => e.type);
+    expect(typen.filter((t) => t === 'fall-geloest')).toHaveLength(1);
+  });
+
+  it('lässt die gemeldete Diagnose einer anderen Spur stehen', async () => {
+    const mitDiagnose = { ...schritt('s1', 'false'), diagnose: "printf 'fehlt noch\\n'" };
+    const ermittlung = mitSpuren([schritt('s1', 'true'), schritt('s2', 'true')], [mitDiagnose]);
+    const a = aufbau(bashAntwort, { ermittlung });
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    a.lauf.anstossen();
+    await a.lauf.leerlauf();
+    const typen = a.geschrieben.flatMap((g) => g.ereignisse).map((e) => e.type);
+    expect(typen.filter((t) => t === 'diagnose')).toHaveLength(1);
+  });
+});

@@ -1,8 +1,17 @@
 // Stößt die Prüfung einer Ermittlung an, ohne den Aufrufer warten zu lassen (KONZEPT §4):
 // höchstens ein Bündel gleichzeitig in der VM, beliebig viele Anstöße währenddessen ergeben
 // genau einen Nachlauf. Das Ergebnis gilt für den Zustand zum Zeitpunkt der Antwort.
+// Rückt eine Spur vor, prüft ein kleines Bündel gleich ihren nächsten Schritt: Was schon vorab
+// erledigt war, hakt sich so der Reihe nach ab, ohne dass die Person noch einmal Enter drückt.
 import type { AgentResult } from './agentClient';
-import { buendelSkript, leseBuendelAusgabe, offenePruefungen, wendePruefungAn } from './ermittlung';
+import {
+  buendelSkript,
+  leseBuendelAusgabe,
+  nachlaufPruefungen,
+  offenePruefungen,
+  wendeNachlaufAn,
+  wendePruefungAn,
+} from './ermittlung';
 import type { Ermittlung, ErmittlungsEreignis, ErmittlungsZustand } from './ermittlungTypes';
 
 /** Wartezeit auf ein Bündel; der Gast bricht laut AgentClient.run eine Sekunde früher ab. */
@@ -33,6 +42,8 @@ export interface PruefLaufOptionen {
 export interface PruefLauf {
   /** Kehrt sofort zurück. Startet einen Lauf oder merkt einen Nachlauf vor. */
   anstossen(): void;
+  /** Eine Antwort hat diese Spur vorgerückt: prüft ihren nächsten Schritt. Kehrt sofort zurück. */
+  nachziehen(spurId: string): void;
   /** Danach wird kein Ergebnis mehr angewendet und kein neuer Lauf gestartet. Idempotent. */
   stoppe(): void;
   /** true, solange ein Bündel unterwegs ist und nicht gestoppt wurde. */
@@ -58,6 +69,8 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
   let gestoppt = false;
   let laufend = false;
   let nachlauf = false;
+  /** Vorgerückte Spuren, deren nächster Schritt noch nicht geprüft ist. */
+  const vorgerueckt = new Set<string>();
   let aufloesen: (() => void) | null = null;
   let leerlaufVersprechen: Promise<void> | null = null;
 
@@ -79,11 +92,13 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
   };
 
   // Ein Durchlauf (Schritte 1–6). Kehrt in jedem Fall normal zurück, damit danach immer die
-  // Nachlauf-Prüfung kommt, auch nach einem Fehler.
-  const durchlauf = async (): Promise<void> => {
+  // Nachlauf-Prüfung kommt, auch nach einem Fehler. Mit `spurIds` prüft er nur deren nächste Schritte.
+  const durchlauf = async (spurIds: readonly string[] | null): Promise<void> => {
     let pruefungen: ReturnType<typeof offenePruefungen>;
     try {
-      pruefungen = offenePruefungen(ermittlung, leseZustand());
+      pruefungen = spurIds
+        ? nachlaufPruefungen(ermittlung, leseZustand(), spurIds)
+        : offenePruefungen(ermittlung, leseZustand());
     } catch (error) {
       melden({ type: 'intern', meldung: fehlerText(error) });
       return;
@@ -116,9 +131,14 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
       return;
     }
 
+    let vorher: ErmittlungsZustand;
     let neu: { zustand: ErmittlungsZustand; ereignisse: ErmittlungsEreignis[] };
     try {
-      neu = wendePruefungAn(ermittlung, leseZustand(), leseBuendelAusgabe(ergebnis.output));
+      vorher = leseZustand();
+      const ausgabe = leseBuendelAusgabe(ergebnis.output);
+      neu = spurIds
+        ? wendeNachlaufAn(ermittlung, vorher, ausgabe)
+        : wendePruefungAn(ermittlung, vorher, ausgabe);
     } catch (error) {
       melden({ type: 'intern', meldung: fehlerText(error) });
       return;
@@ -126,6 +146,11 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
     if (gestoppt) return;
     try {
       schreibeZustand(neu.zustand, neu.ereignisse);
+      // Nur wirklich übernommener Fortschritt zieht nach; so endet die Kette spätestens am Spurende.
+      const jetzt = leseZustand().erledigt;
+      for (const { id } of ermittlung.spuren) {
+        if ((jetzt[id] ?? 0) > (vorher.erledigt[id] ?? 0)) vorgerueckt.add(id);
+      }
     } catch {
       // Auch ein werfender Rückruf beendet den Durchlauf regulär.
     }
@@ -134,14 +159,16 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
   const lauf = async (): Promise<void> => {
     laufend = true;
     try {
-      for (;;) {
+      while (!gestoppt && (nachlauf || vorgerueckt.size > 0)) {
+        // Ein voller Lauf prüft jeden aktuellen Schritt mit und ersetzt das kleine Bündel.
+        const spurIds = nachlauf ? null : [...vorgerueckt];
+        nachlauf = false;
+        vorgerueckt.clear();
         try {
-          await durchlauf();
+          await durchlauf(spurIds);
         } catch {
           // durchlauf fängt selbst alles ab; dies ist nur die letzte Absicherung.
         }
-        if (gestoppt || !nachlauf) break;
-        nachlauf = false;
       }
     } finally {
       // Nach stoppe() hat stoppe() schon aufgeräumt; ein später endender Lauf ändert nichts mehr.
@@ -156,15 +183,18 @@ export function erzeugePruefLauf(optionen: PruefLaufOptionen): PruefLauf {
   return {
     anstossen(): void {
       if (gestoppt) return;
-      if (laufend) {
-        nachlauf = true;
-        return;
-      }
-      void lauf();
+      nachlauf = true;
+      if (!laufend) void lauf();
+    },
+    nachziehen(spurId: string): void {
+      if (gestoppt) return;
+      vorgerueckt.add(spurId);
+      if (!laufend) void lauf();
     },
     stoppe(): void {
       gestoppt = true;
       nachlauf = false;
+      vorgerueckt.clear();
       laufend = false;
       leerlaufErfuellen();
     },
