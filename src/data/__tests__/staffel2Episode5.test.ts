@@ -149,8 +149,8 @@ describe('Staffel 2, Episode 5 „Der letzte Export“', () => {
     expect(bashN(buendelSkript(pruefungen)).status).toBe(0);
     expect(episode5.setup.startsWith('set -eu')).toBe(true);
     expect(episode5.setup).not.toMatch(/sudoers|NOPASSWD|rm -rf/);
-    expect(episode5.setup.match(/^(?:install|chown) /gm)).toHaveLength(4);
-    expect(episode5.setup).not.toMatch(/mktemp|touch |sleep |adduser|stat |chmod |^rm /m);
+    expect(episode5.setup.match(/^(?:install|chown|touch) /gm)).toHaveLength(5);
+    expect(episode5.setup).not.toMatch(/mktemp|sleep |adduser|stat |chmod |^rm /m);
   });
 
   it('schließt erst, wenn der Export in der Quarantäne liegt', () => {

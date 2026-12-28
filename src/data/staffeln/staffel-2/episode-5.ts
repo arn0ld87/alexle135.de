@@ -55,11 +55,13 @@ const VORSCHAU_ZEILEN = TABELLE.map((zeile) => zeile.slice(0, 3).join('\t'));
 const EXPORT_SHA = '3362867bbe68fadfd5111c69b0ad99fb0f6bb125a9da0e7ddea921d43039e97e';
 const VORSCHAU_SHA = 'c3b178c526445db37cb32f77ee4fe9110b0667732bac3c047b7b6a8acda5f325';
 
+/** Auch die Dateien im Ausgang tragen diese Zeit, sonst widerspräche `ls -l` dem Status. */
+const BEREITGESTELLT = '2026-04-18T00:20:00Z';
 const STATUS_ZEILEN = [
   `paket=${PAKET}`,
   'status=bereitgestellt',
   'konto=timo',
-  'zeit=2026-04-18T00:20:00Z',
+  `zeit=${BEREITGESTELLT}`,
   'freigabe=RW-3074',
 ];
 const VORSCHAU_INFO_ZEILE = `paket=${PAKET_VORSCHAU}`;
@@ -83,7 +85,7 @@ const schreibe = (ziel: string, zeilen: readonly string[]) =>
 
 /**
  * Bash als root: legt den fiktiven Ausgangszustand an; jeder Fehler beendet das Skript mit Exit 1.
- * Jeder Programmstart kostet Zeit (Agent: 55 s), deshalb starten nur install und chown, rm nur nach
+ * Jeder Programmstart kostet Zeit (Agent: 55 s), deshalb starten nur install, chown und touch, rm nur nach
  * einem früheren Lauf. Der Ausgang trägt das Sticky-Bit: azubi kann dort die eigene Exportdatei
  * verschieben, Status und Empfang (root) aber weder ändern noch löschen. Die Exportdatei bleibt
  * beschreibbar: Sonst fragt `mv` nach, wenn in der Quarantäne schon eine Kopie liegt.
@@ -118,6 +120,7 @@ ${schreibe(STATUS, STATUS_ZEILEN)}
 ${schreibe(EMPFANG, [EMPFANG_ZEILE])}
 ${schreibe(EXPORT, EXPORT_ZEILEN)}
 chown azubi:azubi ${sh(EXPORT)}
+touch -d ${BEREITGESTELLT} ${[EXPORT, STATUS, EMPFANG].map(sh).join(' ')}
 exit 0
 `;
 

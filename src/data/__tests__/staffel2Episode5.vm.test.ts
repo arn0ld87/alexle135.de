@@ -184,6 +184,8 @@ describe.skipIf(!enabled)('Episode 5 „Der letzte Export“ in der echten VM', 
     }
     expect((await alsAzubi(`ls ${AUSGANG}`)).text).toBe('empfang.txt\nexport-07.tsv\ninfo.txt');
     expect((await run(`ls -A ${Q}`)).output.trim()).toBe('');
+    const zeiten = await run(`TZ=UTC stat -c %y ${EXPORT} ${STATUS} ${EMPFANG} | cut -c1-16`);
+    expect(zeiten.output.trim().split('\n')).toEqual(Array(3).fill('2026-04-18 00:20'));
     const werkzeuge = await alsAzubi(
       'for w in ls cat cp mv sha256sum cut; do command -v $w >/dev/null || echo "fehlt $w"; done'
     );
