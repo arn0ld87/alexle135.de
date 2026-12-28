@@ -4,6 +4,7 @@ metaDescription: 'Eigene systemd-Services erstellen: Hintergrundprozesse nach de
 summary: 'Schluss mit manuellen tmux-Sessions nach einem Reboot. Wie man systemd konfiguriert, um Hintergrundprozesse stabil zu starten, zu überwachen und bei Abstürzen automatisch zu restarten.'
 tldr: 'Wie man eine Node- oder Python-App als systemd-Service einrichtet, damit sie nach jedem Reboot automatisch wieder läuft. Basis-Unit mit [Unit], [Service] und [Install], Restart-Policy on-failure, EnvironmentFile für Secrets und die üblichen Debug-Kommandos mit systemctl status und journalctl. Keine tmux-Krücken mehr nötig.'
 publishedAt: 2025-11-22
+updatedAt: 2026-12-28
 tags:
   - systemd
   - Linux
@@ -771,4 +772,4 @@ Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 - [systemd Documentation](https://www.freedesktop.org/software/systemd/man/)
 - [DigitalOcean systemd Guide](https://www.digitalocean.com/community/tutorials/systemd-essentials-working-with-services-units-and-the-journal)
 - [Arch Wiki - systemd](https://wiki.archlinux.org/title/Systemd)
-- Eigene Praxiserfahrung (14 Monate systemd)
+- Eigene Praxiserfahrung

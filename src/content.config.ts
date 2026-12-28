@@ -16,6 +16,18 @@ export const projektTrailerSchema = z.object({
   // WebVTT-Untertitel für Trailer mit Sprache (Staffel 2).
   untertitel: z.string().startsWith('/').optional(),
   textfassung: z.array(z.string().min(1)).min(1),
+  // Eigene Wiedergabeseite unter /projekte/<id>/trailer/ mit VideoObject als JSON-LD.
+  seite: z
+    .object({
+      titel: z.string().trim().min(20).max(60),
+      beschreibung: z.string().trim().min(70).max(160),
+      text: z.string().trim().min(40).max(400),
+      // Erster Commit der Videodatei, ISO 8601 mit Zeitzone.
+      hochgeladen: z.iso.datetime({ offset: true }),
+      // Laufzeit laut ffprobe als ISO-8601-Dauer, z. B. PT1M4S.
+      dauer: z.string().regex(/^PT(?=\d)(\d+M)?(\d+S)?$/),
+    })
+    .optional(),
 });
 
 // Eigenes Vorschaubild für og:image und JSON-LD (statt der dynamischen OG-Route).

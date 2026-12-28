@@ -89,11 +89,10 @@ export function buildStations(articles: readonly HouseArticle[] = []): HouseStat
       },
     ])
   );
-  const lab = articles.find(({ id }) => id === 'proxmox-homelab');
   texts.proxmox = {
-    title: 'Proxmox-Heimlabor',
-    text: [HOMELAB.text, ...(lab ? [`${lab.summary}.`] : [])],
-    links: read('proxmox-homelab', 'Artikel lesen'),
+    title: 'Heimserver',
+    text: [HOMELAB.text, 'Zu Hause ist mein Desktop-PC mit Omarchy auch der Server.'],
+    links: read('selfhosted-setup-2025-ohne-google', 'Artikel lesen'),
   };
   texts.ich = {
     title: 'Alexander Schneider',

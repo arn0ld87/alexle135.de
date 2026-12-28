@@ -13,6 +13,7 @@ tags:
 heroImage: ../../assets/blog/motiv-gpu.webp
 heroImageAlt: 'Grafikkarte ohne Lüfter auf einer Werkbank, Kühlrippen und Kupferrohre sichtbar.'
 publishedAt: 2026-06-18
+updatedAt: 2026-12-28
 draft: false
 faq:
   - question: Welche Hardware brauche ich für Qwen3-Coder-30B-A3B?
@@ -97,5 +98,3 @@ Ich nutze das Setup für die Arbeit, die sich wiederholt. Tests zu bestehenden F
 Wo lokal an die Grenze kommt: lange, verschachtelte Aufgaben, bei denen das Modell über viele Schritte einen Plan halten muss, und Code, der wirklich um die Ecke gedacht ist. Da sind die großen Cloud-Modelle weiter vorn.
 
 Der ehrliche Umgang ist deshalb nicht "lokal ersetzt alles", sondern ein zweigleisiges Setup. Die Grunzarbeit läuft auf Qwen3-Coder im eigenen Haus. Die harte Nuss schickst du nach oben, bewusst und sparsam. Genau dafür ist es gebaut.
-
-**Weiterlesen:** [Vibe Coding Tutorial: Apps mit Google AI Studio](/blog/vibe-coding-gemini-3-google-ai-studio/) als Cloud-Gegenstück zum lokalen Setup.

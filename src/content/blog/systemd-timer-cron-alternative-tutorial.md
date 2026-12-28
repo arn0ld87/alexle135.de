@@ -3,6 +3,7 @@ title: 'systemd Timer statt Cron: Warum ich gewechselt hab'
 summary: 'Cron ist veraltet. systemd Timer sind besser – mit Logging, Dependencies und präziser Zeitsteuerung. Praktisches Tutorial für FISI-Umschüler.'
 tldr: 'systemd-Timer sind die modernere Alternative zu cron. Sie loggen automatisch ins journalctl, können Services als Dependencies einbinden und verstehen OnCalendar-Ausdrücke, die bei cron so nicht gehen. Wann sich der Umstieg lohnt, wie ein Timer-Pärchen aus .timer und .service aufgebaut ist und wie man es mit systemctl list-timers debuggt.'
 publishedAt: 2025-12-10
+updatedAt: 2026-12-28
 tags:
   - systemd
   - Linux
@@ -16,7 +17,7 @@ heroImageAlt: 'Geöffnete mechanische Zeitschaltuhr mit Messingzahnrädern.'
 author: Alexander Schneider
 ---
 
-Ich hab jahrelang Cron genutzt. Dann hab ich systemd Timer entdeckt und nie wieder zurückgeschaut. Hier ist warum – und wie du in 10 Minuten umsteigst.
+Erst hab ich Cron genutzt. Dann hab ich systemd Timer entdeckt und bin umgestiegen. Hier ist warum – und wie du in 10 Minuten umsteigst.
 
 ## Das Problem mit Cron
 
@@ -573,9 +574,9 @@ User=root  # ← Explizit setzen
 
 ## Was ich gelernt hab
 
-Nach 6 Monaten systemd Timer:
+Was sich mit systemd Timern geändert hat:
 
-**✅ Debugging ist 10x einfacher**  
+**✅ Debugging ist einfacher**  
 `journalctl` zeigt mir sofort, was schief ging
 
 **✅ Zuverlässiger**  

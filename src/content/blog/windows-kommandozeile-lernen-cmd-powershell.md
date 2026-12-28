@@ -1,8 +1,9 @@
 ---
 title: 'Windows CMD & PowerShell lernen – Der komplette Praxisguide'
-metaDescription: 'CMD und PowerShell mit sechs interaktiven Missionen lernen: Praxisbeispiele, Cheat Sheets und eine kostenlose Terminal-Simulation für FISI-Azubis.'
-summary: 'Windows CMD & PowerShell lernen für FISI-Azubis: 6 interaktive Missionen von Basics bis Expert-Level. Mit Praxisbeispielen, Cheat Sheets & kostenloser Terminal-Simulation – Learning by Doing statt YouTube-Marathon.'
+metaDescription: 'CMD und PowerShell mit zehn interaktiven Missionen lernen: Praxisbeispiele, Cheat Sheets und eine kostenlose Terminal-Simulation für FISI-Azubis.'
+summary: 'Windows CMD & PowerShell lernen für FISI-Azubis: 10 interaktive Missionen von Basics bis Expert-Level. Mit Praxisbeispielen, Cheat Sheets & kostenloser Terminal-Simulation – Learning by Doing statt YouTube-Marathon.'
 publishedAt: 2025-11-24
+updatedAt: 2026-12-28
 tags:
   - Windows
   - CMD
@@ -49,7 +50,7 @@ Als FISI-Azubi brauchst du aber:
 
 ## Was sind Windows Terminal Missionen?
 
-Ein strukturiertes Lernprogramm mit **6 praxisnahen Missionen**, die dich vom absoluten Anfänger zum Windows-Kommandozeilen-Experten bringen.
+Ein strukturiertes Lernprogramm mit **10 praxisnahen Missionen**, die dich vom absoluten Anfänger zum Windows-Kommandozeilen-Experten bringen.
 
 ### So funktioniert's
 
@@ -61,7 +62,7 @@ Ein strukturiertes Lernprogramm mit **6 praxisnahen Missionen**, die dich vom ab
 
 **Keine Installation. Kein Risiko. Läuft komplett im Browser.**
 
-[→ Jetzt ausprobieren](/projekte/terminal-missionen/app/)
+[→ Jetzt ausprobieren](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -73,11 +74,11 @@ Ich auch! Seit Juni 2025 mache ich die FISI-Umschulung am BFW Leipzig.
 
 In der Berufsschule hörst du Begriffe wie `ipconfig /flushdns`, `diskpart`, `Get-Process | Sort-Object CPU` – aber wo übst du das, ohne etwas kaputt zu machen?
 
-Terminal Missionen simuliert eine Windows-Umgebung direkt im Browser. Du kannst **parallel zur Berufsschule üben**, ohne dass du einen Server brauchst oder Admin-Rechte auf deinem Laptop.
+Windows Terminal Missionen simuliert eine Windows-Umgebung direkt im Browser. Du kannst **parallel zur Berufsschule üben**, ohne dass du einen Server brauchst oder Admin-Rechte auf deinem Laptop.
 
 **Praxistipp aus meiner Umschulung:** Ich übe die Missionen am Abend nach der Berufsschule. So festigt sich das Gelernte, und ich kann am nächsten Tag in der Praxis direkt mitreden.
 
-**Weitere FISI-Ressourcen:** [KI-Tools für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/) | [Linux-Befehle lernen](/blog/interaktive-linux-tutorials-terminal-lernen/)
+**Weitere FISI-Ressourcen:** [KI-Tools für FISI-Umschüler](/blog/ki-tools-fisi-umschulung-2025/) | [Linux-Befehle lernen](/blog/linux-lernen-strategien-fisi-umschueler/)
 
 ### 💼 Systemadministratoren
 
@@ -89,7 +90,9 @@ Du kennst `bash`, aber Windows CMD ist fremd? Die Missionen zeigen dir **die wic
 
 ---
 
-## Die 6 Mission-Tracks
+## Sechs der zehn Missionen
+
+Inzwischen sind es zehn Missionen. Sechs davon beschreibe ich hier genauer. Dazu kommen CMD Mission 1 (Einführung), 2 (Syntax & Operatoren), 3 (Datenträger) und 4 (Diskpart Master). Die ganze Liste steht auf der [Projektseite](/projekte/windows-terminal-missionen/).
 
 ### 🪟 1. Windows CMD Grundlagen (7 Min)
 
@@ -107,7 +110,7 @@ Du kennst `bash`, aber Windows CMD ist fremd? Die Missionen zeigen dir **die wic
 
 **Für:** Absolute CMD-Anfänger
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -127,7 +130,7 @@ Du kennst `bash`, aber Windows CMD ist fremd? Die Missionen zeigen dir **die wic
 
 **Für:** Wenn du die CMD-Basics drauf hast
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -150,7 +153,7 @@ Du kennst `bash`, aber Windows CMD ist fremd? Die Missionen zeigen dir **die wic
 
 **Praxistipp:** Diese Befehle brauchst du **täglich** als IT-Support oder Admin!
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -173,7 +176,7 @@ Du kennst `bash`, aber Windows CMD ist fremd? Die Missionen zeigen dir **die wic
 
 **Für:** Wer USB-Sticks formatieren, Partitionen verwalten oder bootfähige Medien erstellen muss.
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -199,7 +202,7 @@ PowerShell arbeitet mit **Objekten**, nicht nur Text. Das macht es **viel mächt
 
 **Für:** Moderne Windows-Administration
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -225,7 +228,7 @@ PowerShell arbeitet mit **Objekten**, nicht nur Text. Das macht es **viel mächt
 
 **Meine Erfahrung:** Diese Mission hat mir am meisten geholfen, die Zusammenhänge zu verstehen. WMIC für Hardware-Inventarisierung, Scheduled Tasks für Automatisierung – genau das, was im FISI-Alltag relevant ist.
 
-[→ Mission starten](/projekte/terminal-missionen/app/)
+[→ Mission starten](/projekte/windows-terminal-missionen/app/)
 
 ---
 
@@ -298,7 +301,7 @@ Hast du Wünsche? [Schreib mir](/kontakt/)
 
 ### 1. Fang bei den Basics an
 
-Auch wenn du schon CMD-Erfahrung hast: **Start bei Mission 1**. Dauert nur 7 Minuten und füllt Wissenslücken.
+Auch wenn du schon CMD-Erfahrung hast: **Start bei „CMD Mission 1: Einführung“**. Dauert nur 5 Minuten und füllt Wissenslücken.
 
 ### 2. Nutze Hints bewusst
 
@@ -318,10 +321,7 @@ Nach 7 Tagen: **Mach die Mission nochmal**. Schaffst du sie ohne Hints? Wenn ja 
 
 Öffne parallel ein echtes Terminal und **führe die gleichen Befehle aus**. Die Simulation hilft beim Lernen – die Praxis festigt es.
 
-**Sicher üben:** Nutze eine Windows-VM (z.B. VirtualBox mit Windows 10/11 Evaluation) oder ein Test-System. So kannst du auch "gefährliche" Befehle wie `diskpart` ausprobieren, ohne Angst vor Datenverlust.txt-Dateien auf C:\\ die größer als 1MB sind"
-
-- "Liste die 10 Prozesse mit dem meisten RAM-Verbrauch"
-- "Erstelle eine Firewall-Regel für Port 8080"
+**Sicher üben:** Nutze eine Windows-VM (z.B. VirtualBox mit Windows 10/11 Evaluation) oder ein Test-System. So kannst du auch "gefährliche" Befehle wie `diskpart` ausprobieren, ohne Angst vor Datenverlust.
 
 ---
 
@@ -469,7 +469,7 @@ exit
 
 ### Weitere Alexle135 Guides
 
-- **[Linux-Befehle lernen](/blog/interaktive-linux-tutorials-terminal-lernen/)** – Für Cross-Platform Skills
+- **[Linux-Befehle lernen](/blog/linux-lernen-strategien-fisi-umschueler/)** – Für Cross-Platform Skills
 - **[Docker Ubuntu Setup](/blog/docker-ubuntu-setup/)** – Container auf Windows/WSL
 - **[KI-Tools für FISI](/blog/ki-tools-fisi-umschulung-2025/)** – Lerntools die ich nutze
 
@@ -479,7 +479,7 @@ exit
 
 Ich hab CMD und PowerShell nicht aus Büchern gelernt. **Ich hab's gelernt, indem ich es gemacht habe** – Fehler inklusive.
 
-In meiner Umschulung am BFW Leipzig sind die Windows-Kommandozeilen-Skills essentiell. Aber echte Server zum Üben sind begrenzt. Deshalb habe ich Terminal Missionen gebaut:
+In meiner Umschulung am BFW Leipzig sind die Windows-Kommandozeilen-Skills essentiell. Aber echte Server zum Üben sind begrenzt. Deshalb habe ich die Windows Terminal Missionen gebaut:
 
 - ✅ **Strukturiert:** Vom absoluten Anfänger bis zu Expert-Tricks
 - ✅ **Praxisnah:** Szenarien aus dem echten IT-Alltag
@@ -489,7 +489,7 @@ In meiner Umschulung am BFW Leipzig sind die Windows-Kommandozeilen-Skills essen
 
 Wenn du auch FISI-Azubi bist oder Windows-Administration lernst: **Das ist das Tool, das ich mir gewünscht hätte, als ich anfing.**
 
-[→ Zu den Windows Terminal Missionen](/projekte/terminal-missionen/app/)
+[→ Zu den Windows Terminal Missionen](/projekte/windows-terminal-missionen/app/)
 
 ---
 

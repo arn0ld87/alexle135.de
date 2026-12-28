@@ -1,6 +1,6 @@
 ---
 title: 'Pangolin statt Cloudflare Tunnel: den eigenen Ingress-Pfad zurückholen'
-metaDescription: 'Pangolin statt Cloudflare Tunnel: Mein Aufbau mit eigenem VPS als Eingangstor, Installer, Traefik und Newt-Connector für die Verbindung zum Homelab.'
+metaDescription: 'Pangolin statt Cloudflare Tunnel: Anleitung mit eigenem VPS als Eingangstor, Installer, Traefik und Newt-Connector für die Verbindung zum Homelab.'
 summary: 'Cloudflare Tunnel ist bequem, aber dein Traffic läuft komplett über fremde Infrastruktur. Pangolin macht deinen eigenen VPS zum Eingangstor. Hier der komplette Aufbau mit Installer, Traefik und dem Newt-Connector.'
 tags:
   - Self-Hosting
@@ -13,6 +13,7 @@ tags:
 heroImage: ../../assets/blog/motiv-netz.webp
 heroImageAlt: 'Schwarzes Patchfeld mit vier eingesteckten Netzwerkkabeln und einem losen Kabel.'
 publishedAt: 2026-06-12
+updatedAt: 2026-12-28
 draft: false
 faq:
   - question: Brauche ich für Pangolin eine offene Portfreigabe zu Hause?
@@ -23,7 +24,7 @@ faq:
     answer: Teilweise. Pangolin kann private Ressourcen mit Authentifizierung bereitstellen und deckt damit einen Teil von Twingate oder Tailscale ab. Für ein klassisches Mesh-VPN zwischen vielen Geräten bleibt Tailscale die einfachere Wahl.
 ---
 
-Cloudflare Tunnel läuft bei mir seit über einem Jahr, und technisch gibt es nichts zu meckern. Du installierst `cloudflared`, der Daemon baut von innen eine Verbindung zu Cloudflare auf, und deine Dienste sind erreichbar, ohne dass du zu Hause einen einzigen Port aufmachst. Bequem.
+An Cloudflare Tunnel gibt es technisch wenig zu meckern. Du installierst `cloudflared`, der Daemon baut von innen eine Verbindung zu Cloudflare auf, und deine Dienste sind erreichbar, ohne dass du zu Hause einen einzigen Port aufmachst. Bequem.
 
 Der Haken steckt im Wort "zu Cloudflare". Jeder Request an deine Dienste läuft durch deren Netz. Du siehst die TLS-Terminierung nicht, du bestimmst den Pfad nicht, und wenn Cloudflare deinen Tunnel mag oder nicht mag, hast du wenig zu sagen. Für ein Hobby-Dashboard ist das egal. Sobald du anfängst, ernsthafte Dinge dahinter zu hängen, fühlt es sich falsch an, den kompletten Eingang an einen Dritten abzugeben.
 
@@ -41,7 +42,7 @@ Auf der anderen Seite, also hinter deiner Heim-Firewall, läuft **Newt**. Das is
 
 ## Voraussetzungen
 
-- Ein VPS mit öffentlicher IP. Ein kleiner reicht, ich nutze einen Hetzner CX22.
+- Ein VPS mit öffentlicher IP. Ein kleiner reicht.
 - Eine Domain, deren DNS du auf den VPS zeigen kannst.
 - Docker und Docker Compose auf dem VPS.
 - Ein Heimserver oder eine VM hinter der Firewall, auf dem deine Dienste laufen.
@@ -107,4 +108,4 @@ Pangolin kann mehr als nur öffentlich machen. Du kannst eine Resource hinter ei
 
 Wenn dein Cloudflare Tunnel läuft und du nie darüber nachdenkst, wo dein Traffic durchgeht, dann lass ihn laufen. Der Wechsel kostet dich einen VPS und etwas Einrichtung.
 
-Spannend wird Pangolin, sobald du Wert darauf legst, den ganzen Weg vom Request bis zum Dienst selbst in der Hand zu haben. Ein VPS für ein paar Euro im Monat, ein Connector pro Standort, und der Eingang gehört wieder dir. Für mich war genau das der Grund.
+Spannend wird Pangolin, sobald du Wert darauf legst, den ganzen Weg vom Request bis zum Dienst selbst in der Hand zu haben. Ein VPS für ein paar Euro im Monat, ein Connector pro Standort, und der Eingang gehört wieder dir.

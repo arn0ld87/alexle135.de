@@ -12,12 +12,18 @@ meinTeil: 'Ich habe die Ermittlungs-Engine mit Spuren, Belegen und Vorwurf gebau
 frameLabel: 'Titelkarte · Staffel 2 · 7 Episoden'
 heroImage: ../../assets/blog/linux-krimi-probelauf-mac.webp
 heroImageAlt: 'Staffel 2 im Terminal: links die Episodenliste, in der Mitte die Shell, rechts die Akte.'
-ogImage: /missions/trailer/titelkarte-og-65a03034.jpg
+ogImage: /missions/trailer/titelkarte-og-fd7f7d14.jpg
 trailer:
   src: /missions/trailer/trailer-1080-0a602062.mp4
   srcKlein: /missions/trailer/trailer-720-89a712a0.mp4
-  poster: /missions/trailer/titelkarte-1d372779.jpg
+  poster: /missions/trailer/titelkarte-b62674e8.jpg
   untertitel: /missions/trailer/untertitel-076b19d3.vtt
+  seite:
+    titel: 'Trailer: Linux-Krimi Staffel 2, Rechenwerk Ostwind'
+    beschreibung: 'Trailer zu Staffel 2 des Linux-Krimis, 71 Sekunden: drei Verdächtige, ein Kaffeeautomat und ein Server, auf dem du beweisen musst, wer lügt.'
+    text: 'Bei der Rechenwerk Ostwind GmbH rechnet nachts die Kaffeekasse, und keiner will es gewesen sein. Du bekommst ein Testkonto, sicherst Belege und musst deinen Verdacht beweisen. Seit dem Trailer sind zwei Episoden dazugekommen: Spielbar sind jetzt Episode 0 bis 3.'
+    hochgeladen: '2026-10-25T15:38:58+01:00'
+    dauer: PT1M11S
   textfassung:
     - 'Erzähler: Jede Firma hat Geheimnisse. Die meisten liegen auf einem Server. Rechenwerk Ostwind, eine ganz normale Firma mit einer ganz normalen Kaffeekasse.'
     - 'Margit: Du prüfst alles. Aber nur, was im Einsatzrahmen steht.'

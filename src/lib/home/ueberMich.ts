@@ -60,7 +60,7 @@ export const HOMELAB = {
     {
       id: 'rechner',
       titel: 'Meine Rechner',
-      satz: 'CachyOS als Daily Driver, MacBook Air M3 für unterwegs, ein iMac 2017 mit OCLP für alles dazwischen',
+      satz: 'Desktop-PC mit Omarchy, der zu Hause auch der Server ist, MacBook Air M3 für unterwegs, ein iMac 2017 mit OCLP für alles dazwischen',
     },
   ],
 } as const satisfies {

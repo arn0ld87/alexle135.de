@@ -3,6 +3,7 @@ title: 'tmux - Terminal-Multiplexing für Server-Admins'
 summary: 'Ich hab früher bei SSH-Verbindungsabbruch alles verloren. Dann hab ich tmux entdeckt. Hier zeig ich dir, wie du nie wieder Sessions verlierst.'
 tldr: 'tmux hält SSH-Sessions am Leben, auch wenn die Verbindung abreißt. Die wichtigsten Shortcuts (Ctrl-b c für neues Fenster, Ctrl-b d zum Detachen, Ctrl-b n zum Wechseln), Split-Screens für parallele Logs und eine schlanke ~/.tmux.conf, die man ohne großes Tuning sofort nutzen kann.'
 publishedAt: 2025-11-10
+updatedAt: 2026-12-28
 tags:
   - tmux
   - Linux
@@ -698,4 +699,4 @@ Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 - [tmux GitHub](https://github.com/tmux/tmux)
 - [The Tao of tmux](https://leanpub.com/the-tao-of-tmux)
 - [tmux Cheat Sheet](https://tmuxcheatsheet.com/)
-- Eigene Praxiserfahrung (18 Monate tmux)
+- Eigene Praxiserfahrung

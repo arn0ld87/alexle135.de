@@ -1,8 +1,8 @@
 ---
 title: 'Docker auf Ubuntu 24.04 installieren: Engine + Compose'
-metaDescription: 'Docker Engine und Compose auf Ubuntu 24.04 installieren: offizielles apt-Repo statt Snap, GPG-Key, Docker ohne sudo und typische Anfängerfehler.'
+metaDescription: 'Docker Engine und Compose auf Ubuntu 24.04 installieren: offizielles apt-Repo statt Snap, GPG-Key, Docker ohne sudo und warum UFW deine Ports nicht schützt.'
 summary: Praktische Anleitung zur Docker-Installation mit allen Fehlern, die ich dabei gemacht habe
-tldr: 'Docker Engine und Docker Compose sauber auf Ubuntu 24.04 installieren: über das offizielle apt-Repo statt über Snap, User in die docker-Gruppe aufnehmen, Funktionstest mit hello-world. Dazu die drei Fehler, die ich selbst gemacht habe: Snap-Installation, UFW blockiert die Container und ein Docker-Dienst, der nicht startet.'
+tldr: 'Docker Engine und Docker Compose sauber auf Ubuntu 24.04 installieren: über das offizielle apt-Repo statt über Snap, User in die docker-Gruppe aufnehmen, Funktionstest mit hello-world. Dazu zwei Fehler, die ich selbst gemacht habe, und eine Warnung: Veröffentlichte Docker-Ports umgehen UFW.'
 tags:
   - Docker
   - Ubuntu
@@ -11,7 +11,7 @@ tags:
 heroImage: ../../assets/blog/motiv-container.webp
 heroImageAlt: 'Gestapelte graue Stahlkisten auf Betonboden, eine davon offen.'
 publishedAt: 2025-11-08
-updatedAt: 2026-12-09
+updatedAt: 2026-12-28
 author: Alexander Schneider
 ---
 
@@ -135,16 +135,7 @@ This message shows that your installation appears to be working correctly.
 Ich habe zuerst versucht, Docker über Snap zu installieren. Das führte zu seltsamen Berechtigungsproblemen und Container konnten teilweise nicht auf Dateien zugreifen.
 **Lösung:** Snap-Version deinstallieren und den offiziellen Weg (siehe oben) nutzen.
 
-### Fehler 2: Firewall blockiert Docker
-
-Die UFW-Firewall hat bei mir die Docker-Ports blockiert, sodass Container keine Internetverbindung hatten.
-**Lösung:** Ich musste die Kommunikation erlauben:
-
-```bash
-sudo ufw allow from 172.17.0.0/16 to any
-```
-
-### Fehler 3: Docker Daemon läuft nicht
+### Fehler 2: Docker Daemon läuft nicht
 
 Nach der Installation lief der Docker-Dienst nicht automatisch an.
 **Lösung:** Manuelles Starten und Aktivieren des Autostarts:
@@ -154,18 +145,80 @@ sudo systemctl start docker
 sudo systemctl enable docker
 ```
 
+## UFW schützt deine Docker-Ports nicht
+
+Hier stand früher, UFW blockiere Docker-Ports und eine `ufw allow`-Regel löse das. Das war falsch. Es ist genau umgekehrt: Ein mit `-p` veröffentlichter Port ist von außen erreichbar, auch wenn UFW ihn sperrt.
+
+Docker legt für veröffentlichte Ports eigene Firewall-Regeln an, standardmäßig über iptables. Die Pakete werden in der `nat`-Tabelle zum Container umgeleitet, bevor sie die Ketten `INPUT` und `OUTPUT` erreichen, in denen UFW arbeitet. Die Docker-Doku nennt beide deshalb [nicht miteinander vereinbar](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-and-ufw). `docker run -p 8080:80 nginx` macht Port 8080 also auf allen Adressen des Servers auf, egal was `ufw status` anzeigt.
+
+### Abhilfe 1: Nur an localhost binden
+
+Was nur auf dem Server selbst erreichbar sein muss, bekommt `127.0.0.1` vor den Port:
+
+```bash
+docker run -d -p 127.0.0.1:8080:80 nginx
+```
+
+In Compose sieht das so aus:
+
+```yaml
+ports:
+  - '127.0.0.1:8080:80'
+```
+
+Dann kommt nur noch der Docker-Host an den Port. Vor Version 28.0.0 konnten Rechner im selben Netzwerksegment so gebundene Ports trotzdem erreichen, darauf weist die [Doku zu veröffentlichten Ports](https://docs.docker.com/engine/network/port-publishing/) hin. Halte Docker also aktuell.
+
+### Abhilfe 2: Reverse Proxy davor
+
+Webdienste gehören hinter einen Reverse Proxy. Nach außen sind dann nur 80 und 443 offen, die Container dahinter veröffentlichen gar keinen Port oder nur einen auf `127.0.0.1`. Wie das geht, steht in den Artikeln zu [Nginx](/blog/nginx-reverse-proxy-einrichten-ssl/) und [Traefik](/blog/traefik-v3-docker-reverse-proxy/).
+
+Container im selben selbst angelegten Docker-Netz erreichen sich ohne `-p`. Eine Datenbank braucht deshalb fast nie einen veröffentlichten Port.
+
+### Abhilfe 3: Regeln in der Kette DOCKER-USER
+
+Soll ein Port offen sein, aber nur für bestimmte Absender, gehört die Regel in die Kette `DOCKER-USER`. Die wertet Docker vor seinen eigenen Regeln aus. Dieses Beispiel aus der [Docker-Doku zu iptables](https://docs.docker.com/engine/network/firewall-iptables/#restrict-external-connections-to-containers) lässt nur das Netz `192.0.2.0/24` durch:
+
+```bash
+sudo iptables -I DOCKER-USER -i ext_if ! -s 192.0.2.0/24 -j DROP
+sudo iptables -I DOCKER-USER -m state --state RELATED,ESTABLISHED -j ACCEPT
+```
+
+`ext_if` ersetzt du durch deine externe Schnittstelle, das Netz durch dein eigenes. Die zweite Regel lässt Antworten auf Verbindungen durch, die schon erlaubt sind. Ohne sie bekommen Container keine Antworten mehr aus dem Internet. Weil `-I` oben einfügt, landet sie vor der `DROP`-Regel, und da muss sie hin.
+
+Drei Fallen dabei:
+
+- In `DOCKER-USER` ist die Zieladresse schon umgeschrieben. Eine Regel auf den Port sieht den Port im Container, nicht den auf dem Server. Für den ursprünglichen Port brauchst du laut Doku `conntrack`.
+- `iptables` gilt nur für IPv4. Hat dein Server eine IPv6-Adresse, brauchst du die Regeln dort auch, mit `ip6tables`.
+- So gesetzte Regeln sind nach einem Neustart weg, wenn du sie nicht dauerhaft speicherst.
+
+Die Kette gibt es nur beim iptables-Backend, das ist der Standard. Mit nftables [fehlt `DOCKER-USER`](https://docs.docker.com/engine/network/firewall-nftables/).
+
+Prüf am Ende von einem anderen Rechner aus, was offen ist. Auf dem Server selbst siehst du das nicht zuverlässig.
+
+### Container ohne Internet sind ein anderes Problem
+
+Veröffentlichte Ports regeln den Weg von außen in den Container. Der Weg vom Container ins Internet läuft getrennt davon: Docker maskiert ausgehende Verbindungen mit der Adresse des Servers. Dafür brauchst du weder `-p` noch eine UFW-Freigabe.
+
+Kommt ein Container nicht ins Netz, prüf zuerst, ob er eine IP-Adresse erreicht und nur keine Namen auflöst. Dann liegt es am DNS. Geht beides nicht, schau nach, ob jemand in der `daemon.json` `"iptables": false` gesetzt hat. Den Schalter findet man oft als Tipp gegen das UFW-Problem. Die Doku [rät davon ab](https://docs.docker.com/engine/network/packet-filtering-firewalls/#prevent-docker-from-manipulating-firewall-rules), weil er sehr wahrscheinlich das Container-Netz kaputt macht.
+
+Falls du aus der alten Fassung `sudo ufw allow from 172.17.0.0/16 to any` übernommen hast: Die Regel erlaubt Containern im Standardnetz den Zugriff auf Dienste des Servers. Brauchst du das nicht, nimm sie wieder raus:
+
+```bash
+sudo ufw delete allow from 172.17.0.0/16 to any
+```
+
 ## Nächste Schritte
 
 Jetzt wo Docker läuft, kannst du loslegen:
 
 1.  **Starte deinen ersten Webserver:**
-    `docker run -d -p 80:80 nginx`
+    `docker run -d -p 127.0.0.1:8080:80 nginx`, dann `curl http://127.0.0.1:8080` auf demselben Rechner.
 2.  **Lerne Docker Compose:**
     Damit kannst du ganze Umgebungen (z.B. Webserver + Datenbank) in einer Datei definieren.
 3.  **Baue dein eigenes Image:**
     Schreibe ein `Dockerfile` und lade dein eigenes Image auf Docker Hub hoch.
 
-**Tipp:** Willst du Docker-Befehle erstmal ohne echten Server üben? In meinen [Terminal Missionen](/projekte/terminal-missionen/app/) gibt es einen Docker-Track direkt im Browser.
+**Tipp:** Sitzen die Linux-Grundlagen noch nicht, übe sie vorher im [Linux-Krimi](/projekte/terminal-missionen/), einem echten Alpine Linux im Browser. Docker kommt darin nicht vor.
 
 ## Fazit
 

@@ -50,8 +50,8 @@ const kiProjekte = [
   {
     name: 'Agora',
     rolle: 'Evidenzorientierte Multi-Agenten-Analyse',
-    text: 'Aus Dokumenten und Webseiten entsteht ein Wissensgraph. Daraus leitet Agora prüfbare Stakeholder-Personas ab, lässt sie in einer kontrollierten Simulation interagieren und trennt im Report belegte Aussagen von Hypothesen und Datenlücken. Das System lässt sich lokal oder kontrolliert hybrid betreiben. Es erzeugt Szenarien, keine Vorhersagen. Agora ist ein Fork von MiroFish-Offline (nikmcfly), das auf MiroFish aufbaut; seit dem 21. April 2026 führe ich es eigenständig weiter.',
-    status: '0.9.x Stability Beta · AGPL-3.0',
+    text: 'Aus Dokumenten und Webseiten entsteht ein Wissensgraph. Daraus leitet Agora prüfbare Stakeholder-Personas ab, lässt sie in einer kontrollierten Simulation interagieren und trennt im Report belegte Aussagen von Hypothesen und Datenlücken. Das System lässt sich lokal oder kontrolliert hybrid betreiben. Es erzeugt Szenarien, keine Vorhersagen. Agora ist ein Fork von MiroFish-Offline (nikmcfly), das auf MiroFish aufbaut; ab dem 21. April 2026 habe ich es eigenständig weitergeführt. Inzwischen habe ich es eingestellt, weil es nach meiner Erkenntnis nicht funktioniert.',
+    status: 'Eingestellt · Code offen unter AGPL-3.0',
     image: agoraFeed,
     imageAlt: 'Agora-Oberfläche: Feed einer abgeschlossenen Simulation zum erfundenen Fall Lindenhafen, Beiträge mit dem Marker SIM für synthetische Äußerung',
     caption: 'Simulationsfeed im erfundenen Fall Lindenhafen',
@@ -118,7 +118,12 @@ const kiProjekte = [
           lead={UEBER_MICH.vorspann}
         />
 
-        <Trailer {...portraetVideo} titel="Alexander Schneider" />
+        <div class="space-y-4">
+          <Trailer {...portraetVideo} titel="Alexander Schneider" />
+          <p class="max-w-[58ch] text-[color:var(--muted)]">
+            Im Video läuft Agora noch als Beta. Das Projekt ist inzwischen eingestellt.
+          </p>
+        </div>
 
         <section class="space-y-6">
           <h2 class="max-w-4xl ds-display-l text-[color:var(--ink)]">
@@ -182,10 +187,10 @@ const kiProjekte = [
         <section class="space-y-10">
           <div class="space-y-5">
             <h2 class="max-w-4xl ds-display-l text-[color:var(--ink)]">
-              Wo ich zurzeit am tiefsten drinstecke.
+              Zwei KI-Projekte: eins läuft, eins ist eingestellt.
             </h2>
             <p class="max-w-[58ch] text-[color:var(--ink)]">
-              Für mich ist KI ein Werkzeug. Am meisten lerne ich, wenn ich Systeme selbst baue statt nur APIs anzurufen. Zwei Projekte, an denen das gerade passiert:
+              Für mich ist KI ein Werkzeug. Am meisten lerne ich, wenn ich Systeme selbst baue statt nur APIs anzurufen. An Hermes arbeite ich, Agora habe ich eingestellt.
             </p>
           </div>
 

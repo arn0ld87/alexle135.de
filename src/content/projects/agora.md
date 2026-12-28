@@ -1,7 +1,7 @@
 ---
 title: 'Agora: Probe-Raum für Entscheidungen'
 category: KI
-summary: 'Für Teams, die vor einer Entscheidung durchspielen wollen, wie Beteiligte reagieren könnten: Dokumente und eine Frage rein, simulierte Beteiligte reagieren, der Bericht trennt Belegtes, Vermutetes und Fehlendes. Ein abgeschlossenes Experiment, der Code bleibt offen.'
+summary: 'Für Teams, die vor einer Entscheidung durchspielen wollen, wie Beteiligte reagieren könnten: Dokumente und eine Frage rein, simulierte Beteiligte reagieren, der Bericht trennt Belegtes, Vermutetes und Fehlendes. Eingestellt, weil es nach meiner Erkenntnis nicht funktioniert. Der Code bleibt offen.'
 tags:
   - Multi-Agenten
   - Knowledge Graph
@@ -9,7 +9,7 @@ tags:
   - Open Source
 techStack:
   ['Flask', 'Python 3.14', 'Vue 3', 'TypeScript', 'Neo4j', 'Redis', 'OASIS / CAMEL', 'Ollama']
-role: 'Maintainer, Architekturentscheidungen & Betrieb'
+role: 'Maintainer bis zur Einstellung, Architekturentscheidungen & Betrieb'
 meinTeil: 'Ich habe Agora ab dem Fork vom 21.04.2026 als Maintainer weitergeführt und über Evidence-Gating, API-Verträge, Frontend-Umbau und Betrieb entschieden. Den Umbau auf Neo4j und Ollama hat Nik in MiroFish-Offline gemacht.'
 frameLabel: 'Simulationsfeed · erfundener Fall Lindenhafen'
 heroImage: ../../assets/projects/agora-simulation-feed.webp
@@ -24,11 +24,11 @@ schild: Eingestellt
 
 ## Was das ist
 
-Agora ist ein Probe-Raum für Entscheidungen. Man lädt Dokumente hoch und stellt eine Frage, zum Beispiel: Wie reagieren die Beteiligten auf einen Pilotversuch mit kostenlosen Stadtbussen am Samstag? Simulierte Beteiligte diskutieren das, und der Bericht am Ende trennt, was in den Quellen steht, was nur vermutet wird und wo Daten fehlen.
+Agora war als Probe-Raum für Entscheidungen gedacht und ist [inzwischen eingestellt](#stand-eingestellt). Man lädt Dokumente hoch und stellt eine Frage, zum Beispiel: Wie reagieren die Beteiligten auf einen Pilotversuch mit kostenlosen Stadtbussen am Samstag? Simulierte Beteiligte diskutieren das, und der Bericht am Ende trennt, was in den Quellen steht, was nur vermutet wird und wo Daten fehlen.
 
 Das Bild oben zeigt so einen Lauf. Der Fall „Lindenhafen“ ist erfunden, alle Namen auch. Beiträge im Feed tragen den Marker `SIM`, weil sie synthetisch sind.
 
-Das Problem dahinter: Entscheidungen scheitern seltener an fehlenden Daten als an ungeprüften Annahmen darüber, wie andere reagieren. Teams testen ihre Botschaften in der eigenen Blase, Konfliktlinien zeigen sich erst im Rollout, und echte Marktforschung ist teuer und kommt spät. Agora soll das billige, schnelle Vorspiel davor sein, um Hypothesen zu schärfen. Ein Ersatz für Interviews ist es nicht, und es sagt kein menschliches Verhalten voraus. Personas und Simulation sind Modellausgaben.
+Das Problem dahinter: Entscheidungen scheitern seltener an fehlenden Daten als an ungeprüften Annahmen darüber, wie andere reagieren. Teams testen ihre Botschaften in der eigenen Blase, Konfliktlinien zeigen sich erst im Rollout, und echte Marktforschung ist teuer und kommt spät. Agora sollte das billige, schnelle Vorspiel davor sein, um Hypothesen zu schärfen. Ein Ersatz für Interviews ist es nicht, und es sagt kein menschliches Verhalten voraus. Personas und Simulation sind Modellausgaben.
 
 ## Wie es gebaut ist
 
@@ -64,7 +64,7 @@ Die Grundidee mit Dokumenten, Wissensgraph, Personas, Simulation und Report-Agen
 
 ## Mein Teil
 
-Seit dem 21. April 2026 führe ich Agora als Maintainer weiter. Das habe ich seitdem entschieden und verantwortet:
+Ab dem 21. April 2026 habe ich Agora als Maintainer weitergeführt, bis zur Einstellung. Das habe ich in der Zeit entschieden und verantwortet:
 
 - die Report-Erzeugung, neu und mit Evidence-Gating (ADR-0002; als Autoren nennt das Dokument mich und Claude Opus 4.7)
 - API-Verträge in Pydantic mit Schema-Gates
@@ -78,20 +78,20 @@ Dazu kommen Entscheidungen gegen etwas. Der Zufallsstart (`random_seed`) bleibt 
 
 Nicht von mir sind der Umbau von Zep Cloud auf Neo4j und Ollama und die englische Übersetzung des Frontends. Das stammt aus MiroFish-Offline.
 
-Die Umsetzung läuft mit KI-Coding-Agenten. Das Repo führt `AGENTS.md` und `CLAUDE.md`, und Commits tragen teils einen `Co-Authored-By`-Trailer von Claude. Wie groß der Anteil ist, steht im Git-Verlauf.
+Die Umsetzung lief mit KI-Coding-Agenten. Das Repo führt `AGENTS.md` und `CLAUDE.md`, und Commits tragen teils einen `Co-Authored-By`-Trailer von Claude. Wie groß der Anteil ist, steht im Git-Verlauf.
 
-## Stand: abgeschlossenes Experiment
+## Stand: eingestellt
 
-Normale Sprachmodelle haben den Ansatz inzwischen für mich überholt, der Aufwand lohnt sich nicht mehr. Agora bleibt als Beta mit offenen Punkten stehen, eine 1.0 plane ich nicht. Die folgende Liste zeigt das Agora-Repo am 13. Oktober 2026.
+Ich habe Agora eingestellt. Nach meiner Erkenntnis funktioniert es nicht. Das Projekt bleibt als Beta mit offenen Punkten stehen, eine 1.0 wird es nicht geben. Die folgende Liste zeigt das Agora-Repo am 13. Oktober 2026.
 
 - Die Datei `VERSION` steht auf 0.9.8, getaggt ist bisher nur v0.9.7. Eine 1.0-Freigabe gibt es nicht.
-- Der Abnahmetest vom 9. Oktober 2026 auf meiner eigenen Produktivinstanz ist nicht bestanden. Ein erfundener Fall kam bis zur Simulation, der Bericht blieb unvollständig und ohne Text (18 statt der verlangten 20 Personas). Die Fixes sind seit dem 10. Oktober drin, der erneute Lauf steht aus.
-- Es gibt keinen Nachweis, dass der Ablauf gegen eine einfache Single-Prompt-Baseline etwas bringt. Der Vergleich ist geplant (#1662, #1674, #1240), aber nicht gemacht.
+- Der Abnahmetest vom 9. Oktober 2026 auf meiner eigenen Produktivinstanz ist nicht bestanden. Ein erfundener Fall kam bis zur Simulation, der Bericht blieb unvollständig und ohne Text (18 statt der verlangten 20 Personas). Die Fixes sind seit dem 10. Oktober drin, der erneute Lauf stand da noch aus.
+- Es gibt keinen Nachweis, dass der Ablauf gegen eine einfache Single-Prompt-Baseline etwas bringt. Der Vergleich war geplant (#1662, #1674, #1240), gemacht ist er nicht.
 - Keine Reproduzierbarkeitsgarantie. Manifest und Replay halten Prompts, Eingabe-Hashes und Routen fest, identische Modellausgaben garantieren sie nicht.
 - Das Release-Gate #1670 (Image-Scan für den optionalen Supabase-Stack) ist rot, 399 High-Befunde stehen befristet als Ausnahme.
 - Offen sind der formale Cutover sowie Installation und Restore auf einem frischen Host (#1592, #766).
 - Der Showcase-Lauf (Referenzlauf 8, 25. September 2026, 24 Runden) endete mit 2 validierten Claims, 31 Hypothesen und 6 Datenlücken. Fünf Abschnitte scheiterten an LLM-Fehlern und bleiben als Lücken stehen.
-- Agora ist Single-User, kein SaaS und ohne Team- oder Rollenverwaltung vor 1.0.
+- Agora ist Single-User, kein SaaS und ohne Team- oder Rollenverwaltung.
 - Lokal betreibbar ist es mit Ollama, Neo4j und Redis. Ein dokumentierter Referenzlauf rein lokal fehlt.
 
 Zur Einordnung der Qualität: Auf `main` sind (Stand 20. Oktober 2026) 18 Required Checks eingerichtet. Der automatisch erzeugte Zähler in `docs/STATUS.md` nennt 10.962 gesammelte Backend-Tests und 331 Frontend-Testdateien, als Snapshot und nicht exakt.
@@ -102,4 +102,4 @@ Der Testfall enthielt seine eigenen Antworten. Im Referenzlauf vom 11. August 20
 
 Bessere Prosa heißt nicht bessere Herkunft. Die Repo-Doku fasst einen weiteren Referenzlauf so zusammen: „Strongest prose, worst provenance“. Ein stärkeres Schreibmodell argumentiert überzeugender und erfindet überzeugendere Quellenverweise, solange nichts prüft.
 
-Mehr Fehlergeschichten stehen im Beitrag [500 Stunden Agora](/blog/agora-mirofish-fork-local-first/). Den aktuellen Stand beschreibt [docs/STATUS.md](https://github.com/arn0ld87/agora/blob/main/docs/STATUS.md) im Repo genauer als dieser Eintrag.
+Mehr Fehlergeschichten stehen im Beitrag [500 Stunden Agora](/blog/agora-mirofish-fork-local-first/). Den letzten technischen Stand beschreibt [docs/STATUS.md](https://github.com/arn0ld87/agora/blob/main/docs/STATUS.md) im Repo genauer als dieser Eintrag.

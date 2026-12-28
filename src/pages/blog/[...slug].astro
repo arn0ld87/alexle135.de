@@ -34,13 +34,15 @@ if (!post || !isPublishedBlogPost(post)) {
 const { Content, headings } = await render(post);
 const hasToc = tocHeadings(headings).length > 0;
 
-const formattedDate = post.data.publishedAt
-  ? new Intl.DateTimeFormat('de-DE', {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).format(new Date(post.data.publishedAt))
-  : null;
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('de-DE', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+const { publishedAt, updatedAt } = post.data;
+const showUpdated = updatedAt && (!publishedAt || updatedAt > publishedAt);
 
 const readingTime = getReadingTime(post);
 const isFeature = post.data.layout === 'feature';
@@ -135,8 +137,10 @@ const schemas = {
       </p>
 
       <p class="ds-fact">
-        {formattedDate && <time datetime={post.data.publishedAt?.toISOString()}>{formattedDate}</time>}
-        {formattedDate && ' · '}{readingTime} · {post.data.format || 'Artikel'}
+        Von <a href="/ueber-mich/" rel="author" class="underline decoration-[color:var(--accent)] underline-offset-4">Alexander Schneider</a>
+        {publishedAt && <> · <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time></>}
+        {showUpdated && <> · Aktualisiert am <time datetime={updatedAt.toISOString()}>{formatDate(updatedAt)}</time></>}
+        {' · '}{readingTime} · {post.data.format || 'Artikel'}
       </p>
 
       {post.data.tags && post.data.tags.length > 0 && (

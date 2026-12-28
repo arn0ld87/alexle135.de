@@ -28,14 +28,14 @@ E3.3 trägt diese Dateinamen in die Projektseite ein. `titelkarte-8558534e.jpg` 
 
 ## Staffel 2
 
-Der Master `linux-krimi-s2-trailer_master.mp4` (1920×1080, 30 fps, 71 s, mit Sprache) liegt auf gns3 unter `~/assets/linux-krimi/trailer-s2/` und kommt nicht ins Repo (ADR 0003). Kodiert mit denselben Befehlen wie oben, nur Titelkarte und OG-Bild aus dem Frame bei 67 s (die Schlusskarte). Die Untertitel `untertitel-076b19d3.vtt` stammen unverändert aus der Lieferung (`sprechertext.vtt`).
+Der Master `linux-krimi-s2-trailer_master.mp4` (1920×1080, 30 fps, 71 s, mit Sprache) liegt auf gns3 unter `~/assets/linux-krimi/trailer-s2/` und kommt nicht ins Repo (ADR 0003). Kodiert mit denselben Befehlen wie oben, nur Titelkarte und OG-Bild aus dem Frame bei 67 s (die Schlusskarte). Beide wurden am 28.12.2026 retuschiert: Die Zeile mit der Episodenzahl ist entfernt, weil sie veraltet war. Die Untertitel `untertitel-076b19d3.vtt` stammen unverändert aus der Lieferung (`sprechertext.vtt`).
 
 | Datei                        | Größe   |
 | ---------------------------- | ------- |
 | `trailer-1080-0a602062.mp4`  | 3655 KB |
 | `trailer-720-89a712a0.mp4`   | 2266 KB |
-| `titelkarte-1d372779.jpg`    | 100 KB  |
-| `titelkarte-og-65a03034.jpg` | 31 KB   |
+| `titelkarte-b62674e8.jpg`    | 106 KB  |
+| `titelkarte-og-fd7f7d14.jpg` | 25 KB   |
 | `untertitel-076b19d3.vtt`    | 2 KB    |
 
 Das WebP-Hero `linux-krimi-staffel-2-titelkarte.webp` (1600×900) liegt in `src/assets/projects/`.

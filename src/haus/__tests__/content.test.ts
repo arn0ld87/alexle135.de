@@ -93,8 +93,8 @@ describe('buildStations', () => {
       buildStations(buildArticles(ids.map((id) => post(id)))).find(({ id }) => id === 'proxmox')!
         .links;
     expect(links([])).toEqual([]);
-    expect(links(['proxmox-homelab'])).toEqual([
-      { label: 'Artikel lesen', href: '/blog/proxmox-homelab/' },
+    expect(links(['selfhosted-setup-2025-ohne-google'])).toEqual([
+      { label: 'Artikel lesen', href: '/blog/selfhosted-setup-2025-ohne-google/' },
     ]);
   });
 

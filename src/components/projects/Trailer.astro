@@ -6,12 +6,16 @@ interface Props {
   untertitel?: string;
   titel: string;
   textfassung: string[];
+  /** Adresse der eigenen Trailer-Seite; nur auf der Projektseite gesetzt. */
+  seite?: string;
+  class?: string;
 }
 
-const { src, srcKlein, poster, untertitel, titel, textfassung } = Astro.props;
+const { src, srcKlein, poster, untertitel, titel, textfassung, seite, class: abstand = 'mb-20' } =
+  Astro.props;
 ---
 
-<figure id="trailer" class="mb-20">
+<figure id="trailer" class={abstand}>
   <video
     controls
     playsinline
@@ -34,4 +38,5 @@ const { src, srcKlein, poster, untertitel, titel, textfassung } = Astro.props;
       {textfassung.map((zeile) => <li>{zeile}</li>)}
     </ol>
   </details>
+  {seite && <a href={seite} class="ds-textlink">Trailer auf eigener Seite ansehen</a>}
 </figure>

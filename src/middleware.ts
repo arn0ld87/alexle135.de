@@ -6,17 +6,26 @@ import {
   markdownResponse,
   prefersMarkdown,
 } from './lib/agentDiscovery';
+import { legacyRedirectTarget, withTrailingSlash } from './lib/legacyRedirects';
 import { enforceLimit } from './lib/rateLimit';
-import { getSecurityHeaders } from './lib/security-headers';
+import { getSecurityHeaders, isMissionRoute } from './lib/security-headers';
 
 const ADMIN_API_PREFIX = '/api/admin/';
 const ADMIN_PAGE_PREFIX = '/admin';
-const LEGACY_REDIRECTS = new Map<string, string>([
-  ['/kontakt.html', '/kontakt/'],
-  ['/projekte/space-shooter-game/', '/projekte/'],
-  ['/demos/ticket-routing/', '/projekte/ticket-routing/'],
-  ['/projekte/m2-schnittstelle-vortrag/', '/projekte/m2-schnittstelle/'],
-]);
+
+/**
+ * Seiten, die der Server zur Laufzeit rendert, bekommen eine Adresse mit Schrägstrich. Vorab
+ * gebaute Seiten liefert der Node-Adapter vor dieser Middleware aus; dort sorgt das Canonical
+ * im Layout für die einheitliche Form. Admin, API, Healthcheck, die Missions-Apps (eigene CSP je
+ * Pfad in Traefik) und unbekannte Adressen bleiben unberührt.
+ */
+function trailingSlashTarget(pathname: string, method: string, routePattern?: string) {
+  if (method !== 'GET' && method !== 'HEAD') return undefined;
+  if (!routePattern || routePattern === '/404') return undefined;
+  if (/^\/(admin|api|healthz)(\/|$)/.test(pathname) || isMissionRoute(pathname)) return undefined;
+  const target = withTrailingSlash(pathname);
+  return target === pathname ? undefined : target;
+}
 
 function jsonError(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), {
@@ -49,11 +58,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return withSecurityHeaders(context.redirect(target.toString(), 301), pathname);
   }
 
-  const legacyRedirect = LEGACY_REDIRECTS.get(pathname);
-  if (legacyRedirect) {
-    const target = new URL(legacyRedirect, context.url);
-    target.search = context.url.search;
-    return withSecurityHeaders(context.redirect(target.toString(), 301), pathname);
+  const movedTo =
+    legacyRedirectTarget(pathname) ??
+    (context.isPrerendered
+      ? undefined
+      : trailingSlashTarget(pathname, method, context.routePattern));
+  if (movedTo) {
+    // Relatives Ziel: Hinter Traefik kennt die App ihren öffentlichen Host nicht, eine absolute
+    // Adresse zeigte dort auf http://localhost:3000.
+    const location = `${movedTo}${context.url.search}`;
+    return withSecurityHeaders(context.redirect(location, 301), pathname);
   }
 
   const isAdminApi = pathname.startsWith(ADMIN_API_PREFIX);

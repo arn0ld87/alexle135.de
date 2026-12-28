@@ -1,7 +1,8 @@
 ---
 title: 'PostgreSQL Backup-Strategien – pg_dump, Automatisierung & Restore'
-summary: 'Ich hab mal eine Production-Datenbank ohne Backup verloren. Nie wieder. Hier zeig ich dir, wie du PostgreSQL richtig sicherst – automatisiert und getestet.'
+summary: 'Ein Backup zählt erst, wenn der Restore klappt. Hier zeig ich dir, wie du PostgreSQL mit pg_dump sicherst, das Ganze per systemd automatisierst und die Wiederherstellung testest.'
 publishedAt: 2025-12-01
+updatedAt: 2026-12-28
 tags:
   - PostgreSQL
   - Backup
@@ -13,19 +14,11 @@ heroImageAlt: 'Offene Metallschublade mit aufrecht stehenden Festplatten.'
 author: Alexander Schneider
 ---
 
-## Die Geschichte, die ich nie vergessen werde
+## Ein Backup, das keiner testet
 
-Es war ein Freitag. Production-Datenbank. Ein `DROP TABLE` zu viel.
+Ein ausgedachtes Beispiel: Jemand setzt in der Datenbank ein `DROP TABLE` zu viel ab. Halb so wild, das Backup-Script läuft ja jede Nacht. Nur hat nie jemand geprüft, ob sich die Dateien auch wiederherstellen lassen. Beim ersten echten Restore kommt raus: lassen sie sich nicht.
 
-Ich dachte: "Kein Problem, wir haben Backups."
-
-**Wir hatten keine.**
-
-Besser gesagt: Das Backup-Script lief. Aber niemand hatte je geprüft, ob man die Backups auch wiederherstellen kann.
-
-**Ergebnis:** 3 Tage Daten verloren. Kunden sauer. Chef sauer. Ich sauer.
-
-**Seitdem:** Ich teste meine Backups regelmäßig.
+Deshalb hat der Restore-Test in diesem Artikel einen eigenen Abschnitt.
 
 ## Was du brauchst
 
@@ -590,60 +583,116 @@ pg_dump -U postgres -d myapp -t users -t orders > backup.sql
 
 ## Point-in-Time Recovery (Fortgeschritten)
 
+Mit einem Base-Backup und den archivierten WAL-Dateien kommst du zu einem beliebigen Zeitpunkt nach dem Backup zurück, zum Beispiel auf die Minute vor einem falschen `DELETE`. Das geht nur für den ganzen Cluster, also für alle Datenbanken zusammen.
+
+> **Aktualisiert am 28.12.2026.** Hier stand eine Anleitung mit `recovery.conf`. Die Datei gibt es [seit PostgreSQL 12 nicht mehr](https://www.postgresql.org/docs/16/recovery-config.html), und der Server startet nicht, solange sie im Datenverzeichnis liegt.
+
+Die Pfade gelten für PostgreSQL 16 aus Ubuntu 24.04. Bei einer anderen Version ersetzt du die `16`. Grundlage ist das Kapitel [Continuous Archiving and Point-in-Time Recovery](https://www.postgresql.org/docs/16/continuous-archiving.html) der PostgreSQL-Doku.
+
 ### WAL-Archivierung aktivieren
 
+Lege zuerst die Verzeichnisse an. Im WAL-Archiv steht praktisch der gesamte Inhalt deiner Datenbank, deshalb darf nur `postgres` hinein:
+
 ```bash
-# /etc/postgresql/14/main/postgresql.conf
-sudo nano /etc/postgresql/14/main/postgresql.conf
+sudo install -d -o postgres -g postgres -m 0700 /backup/wal_archive /backup/base
 ```
+
+Dann trägst du in `/etc/postgresql/16/main/postgresql.conf` ein:
 
 ```ini
 wal_level = replica
 archive_mode = on
 archive_command = 'test ! -f /backup/wal_archive/%f && cp %p /backup/wal_archive/%f'
+archive_timeout = 60
 ```
+
+`archive_timeout` ist wichtig, wenn auf der Datenbank wenig los ist. PostgreSQL archiviert nur fertige WAL-Dateien. Ohne die Zeile kann die letzte Änderung lange nur auf dem Server selbst liegen.
+
+Neu starten, einen Dateiwechsel erzwingen und nachsehen, ob etwas ankommt:
 
 ```bash
-# WAL-Archiv-Verzeichnis erstellen
-sudo mkdir -p /backup/wal_archive
-sudo chown postgres:postgres /backup/wal_archive
-
-# PostgreSQL neu starten
 sudo systemctl restart postgresql
+sudo -u postgres psql -c "SELECT pg_switch_wal();"
+sleep 5
+sudo -u postgres psql -c "SELECT archived_count, failed_count, last_archived_wal FROM pg_stat_archiver;"
 ```
+
+`archived_count` muss steigen, `failed_count` auf 0 bleiben. Behalte das im Blick: Schlägt das Archivieren dauerhaft fehl, sammelt sich alles in `pg_wal`, bis die Platte voll ist und PostgreSQL stehen bleibt.
+
+Im echten Betrieb gehört `/backup` auf ein anderes Gerät als die Datenbank. Sonst ist nach einem Plattenschaden beides weg.
 
 ### Base-Backup erstellen
 
 ```bash
-# Base-Backup
 sudo -u postgres pg_basebackup -D /backup/base -Ft -z -P
 ```
 
+Das Zielverzeichnis muss leer sein. Heraus kommen `base.tar.gz`, `pg_wal.tar.gz` und ein Manifest. Die Konfiguration unter `/etc/postgresql` ist unter Ubuntu nicht dabei, die musst du extra sichern.
+
 ### Wiederherstellung zu bestimmtem Zeitpunkt
 
+Halte zuerst die Anwendungen an, die auf die Datenbank schreiben. Dann stoppst du PostgreSQL und legst das alte Datenverzeichnis zur Seite. Lösch es nicht: In `pg_wal` können Änderungen liegen, die noch nicht im Archiv sind.
+
 ```bash
-# PostgreSQL stoppen
 sudo systemctl stop postgresql
-
-# Daten-Verzeichnis sichern
-sudo mv /var/lib/postgresql/14/main /var/lib/postgresql/14/main.old
-
-# Base-Backup extrahieren
-sudo -u postgres tar -xzf /backup/base/base.tar.gz -C /var/lib/postgresql/14/main
-
-# recovery.conf erstellen
-sudo -u postgres nano /var/lib/postgresql/14/main/recovery.conf
+sudo mv /var/lib/postgresql/16/main /var/lib/postgresql/16/main.old
 ```
+
+Jetzt kommt das Base-Backup in ein neues, leeres Verzeichnis. Es muss `postgres` gehören und bekommt die Rechte `0700`. Mit offeneren Rechten wie `0755` verweigert der Server den Start:
+
+```bash
+sudo install -d -o postgres -g postgres -m 0700 /var/lib/postgresql/16/main
+sudo -u postgres tar -xzf /backup/base/base.tar.gz -C /var/lib/postgresql/16/main
+```
+
+Kopiere die WAL-Dateien aus dem alten Verzeichnis dazu, damit auch die noch nicht archivierten da sind:
+
+```bash
+sudo -u postgres sh -c 'cp /var/lib/postgresql/16/main.old/pg_wal/0* /var/lib/postgresql/16/main/pg_wal/'
+```
+
+Das Ziel trägst du wieder in `/etc/postgresql/16/main/postgresql.conf` ein:
 
 ```ini
-restore_command = 'cp /backup/wal_archive/%f %p'
-recovery_target_time = '2025-12-01 14:30:00'
+restore_command = 'cp /backup/wal_archive/%f "%p"'
+recovery_target_time = '2026-12-28 14:30:00+01'
+recovery_target_action = 'pause'
 ```
 
+Der Zeitpunkt muss nach dem Ende des Base-Backups liegen. Schreib die Zeitzone dazu, sonst gilt die aus der Konfiguration. Steht einer dieser Werte auch in `postgresql.auto.conf`, gewinnt der Eintrag dort.
+
+Erst eine leere Datei `recovery.signal` im Datenverzeichnis sagt dem Server, dass er wiederherstellen soll:
+
 ```bash
-# PostgreSQL starten
+sudo -u postgres touch /var/lib/postgresql/16/main/recovery.signal
 sudo systemctl start postgresql
 ```
+
+### Prüfen und freigeben
+
+[`recovery_target_action`](https://www.postgresql.org/docs/16/runtime-config-wal.html#GUC-RECOVERY-TARGET-ACTION) legt fest, was am Ziel passiert:
+
+- `pause` hält dort an. Du kannst lesen, aber nicht schreiben. Das ist der Standard.
+- `promote` gibt die Datenbank sofort zum Schreiben frei.
+- `shutdown` fährt den Server herunter. `recovery.signal` bleibt dann liegen.
+
+Mit `pause` kannst du in Ruhe nachsehen, ob die Daten stimmen:
+
+```bash
+sudo -u postgres psql -c "SELECT pg_get_wal_replay_pause_state(), pg_last_xact_replay_timestamp();"
+```
+
+Bei `paused` ist das Ziel erreicht. Startet der Server gar nicht und steht im Log „recovery ended before configured recovery target was reached“, liegt dein Zeitpunkt hinter der letzten vorhandenen Änderung. War der Zeitpunkt zu früh, gib noch nichts frei: PostgreSQL stoppen, eine spätere `recovery_target_time` eintragen, wieder starten. Für einen früheren Zeitpunkt fängst du mit einem leeren Datenverzeichnis und dem Base-Backup an, `main.old` bleibt dabei unangetastet.
+
+Passt alles, beendest du die Wiederherstellung:
+
+```bash
+sudo -u postgres psql -c "SELECT pg_wal_replay_resume();"
+sleep 5
+sudo -u postgres psql -c "SELECT pg_is_in_recovery();"
+```
+
+Steht dort `f`, nimmt die Datenbank wieder Schreibzugriffe an. `recovery.signal` hat der Server selbst entfernt. Nimm die drei Zeilen wieder aus der `postgresql.conf` und mach ein neues Base-Backup in ein eigenes, leeres Verzeichnis. `main.old` löschst du erst, wenn alles läuft und du die Daten geprüft hast.
 
 ## Best Practices
 
@@ -694,10 +743,7 @@ gpg --decrypt backup.sql.gz.gpg | gunzip | psql -U postgres -d myapp
 
 PostgreSQL-Backups sind keine Raketenwissenschaft – aber kritisch.
 
-**Meine Erfahrung:**
-
-- ❌ Ohne Backup: Datenverlust = Katastrophe
-- ✅ Mit automatischem, getestetem Backup: Ruhig schlafen
+Das Script ist schnell eingerichtet. Ob das Backup etwas taugt, weißt du erst nach dem Restore-Test.
 
 **Zeitaufwand Setup:** 1-2 Stunden
 **Schwierigkeitsgrad:** Anfänger-Mittel
@@ -718,4 +764,3 @@ Bei Fragen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
 - [PostgreSQL Backup Documentation](https://www.postgresql.org/docs/current/backup.html)
 - [DigitalOcean PostgreSQL Backup Guide](https://www.digitalocean.com/community/tutorials/how-to-backup-postgresql-databases-on-an-ubuntu-vps)
-- Eigene Praxiserfahrung (2 Jahre PostgreSQL, 1 schmerzhafter Datenverlust)

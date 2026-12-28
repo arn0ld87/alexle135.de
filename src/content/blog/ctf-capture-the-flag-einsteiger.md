@@ -1,8 +1,9 @@
 ---
 title: 'CTF für Einsteiger – Was sind Capture The Flag Challenges?'
-metaDescription: 'Was ist Capture The Flag? Ein Einstieg in CTF-Challenges für Anfänger und erste praktische Aufgaben mit meinen Terminal-Missionen im Browser.'
-summary: 'Du hast von CTF gehört, aber keine Ahnung was das ist? Ich erkläre dir, was Capture The Flag Challenges sind und wie du mit meinen Terminal Missionen deine ersten CTFs löst.'
+metaDescription: 'Was ist Capture The Flag? Ein Einstieg in CTF-Challenges für Anfänger: drei typische Aufgaben, die passenden Linux-Befehle und Plattformen zum Üben.'
+summary: 'Du hast von CTF gehört, aber keine Ahnung was das ist? Ich erkläre dir, was Capture The Flag Challenges sind, wie drei typische Aufgaben aussehen und wo du üben kannst.'
 publishedAt: 2025-12-04
+updatedAt: 2026-12-28
 tags:
   - CTF
   - Linux
@@ -38,11 +39,11 @@ CTFs sind der Grund, warum viele Security-Experten so gut sind. Du lernst:
 
 Und das Beste: **Es macht Spaß.** Das Gefühl, wenn du nach langer Suche endlich die Flag findest, ist unbezahlbar.
 
-## Meine CTF-Missionen für Einsteiger
+## Drei typische Aufgaben
 
-In [Terminal Missionen](/projekte/terminal-missionen/app/) habe ich drei CTF-Challenges eingebaut, die perfekt für den Einstieg sind:
+Die drei Aufgaben gab es früher als Missionen in meinem Browser-Terminal. In der heutigen Fassung sind sie nicht mehr drin. Als Beispiele taugen sie trotzdem, weil dir solche Muster in Einsteiger-CTFs ständig begegnen.
 
-### 🔍 Hidden Treasure Hunt (15 Min)
+### 🔍 Versteckte Dateien
 
 **Die Story:** Ein Admin hat ein Passwort versteckt. Finde es!
 
@@ -67,7 +68,7 @@ echo "U3VwZXJTZWNyZXQxMjM=" | base64 -d
 
 **Schwierigkeit:** ⭐⭐ Mittel (perfekt zum Einstieg)
 
-### 🔎 Log Detective (20 Min)
+### 🔎 Logs auswerten
 
 **Die Story:** Ein Server wurde gehackt. Analysiere die Logs und finde den Angreifer!
 
@@ -92,7 +93,7 @@ awk '{print $1}' access.log | sort | uniq -c | sort -rn
 
 **Schwierigkeit:** ⭐⭐⭐ Fortgeschritten
 
-### 🔐 Privilege Escalation Puzzle (25 Min)
+### 🔐 Rechte ausweiten
 
 **Die Story:** Du bist User "bob" ohne sudo. Erlange Root-Rechte!
 
@@ -145,9 +146,10 @@ Die besten CTF-Player sind nicht die Klügsten, sondern die Hartnäckigsten. Man
 
 ### Für Anfänger:
 
-- **[Terminal Missionen](/projekte/terminal-missionen/app/):** Meine CTFs im Browser, keine Installation nötig
 - **[OverTheWire Bandit](https://overthewire.org/wargames/bandit/):** Der Klassiker für SSH-Einsteiger
 - **[PicoCTF](https://picoctf.org/):** CTFs speziell für Schüler und Studenten
+
+Kein CTF, aber verwandt: In meinem [Linux-Krimi](/projekte/terminal-missionen/) untersuchst du einen Server, auf dem nachts Dateien verschwinden. Du prüfst Logins, liest eine Git-Historie und findest einen Cronjob, alles in einem echten Alpine Linux im Browser.
 
 ### Für Fortgeschrittene:
 
@@ -157,11 +159,7 @@ Die besten CTF-Player sind nicht die Klügsten, sondern die Hartnäckigsten. Man
 
 ## Jetzt loslegen
 
-Genug Theorie. Starte mit der "Hidden Treasure Hunt" Mission – in 15 Minuten hast du dein erstes CTF gelöst.
-
-[→ Hidden Treasure Hunt starten](/projekte/terminal-missionen/app/)
-
-Wenn du stecken bleibst: Klick auf "Brauchst du einen Hinweis?" – die Mission gibt dir Tipps, ohne die Lösung zu verraten.
+Genug Theorie. Fang mit [OverTheWire Bandit](https://overthewire.org/wargames/bandit/) an. In den ersten Leveln liest du Dateien mit komischen Namen und suchst versteckte, also genau das aus der ersten Aufgabe oben.
 
 ---
 

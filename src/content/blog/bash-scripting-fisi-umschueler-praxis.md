@@ -1,8 +1,9 @@
 ---
 title: 'Bash-Scripting für FISI: 5 praktische Scripts die Zeit sparen'
 summary: 'Keine Theorie: 5 fertige Bash-Scripts für FISI-Umschüler, die du sofort nutzen kannst. Von Backup bis Log-Analyse – Copy & Paste ready.'
-tldr: 'Fünf Bash-Scripts, die ich im Umschulungs-Alltag selbst nutze: tägliches Backup mit rsync, Log-Suche nach Fehlern, Service-Monitor mit Alert, Disk-Usage-Check und ein Setup-Helper für frische Ubuntu-VMs. Copy-paste-fertig, kommentiert, inklusive der Stolpersteine, die ich selbst eingesammelt habe.'
+tldr: 'Fünf kommentierte Bash-Scripts aus dem Umschulungs-Alltag: Backup mit Rotation als tar.gz, System-Check, Log-Analyse, Docker-Container-Verwaltung und ein SSH-Verbindungs-Manager. Dazu Tipps zu Fehlerbehandlung, Debugging und ShellCheck.'
 publishedAt: 2025-11-21
+updatedAt: 2026-12-28
 tags: ['Bash', 'Linux', 'FISI', 'Automatisierung', 'Scripts']
 heroImage: ../../assets/blog/motiv-terminal.webp
 heroImageAlt: 'Ausgeschaltetes altes Röhrenterminal mit Tastatur auf einer dunklen Werkbank.'
@@ -695,7 +696,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 ## Fazit: Bash macht dich effizienter
 
-Diese 5 Scripts sparen mir **~2 Stunden pro Woche**:
+Diese 5 Scripts nehmen mir Handarbeit ab:
 
 - ✅ Backups automatisiert
 - ✅ System-Checks ohne manuelle Arbeit
@@ -712,4 +713,4 @@ Diese 5 Scripts sparen mir **~2 Stunden pro Woche**:
 **Welches Script nutzt du zuerst?**
 Schreib mir deine Erfahrungen: [schneider@alex-schneider.dev](mailto:schneider@alex-schneider.dev)
 
-**Weiterlesen:** [IT-Automatisierung für kleine Unternehmen: 5 Prozesse](/blog/it-automatisierung-kleine-unternehmen/) und der [Automatisierungs-ROI-Rechner](/projekte/roi-rechner/), um den Nutzen eines Scripts zu beziffern.
+**Weiterlesen:** Der [Automatisierungs-ROI-Rechner](/projekte/roi-rechner/) hilft, den Nutzen eines Scripts zu beziffern.
