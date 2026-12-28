@@ -196,6 +196,15 @@ describe('Staffel 2, Episode 2: Skripte und Bildbeleg', () => {
     expect(new Set(cron.map((z) => z.split(' ')[1]))).toEqual(new Set(['timo', 'nadia', 'margit']));
   });
 
+  it('startet den Prozess, bevor Cron seine Zeile kennt', () => {
+    const start = episode2.setup.indexOf('setsid su -s /bin/sh abgleich');
+    const laeuft = episode2.setup.indexOf("fehler 'Der Prozess läuft nicht.'");
+    const cron = episode2.setup.indexOf('crontab -u abgleich - <');
+    expect(start).toBeGreaterThan(-1);
+    expect(laeuft).toBeGreaterThan(start);
+    expect(cron).toBeGreaterThan(laeuft);
+  });
+
   it('erlaubt azubi nur feste sudo-Argumente für den Wiedergänger', () => {
     expect(episode2.einsatzrahmen.sudoBefehle).toEqual(SUDO_BEFEHLE);
     expect(SUDO_BEFEHLE).toEqual([

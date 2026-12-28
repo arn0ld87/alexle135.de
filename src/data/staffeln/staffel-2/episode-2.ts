@@ -115,6 +115,10 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x ${PROZESS} >/dev/null || break; sleep
 printf '%s\n' '#!/bin/sh' ${sh('# Abgleich der Lagerliste mit der Buchhaltung (fiktive Uebungsdaten)')} 'while :; do sleep 30; done' > "$tmp/abgleich"
 install -d -o root -g root -m 0755 /usr/local/sbin
 install -o root -g root -m 0755 "$tmp/abgleich" ${sh(SKRIPT)}
+# Erst der Prozess, dann die Cron-Zeile: Sonst startet Cron bei einem Minutenwechsel einen zweiten.
+setsid su -s /bin/sh ${DIENST} -c ${sh(SKRIPT)} </dev/null >/dev/null 2>&1 &
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do pgrep -x ${PROZESS} >/dev/null && break; sleep 0.5; done
+pgrep -x ${PROZESS} >/dev/null || fehler 'Der Prozess läuft nicht.'
 printf '%s\n' ${sh(CRON_ZEILE)} > "$tmp/cron"
 crontab -u ${DIENST} - < "$tmp/cron"
 touch -d ${sh(ZEIT_CRON)} ${sh(CRONTAB)}
@@ -124,9 +128,6 @@ touch -d ${sh(ZEIT_JOURNAL)} ${sh(JOURNAL)}
 pgrep -x crond >/dev/null || crond -c /etc/crontabs
 for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x crond >/dev/null && break; sleep 0.5; done
 pgrep -x crond >/dev/null || fehler 'crond startet nicht.'
-setsid su -s /bin/sh ${DIENST} -c ${sh(SKRIPT)} </dev/null >/dev/null 2>&1 &
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do pgrep -x ${PROZESS} >/dev/null && break; sleep 0.5; done
-pgrep -x ${PROZESS} >/dev/null || fehler 'Der Prozess läuft nicht.'
 [ "$(stat -c '%U:%G:%a' ${sh(CRONTAB)})" = root:root:600 ] || fehler 'Die Cron-Liste hat falsche Rechte.'
 [ "$(stat -c '%U:%G:%a' ${sh(JOURNAL)})" = root:root:644 ] || fehler 'Das Journal hat falsche Rechte.'
 exit 0
