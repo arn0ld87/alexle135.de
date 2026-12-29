@@ -42,6 +42,7 @@ landingpage:
   titel: 'Linux lernen im Browser: ein Krimi im echten Terminal'
   beschreibung: 'Linux lernen ohne Installation: Du löst einen Fall in einem echten Alpine Linux, direkt im Browser. Acht Episoden, kostenlos, ohne Konto.'
   einstieg: 'Du übernimmst einen Linux-Server, auf dem nachts etwas aufräumt, das keiner bestellt hat. Den Fall löst du mit echten Befehlen in einem echten Alpine Linux. Es läuft im Browser, ohne Installation und ohne Konto.'
+  starthinweis: 'Am besten spielst du am Rechner mit Tastatur. Der Start lädt rund 16 MB, am Handy also besser im WLAN.'
 appUrl: '/projekte/terminal-missionen/app/'
 appLabel: 'Ersten Tag starten'
 objekt: besen
