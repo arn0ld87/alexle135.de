@@ -1407,4 +1407,31 @@ describe('ErmittlungApp: Schrittart ablesen', () => {
     expect(feld()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Antworten' })).toBeEnabled();
   });
+
+  // Der Gast bricht eine Sekunde vor der Seite ab (`timeout -k 2`: 124, hart beendet 137).
+  it.each([124, 137])(
+    'hält eine abgebrochene Prüfung (exit %i) nicht für eine falsche Antwort',
+    async (exitCode) => {
+      await starteAblesen(exitCode);
+      await antworte('02:30');
+      await waitFor(() =>
+        expect(pagerText()).toContain(
+          'Die Antwort konnte gerade nicht geprüft werden. Versuch es gleich noch einmal.'
+        )
+      );
+      expect(pagerText()).not.toContain('Das passt nicht zu dem, was das System zeigt.');
+      expect(pagerText()).not.toContain('Erledigt: Lies die Lücke ab');
+      expect(feld()).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Antworten' })).toBeEnabled();
+    }
+  );
+
+  // Eine Prüfung darf auch mit anderen Codes als 1 ablehnen, etwa 2 nach einem Vergleichsfehler.
+  it('wertet einen anderen Exit-Code weiter als falsche Antwort', async () => {
+    await starteAblesen(2);
+    await antworte('03:00');
+    await waitFor(() =>
+      expect(pagerText()).toContain('Das passt nicht zu dem, was das System zeigt.')
+    );
+  });
 });

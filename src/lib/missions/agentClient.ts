@@ -17,9 +17,15 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>;
 };
 
+/** So lange hält ein überfälliger Lauf den nächsten höchstens auf, falls der Agent nie antwortet. */
+export const RUECKSTAND_MAX_MS = 60_000;
+
 export class AgentClient {
   private readonly parser = createAgentParser();
   private readonly pending = new Map<string, Pending>();
+  // Läufe, die hier ihr Zeitlimit überschritten haben, im Gast aber noch nicht abgeschlossen sind.
+  private readonly ueberfaellig = new Set<string>();
+  private wartende: (() => void)[] = [];
   private counter = 0;
 
   constructor(private readonly send: (line: string) => void) {}
@@ -28,12 +34,41 @@ export class AgentClient {
     for (const message of this.parser.push(chunk)) this.dispatch(message);
   }
 
+  /**
+   * Führt ein Skript im Gast aus. Ist ein früherer Lauf dort noch überfällig, wartet dieser, bis der
+   * Gast ihn abgeschlossen hat; das Zeitlimit zählt erst ab dem Senden. Sonst stauen sich die Läufe
+   * im Gast, bremsen einander, und keiner wird mehr rechtzeitig fertig.
+   */
   run(script: string, timeoutMs = 30_000): Promise<AgentResult> {
+    if (this.ueberfaellig.size === 0) return this.sendeLauf(script, timeoutMs);
+    return this.gastFrei().then(() => this.sendeLauf(script, timeoutMs));
+  }
+
+  private sendeLauf(script: string, timeoutMs: number): Promise<AgentResult> {
     const id = this.nextId();
     // Der Gast bricht eine Sekunde früher ab, als wir warten: Ein hängender Lauf blockiert den
     // Agenten nie länger, als die Antwort noch jemanden interessiert.
     const guestSeconds = Math.max(1, Math.floor(timeoutMs / 1000) - 1);
-    return this.request(id, encodeRun(id, script, guestSeconds), timeoutMs);
+    return this.request(id, encodeRun(id, script, guestSeconds), timeoutMs, () =>
+      this.ueberfaellig.add(id)
+    );
+  }
+
+  private gastFrei(): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => this.rueckstandVorbei(), RUECKSTAND_MAX_MS);
+      this.wartende.push(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+
+  private rueckstandVorbei(): void {
+    this.ueberfaellig.clear();
+    const wartende = this.wartende;
+    this.wartende = [];
+    for (const weiter of wartende) weiter();
   }
 
   /** Antwort an `mission` in der VM (FIFO), ohne Prozessstart im Agenten. */
@@ -85,10 +120,16 @@ export class AgentClient {
     return `m${this.counter}`;
   }
 
-  private request(id: string, line: string, timeoutMs: number): Promise<AgentResult> {
+  private request(
+    id: string,
+    line: string,
+    timeoutMs: number,
+    beiZeitlimit?: () => void
+  ): Promise<AgentResult> {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
+        beiZeitlimit?.();
         reject(new Error(`Agent-Timeout (${id})`));
       }, timeoutMs);
       this.pending.set(id, { resolve, reject, timer });
@@ -97,7 +138,12 @@ export class AgentClient {
   }
 
   private dispatch(message: AgentMessage): void {
-    if (message.type === 'hello' || message.id === null) return;
+    // HELLO: Der Agent ist neu gestartet, seine alten Läufe antworten nicht mehr.
+    if (message.type === 'hello') return this.rueckstandVorbei();
+    if (message.id === null) return;
+    if (this.ueberfaellig.delete(message.id) && this.ueberfaellig.size === 0) {
+      this.rueckstandVorbei();
+    }
     const entry = this.pending.get(message.id);
     if (!entry) return;
     this.pending.delete(message.id);
