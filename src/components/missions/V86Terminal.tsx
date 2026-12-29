@@ -9,6 +9,7 @@ import { createPromptDelivery } from '../../lib/missions/promptDelivery';
 import { MISSION_ASSET_BASE, missionAssetUrl } from '../../lib/missions/missionAssets';
 import type { MissionCommand, MissionReply } from '../../lib/missions/missionTypes';
 import { TERMINAL_TAB_HINWEIS, createTabExitHandler } from '../../lib/missions/terminalTabExit';
+import { TERMINAL_FLAECHE } from '../../lib/missions/terminalFlaeche';
 import { readTerminalTheme } from '../../lib/missions/terminalTheme';
 import {
   terminalBeschaeftigt,
@@ -281,7 +282,11 @@ export default function V86Terminal({
         </button>
       </div>
       <div className="relative min-h-0 flex-1">
-        <div ref={termRef} data-testid="v86-terminal" className="absolute inset-0 p-2" />
+        <div
+          ref={termRef}
+          data-testid="v86-terminal"
+          className={spiel ? TERMINAL_FLAECHE : 'absolute inset-0 p-2'}
+        />
         {spiel ? (
           <VmZustand phase={phase} />
         ) : (
