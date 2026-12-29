@@ -43,6 +43,7 @@ landingpage:
   titel: 'Ein Linux-Krimi · Staffel 2 · Rechenwerk Ostwind'
   beschreibung: 'Linux-Krimi zum Selberspielen: Du sicherst Belege in einem echten Alpine Linux und beweist, wer lügt. Im Browser oder als App für Mac und Windows.'
   einstieg: 'Du prüfst die Server der Rechenwerk Ostwind GmbH, findest die Spuren eines Eindringlings und beweist mit gesicherten Belegen, wer es war. In einem echten Linux, im Browser oder als App.'
+  starthinweis: 'Am besten spielst du am Rechner mit Tastatur. Der Start dauert etwa eine halbe Minute, bei Episode 2 und 4 auch zwei Minuten.'
   nebenlink:
     label: 'Als App laden'
     href: '#als-app-laden'
