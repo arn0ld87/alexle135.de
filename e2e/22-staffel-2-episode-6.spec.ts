@@ -105,7 +105,8 @@ async function schreibeInNano(
   await page.getByTestId('v86-terminal').click({ position: { x: 30, y: 30 } });
   await page.keyboard.type('rm -f ~/belege/zeitfolge.txt; nano ~/belege/zeitfolge.txt');
   await page.keyboard.press('Enter');
-  await expect(rows(page)).toContainText('GNU nano', { timeout: 60_000 });
+  // Schmal lässt nano seinen Namen im Kopf weg, die Tastenzeile unten bleibt.
+  await expect(rows(page)).toContainText('Exit', { timeout: 60_000 });
   for (const zeile of zeilen) {
     await page.keyboard.type(zeile);
     await page.keyboard.press('Enter');
