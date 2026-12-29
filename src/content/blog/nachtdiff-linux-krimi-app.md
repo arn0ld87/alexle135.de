@@ -85,7 +85,7 @@ Die App hat drei Vorteile. Sie braucht nach dem Download kein Internet mehr, sie
 
 <!-- STAND BROWSERFASSUNG: Absatz anpassen, sobald im Browser weitere Episoden laufen. -->
 
-Stand Dezember 2026 laufen im Browser Episode 0 bis 5. Die App hat schon die ganze Staffel. Episode 0 erzählt dort einen anderen Fall, du kannst also beide spielen.
+Die ganze Staffel, Episode 0 bis 7, läuft auch im Browser. Die App brauchst du dafür also nicht, sie spielt aber ohne Internet und mit gesprochenen Einsätzen. Episode 0 erzählt dort einen anderen Fall, du kannst also beide spielen.
 
 ## Laden und starten
 
