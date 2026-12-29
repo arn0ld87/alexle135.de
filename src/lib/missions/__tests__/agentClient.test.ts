@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AgentClient } from '../agentClient';
+import { AgentClient, RUECKSTAND_MAX_MS } from '../agentClient';
 import { encodeBase64 } from '../agentProtocol';
 
 /** Zustand eines Versprechens, ohne darauf zu warten (ein Hänger soll rot werden, nicht blockieren). */
@@ -115,5 +115,58 @@ describe('AgentClient', () => {
     await vi.advanceTimersByTimeAsync(150);
     client.feed('RES m2 0 -\n');
     await expect(ready).resolves.toBeUndefined();
+  });
+
+  // Staffel 2, Episode 3: Nach Zeitlimits schickte die Seite weiter Läufe, der Gast kam nicht nach.
+  describe('Rückstau im Gast', () => {
+    /** Client, dessen erster Lauf (m1) hier schon abgelaufen ist, im Gast aber noch arbeitet. */
+    async function mitUeberfaelligem() {
+      const sent: string[] = [];
+      const client = new AgentClient((line) => sent.push(line));
+      const erster = expect(client.run('sleep 99', 1000)).rejects.toThrow('Timeout');
+      await vi.advanceTimersByTimeAsync(1000);
+      await erster;
+      return { client, sent, laeufe: () => sent.filter((zeile) => zeile.startsWith('RUN ')) };
+    }
+
+    it('schickt nach einem Zeitlimit erst weiter, wenn der Gast den alten Lauf beendet hat', async () => {
+      const { client, laeufe } = await mitUeberfaelligem();
+      const naechster = client.run('true', 1000);
+      const zustand = beobachte(naechster);
+      // Das Zeitlimit des wartenden Laufs zählt noch nicht.
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(laeufe()).toHaveLength(1);
+      expect(zustand()).toBe('offen');
+
+      client.feed('RES m1 124 -\n');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(laeufe()).toHaveLength(2);
+      client.feed(`RES m2 0 ${encodeBase64('fertig')}\n`);
+      await expect(naechster).resolves.toEqual({ exitCode: 0, output: 'fertig' });
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('hält Antworten an `mission` nicht auf', async () => {
+      const { client, sent } = await mitUeberfaelligem();
+      void client.reply('r1x1', { exitCode: 0, text: 'ok' }).catch(() => {});
+      expect(sent.at(-1)).toMatch(/^REPLY /);
+    });
+
+    it('wartet nicht ewig auf einen Agenten, der nie antwortet', async () => {
+      const { client, laeufe } = await mitUeberfaelligem();
+      void client.run('true', 1000).catch(() => {});
+      await vi.advanceTimersByTimeAsync(RUECKSTAND_MAX_MS - 1);
+      expect(laeufe()).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(laeufe()).toHaveLength(2);
+    });
+
+    it('schickt sofort weiter, wenn der Agent neu gestartet ist', async () => {
+      const { client, laeufe } = await mitUeberfaelligem();
+      void client.run('true', 1000).catch(() => {});
+      client.feed('HELLO 1\n');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(laeufe()).toHaveLength(2);
+    });
   });
 });
