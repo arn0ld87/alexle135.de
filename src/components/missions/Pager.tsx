@@ -9,7 +9,7 @@
 // Nachricht und Knopf „Verlauf“; der Verlauf liegt als Overlay darunter und schiebt nichts. In
 // schmalen Fenstern steht der ganze Auftrag in einem kleinen Scrollbereich, der nach dem Tippen
 // bei „Schritt n“ stehen bleibt: Gekürzt wäre dort nur der Anfang der Begrüßung zu lesen.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { fokusImTerminal } from '../../lib/missions/terminalFokus';
 import {
   MS_PAUSE,
@@ -40,22 +40,25 @@ function reducedMotion(): boolean {
 
 const BREIT_QUERY = '(min-width: 760px)';
 
-const istBreit = (): boolean =>
-  typeof window.matchMedia !== 'function' || window.matchMedia(BREIT_QUERY).matches;
+const breiteListe = (): MediaQueryList | undefined =>
+  typeof window.matchMedia === 'function' ? window.matchMedia(BREIT_QUERY) : undefined;
 
-/** Folgt der Fensterbreite, etwa beim Drehen des Handys. */
-function useSchmal(): boolean {
-  const [schmal, setSchmal] = useState(() => !istBreit());
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const liste = window.matchMedia(BREIT_QUERY);
-    if (typeof liste.addEventListener !== 'function') return;
-    const aendern = () => setSchmal(!liste.matches);
-    aendern();
-    liste.addEventListener('change', aendern);
-    return () => liste.removeEventListener('change', aendern);
-  }, []);
-  return schmal;
+const breiteAbonnieren = (melden: () => void): (() => void) => {
+  const liste = breiteListe();
+  liste?.addEventListener?.('change', melden);
+  return () => liste?.removeEventListener?.('change', melden);
+};
+
+/**
+ * Folgt der Fensterbreite, etwa beim Drehen des Handys. Der Server kennt kein Fenster und rechnet
+ * breit. Staffel 1 (`aktiv` false) wird serverseitig gerendert und fragt die Breite nie ab.
+ */
+function useSchmal(aktiv: boolean): boolean {
+  return useSyncExternalStore(
+    breiteAbonnieren,
+    () => aktiv && breiteListe()?.matches === false,
+    () => false
+  );
 }
 
 function readTon(): boolean {
@@ -275,14 +278,14 @@ export default function Pager({
   // Die Leiste ist flach (#399): Beim Tippen bleibt die jüngste Zeile im Blick.
   const textRef = useRef<HTMLDivElement>(null);
   const fertig = aktuell ? ms >= tippDauer(aktuell.zeilen) : true;
-  const schmal = useSchmal();
+  const schmal = useSchmal(spiel);
   // Steht unter dem sichtbaren Teil noch Text, läuft der untere Rand weich aus.
   const [textDarunter, setTextDarunter] = useState(false);
   const messeRest = () => {
     const el = textRef.current;
     if (el) setTextDarunter(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
   };
-  useEffect(() => {
+  const ausrichten = () => {
     const el = textRef.current;
     if (!el) return;
     const nachricht = aktuellRef.current;
@@ -292,7 +295,20 @@ export default function Pager({
         : undefined;
     el.scrollTop = ziel ? ziel.offsetTop : el.scrollHeight;
     if (spiel) messeRest();
-  }, [ms, fertig, spiel, schmal]);
+  };
+  const ausrichtenRef = useRef(ausrichten);
+  useEffect(() => {
+    ausrichtenRef.current = ausrichten;
+  });
+  useEffect(() => ausrichtenRef.current(), [ms, fertig, spiel, schmal]);
+  // Drehen oder eine andere Fensterhöhe brechen den Text neu um: wieder zu „Schritt n“.
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el || !schmal || !fertig || typeof ResizeObserver !== 'function') return;
+    const beobachter = new ResizeObserver(() => ausrichtenRef.current());
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [schmal, fertig, aktuell?.id]);
   const pose = aktuell?.pose ?? (aktuell ? STANDARD_POSE[aktuell.art] : 'neutral');
 
   if (spiel) {
