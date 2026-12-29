@@ -503,6 +503,21 @@ describe('MissionEngine: langsame Prüfung', () => {
     expect((await antwort).text).toContain('Die Prüfung läuft noch');
   });
 
+  it('sagt zu einer richtigen Lösung nicht „noch nicht“, wenn die stille Prüfung schneller war', async () => {
+    const { engine, offen } = await aufbau();
+    const still = engine.handle('__prompt');
+    await vi.advanceTimersByTimeAsync(0);
+    const antwort = engine.handle('check');
+    offen[0].fertig({ exitCode: 0, output: '' });
+    await still;
+    const { exitCode, text } = await antwort;
+    expect(exitCode).toBe(0);
+    expect(text).toContain('Schritt 1/2 erfüllt: Ordner anlegen');
+    expect(text).toContain('Weiter mit Schritt 2/2: Datei anlegen');
+    // Der nächste Schritt wird nicht ungefragt mitgeprüft.
+    expect(offen).toHaveLength(1);
+  });
+
   it('meldet einen späten Fehlschlag an die Seite', async () => {
     const { engine, offen, events } = await aufbau();
     const antwort = engine.handle('check');

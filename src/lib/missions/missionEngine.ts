@@ -153,8 +153,17 @@ export class MissionEngine {
     if (command === 'status' || (this.aufgesetzt && SOFORT.has(command))) {
       return this.dispatch(command);
     }
-    const antwort = this.enqueue(() => this.dispatch(command));
-    return command === 'check' ? this.rechtzeitig(antwort) : antwort;
+    if (command !== 'check') return this.enqueue(() => this.dispatch(command));
+    // Gefragt ist nach dem Schritt von jetzt: Hat ihn die stille Prüfung davor schon abgehakt, wäre
+    // ein „noch nicht“ zum nächsten Schritt die falsche Antwort auf eine richtige Lösung.
+    const gefragt = this.stepIndex;
+    return this.rechtzeitig(
+      this.enqueue(async () =>
+        !this.finished && this.stepIndex > gefragt
+          ? ok(this.erledigtText(gefragt))
+          : this.dispatch(command)
+      )
+    );
   }
 
   /**
@@ -216,8 +225,13 @@ export class MissionEngine {
     return this.mission.steps[this.stepIndex];
   }
 
-  private stepLabel() {
-    return `Schritt ${this.stepIndex + 1}/${this.mission.steps.length}`;
+  private stepLabel(index = this.stepIndex) {
+    return `Schritt ${index + 1}/${this.mission.steps.length}`;
+  }
+
+  /** Meldung zu einem erledigten Schritt samt Hinweis auf den aktuellen. */
+  private erledigtText(index: number) {
+    return `${this.stepLabel(index)} erfüllt: ${this.mission.steps[index].title}\nWeiter mit ${this.stepLabel()}: ${this.step.title} (\`mission status\`)`;
   }
 
   private async dispatch(command: MissionCommand): Promise<MissionReply> {
