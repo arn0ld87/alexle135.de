@@ -45,7 +45,7 @@ const PAGER = {
   falscheAntwort: 'Das passt nicht zu dem, was das System zeigt.',
   paketFalsch: 'Spalten, die Margit nicht freigegeben hat',
   nurEine: 'Im Beleg fehlt die Kopfzeile des Pakets',
-  halb: 'Im Bericht fehlt noch ein Wert für: empfang freigabe.',
+  halb: 'Im Bericht fehlt noch ein Wert für: empfang, freigabe.',
   zuViel: 'Hinter empfang: steht mehr, als die Akte hergibt.',
   falschePerson: 'Diese Person passt nicht zu deinen Belegen.',
   zuWenig: 'Die Person könnte stimmen, aber die Begründung trägt noch nicht.',
@@ -234,4 +234,9 @@ test('E7-2: schmales Fenster, Neuladen beginnt von vorn, Bericht nur mit echo', 
   await erwarteStaffelende(page);
   expect(await keinQuerscrollen(page)).toBe(true);
   await shot(page, 'ep7-08-schmal-abschluss');
+  // Die Schlussszene ist länger als das Fenster; ihr letzter Satz muss erreichbar sein.
+  const letzterSatz = page.getByText('Staffel 2 ist zu Ende.').last();
+  await letzterSatz.scrollIntoViewIfNeeded();
+  await expect(letzterSatz).toBeInViewport();
+  await shot(page, 'ep7-09-schmal-ende');
 });

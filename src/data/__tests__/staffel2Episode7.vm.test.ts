@@ -298,11 +298,11 @@ describe.skipIf(!enabled)('Episode 7 „Die Übergabe“ in der echten VM', () =
     const falsch: [string, string][] = [
       [
         `echo 'export: timo' >> ${BERICHT}`,
-        'fehlt noch ein Wert für: loeschskript empfang freigabe.',
+        'fehlt noch ein Wert für: loeschskript, empfang, freigabe.',
       ],
       [
         `sed -i -e 's/^export:/export: timo/' -e 's/^freigabe:/freigabe: RW-3074/' ${BERICHT}`,
-        'fehlt noch ein Wert für: loeschskript empfang.',
+        'fehlt noch ein Wert für: loeschskript, empfang.',
       ],
       [`sed -i 's/^export:/export: nadia/' ${BERICHT}`, 'Hinter export:'],
       [`sed -i 's/^export:/export: timo und nadia/' ${BERICHT}`, 'Hinter export:'],

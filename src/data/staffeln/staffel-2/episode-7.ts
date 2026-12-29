@@ -327,10 +327,10 @@ const PRUEFE_BERICHT = `${BERICHT_LESEN}[ "$e$l$m$r" = 1111 ]
 
 /** Nennt erst doppelte, dann falsche, dann leere Felder; der unveränderte Bericht bleibt ohne Meldung. */
 const DIAGNOSE_FELDER = bash`leer=
-[ "$e" = 0 ] && leer+=' export'
-[ "$l" = 0 ] && leer+=' loeschskript'
-[ "$m" = 0 ] && leer+=' empfang'
-[ "$r" = 0 ] && leer+=' freigabe'
+[ "$e" = 0 ] && leer+=', export'
+[ "$l" = 0 ] && leer+=', loeschskript'
+[ "$m" = 0 ] && leer+=', empfang'
+[ "$r" = 0 ] && leer+=', freigabe'
 if [[ $e$l$m$r == *3* ]]; then
   printf '%s\n' ${sh('Im Bericht steht ein Feld mehrfach, mit verschiedenen Werten. Lass nur den Wert stehen, den die Akte belegt.')}
 elif [ "$e" = 2 ]; then
@@ -342,7 +342,7 @@ elif [ "$m" = 2 ]; then
 elif [ "$r" = 2 ]; then
   printf '%s\n' ${sh('Hinter freigabe: gehört die Kennung, unter der Margit die Messwerte freigegeben hat. Sie beginnt mit RW-.')}
 elif [ -n "$leer" ] && [ "$e$l$m$r" != 0000 ]; then
-  printf 'Im Bericht fehlt noch ein Wert für:%s.\n' "$leer"
+  printf 'Im Bericht fehlt noch ein Wert für:%s.\n' "@{leer#,}"
 fi
 `;
 

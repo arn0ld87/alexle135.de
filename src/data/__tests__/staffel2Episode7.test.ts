@@ -49,7 +49,7 @@ const BERICHT = `${FALL}/bericht/uebergabe.md`;
 
 /** Meldungen einer Diagnose, so wie sie im Skript stehen. */
 const meldungenVon = (skript: string) =>
-  [...skript.matchAll(/printf '(?:%s\\n' ')?([^\n]*)'(?: "\$leer")?$/gm)].map((m) => m[1]);
+  [...skript.matchAll(/printf '(?:%s\\n' ')?([^\n]*)'(?: "\$\{leer#,\}")?$/gm)].map((m) => m[1]);
 
 describe('Staffel 2, Episode 7 „Die Übergabe“', () => {
   it('ist ein gültiger Datensatz ohne Bildschirm mit den vereinbarten Kerndaten', () => {
