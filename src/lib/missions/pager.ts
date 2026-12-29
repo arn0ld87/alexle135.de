@@ -98,6 +98,17 @@ export function anhaengen(
 }
 
 /**
+ * Zeile, mit der die eigentliche Aufgabe beginnt („Schritt 1: …“); davor stehen Begrüßung und
+ * Regeln. Ohne solche Zeile ist die ganze Nachricht der Auftrag.
+ */
+export function auftragAb(zeilen: readonly string[]): number {
+  return Math.max(
+    0,
+    zeilen.findIndex((z) => /^Schritt \d/.test(z))
+  );
+}
+
+/**
  * Warteschlange (#410): Der Pager zeigt die Nachricht mit `zeigeId`. Fehlt sie (der Verlauf wurde
  * ersetzt), die erste danach, sonst die neueste. Ältere stehen im Verlauf, neuere warten.
  */
