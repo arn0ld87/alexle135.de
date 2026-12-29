@@ -105,7 +105,7 @@ Dazu kommt der Einsatzrahmen. Er legt fest, was du anfassen darfst und was nicht
 | --- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
 | 0   | Probelauf                     | Ansicht, Beleg, Aktenwand und Vorwurf an einem leichten Fall; `cat`, `cp`, `ls -l`                       |
 | 1   | Zu viele Rechte               | Ein fremder `sudo`-Eintrag: `sudoers` lesen, mit `find -perm` Rechte prüfen, Logzeilen mit `grep` finden |
-| 2   | Der Prozess, der nicht stirbt | Etwas läuft, das niemand gestartet haben will, und kommt zurück; `ps`, `kill`, `crond`, `rc-service`     |
+| 2   | Der Prozess, der nicht stirbt | Etwas läuft, das niemand gestartet haben will, und kommt zurück; `ps`, `pkill`, `crond`, `crontab`       |
 | 3   | Die Lücke im Log              | Eine Zeitlinie aus Logs bauen, bis auffällt, was fehlt; `awk`, `cut`, `sort`, `uniq -c`                  |
 | 4   | Der falsche Anhang            | Einen Export mit seiner schriftlichen Freigabe vergleichen; `head`, `grep`, `nano`                       |
 | 5   | Der letzte Export             | Klären, ob Daten das Haus verlassen haben; `sha256sum`, `cp`, `mv`                                       |
@@ -116,7 +116,7 @@ Alle acht laufen im Browser, die App enthält sie ebenfalls. Episode 0 ist in be
 
 ## Was du dabei lernst
 
-Es geht um die Handgriffe, mit denen man einem Server auf die Spur kommt: Dateirechte und Eigentümer lesen, nach verdächtigen Rechten suchen, Logs filtern und zählen, Prozesse finden und beenden, Dienste mit OpenRC verwalten. Dazu eine Arbeitsweise, die nicht nur im Spiel zählt: Eine Aussage über ein System braucht einen Beleg, und ein Beleg hält fest, was wirklich da ist.
+Es geht um die Handgriffe, mit denen man einem Server auf die Spur kommt: Dateirechte und Eigentümer lesen, nach verdächtigen Rechten suchen, Logs filtern und zählen, Prozesse finden und beenden, Cron-Listen verwalten. Dazu eine Arbeitsweise, die nicht nur im Spiel zählt: Eine Aussage über ein System braucht einen Beleg, und ein Beleg hält fest, was wirklich da ist.
 
 ## Wie es gebaut ist
 
