@@ -102,6 +102,8 @@ Dazu kommt der Einsatzrahmen. Er legt fest, was du anfassen darfst und was nicht
 
 ## Die Episoden
 
+Der Start dauert im Browser etwa eine halbe Minute, bei Episode 2 und 4 auch zwei Minuten.
+
 | Nr  | Titel                         | Darum geht's                                                                                             |
 | --- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
 | 0   | Probelauf                     | Ansicht, Beleg, Aktenwand und Vorwurf an einem leichten Fall; `cat`, `cp`, `ls -l`                       |
