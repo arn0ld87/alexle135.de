@@ -269,7 +269,7 @@ describe.skipIf(!enabled)('Episode 7 „Die Übergabe“ in der echten VM', () =
     for (const [befehl, meldung] of falsch) await giltNicht(id, befehl, meldung);
   }, 300_000);
 
-  it('Bericht: jeder genannte Weg füllt die Felder, nano, sed und echo', async () => {
+  it('Bericht: sed, echo und eine neu geschriebene Datei füllen die Felder (nano prüft e2e/23)', async () => {
     const id = 'finale-bericht';
     const viermal = (f: (feld: string, wert: string) => string) =>
       [
