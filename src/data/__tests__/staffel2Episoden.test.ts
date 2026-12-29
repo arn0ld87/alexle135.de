@@ -78,7 +78,7 @@ describe('Staffel 2: registrierte Episoden', () => {
 });
 
 describe('Staffel 2: Episodenwahl', () => {
-  it.each([null, '', 'abc', '7', '-1', '01', '1.0', '1 ', ' 1', '1e0', '99999'])(
+  it.each([null, '', 'abc', '8', '-1', '01', '1.0', '1 ', ' 1', '1e0', '99999'])(
     'wählt bei %j die erste Episode',
     (wert) => {
       expect(waehleEpisode(wert).ermittlung.nr).toBe(0);
