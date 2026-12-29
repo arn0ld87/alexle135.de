@@ -121,7 +121,7 @@ test('T12-2: ohne Angabe oder mit unbekanntem Wert startet Episode 0, mit episod
 }) => {
   for (const [query, titel] of [
     ['', /^Episode 0/],
-    ['?episode=7', /^Episode 0/],
+    ['?episode=8', /^Episode 0/],
     ['?episode=abc', /^Episode 0/],
     ['?episode=1', /^Episode 1/],
   ] as const) {

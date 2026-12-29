@@ -6,6 +6,8 @@ import { episode2, episode2Werkzeuge } from './episode-2';
 import { episode3, episode3Werkzeuge } from './episode-3';
 import { episode4, episode4Werkzeuge } from './episode-4';
 import { episode5, episode5Werkzeuge } from './episode-5';
+import { episode6, episode6Werkzeuge } from './episode-6';
+import { episode7, episode7Werkzeuge } from './episode-7';
 
 export const STAFFEL2_PFAD = '/projekte/terminal-missionen/app/staffel-2';
 
@@ -26,6 +28,8 @@ export const staffel2Episoden: readonly EpisodeEintrag[] = [
   { ermittlung: episode3, werkzeuge: episode3Werkzeuge },
   { ermittlung: episode4, werkzeuge: episode4Werkzeuge },
   { ermittlung: episode5, werkzeuge: episode5Werkzeuge },
+  { ermittlung: episode6, werkzeuge: episode6Werkzeuge },
+  { ermittlung: episode7, werkzeuge: episode7Werkzeuge },
 ];
 
 /** Die Episode zum Wert von `?episode=`; fehlt er oder ist er unbekannt, gilt die erste. */
