@@ -270,7 +270,7 @@ const schrittKennung: ErmittlungsSchritt = {
   title: 'Lies die Änderungskennung ab',
   pager: [
     'Schritt 2: Über der Regel steht ein Kommentar mit einer Änderungskennung (RW-…). Unter dieser Kennung wurde die Regel eingespielt.',
-    'Trag die Kennung unten ein. Sie steht in deinem Beleg und im Audit-Log.',
+    'Trag die Kennung im Feld über dem Terminal ein. Sie steht in deinem Beleg und im Audit-Log.',
   ],
   verify: 'false',
   antwort: {

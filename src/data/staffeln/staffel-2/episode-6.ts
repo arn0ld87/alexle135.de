@@ -310,7 +310,7 @@ const schrittOrtszeit: ErmittlungsSchritt = {
     'Viertel nach vier. Timo hat zurückgerufen, und er klingt sehr wach. „Das Paket lag um 00:20 Uhr im Ausgang“, sagt er. „Ich kam erst um 01:42 Uhr. Schaut an der Konsole nach, wer um 00:20 Uhr angemeldet war.“',
     'Du schaust nach. Es war Margit. Sie steht neben dir und sagt nichts. „Bevor wir jemanden beschuldigen“, sagt Alex am Telefon, „will ich wissen, welche Uhr das war.“',
     'Alles zum Fall liegt in ~/faelle/06: Timos Aussage, die Zeiten vom Server, die Zeiten der Konsole am Rack und in uhren.txt eine Erklärung dazu. Belege legst du wieder in ~/belege/ ab.',
-    'Schritt 1: Server und Konsole schreiben die Zeit verschieden auf. Finde in server.tsv die Zeile zu EXPORT-07 und trag unten ein, wie spät es in diesem Moment auf der Uhr der Konsole war.',
+    'Schritt 1: Server und Konsole schreiben die Zeit verschieden auf. Finde in server.tsv die Zeile zu EXPORT-07 und trag im Feld über dem Terminal ein, wie spät es in diesem Moment auf der Uhr der Konsole war.',
   ],
   verify: 'false',
   antwort: {
@@ -367,7 +367,7 @@ const schrittAngemeldet: ErmittlungsSchritt = {
   title: 'Lies ab, wer angemeldet war',
   pager: [
     'Fünf Zeilen, eine Uhr. Alex lässt sie sich vorlesen, und am anderen Ende der Leitung wird Timo still.',
-    'Trag unten ein, welches Konto an der Konsole angemeldet war, als das Paket bereitgestellt wurde.',
+    'Trag im Feld über dem Terminal ein, welches Konto an der Konsole angemeldet war, als das Paket bereitgestellt wurde.',
   ],
   verify: 'false',
   antwort: {

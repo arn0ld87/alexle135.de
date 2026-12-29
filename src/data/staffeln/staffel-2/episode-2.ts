@@ -321,7 +321,7 @@ const schrittKennung: ErmittlungsSchritt = {
   pager: [
     'Zweite Spur: Wer hat den Wächter eingetragen? Im Terminal steht es nicht. Im Ordner ~/fotos liegt ein Foto vom Wartungszettel am Rack.',
     'Das Foto siehst du nur auf dem Bildschirm. Starte ihn im Terminal mit dem Befehl bildschirm, wechsle oben auf den Reiter „Bildschirm“ und öffne das Foto mit einem Programm dort.',
-    'Trag unten die Änderungskennung ein, die auf dem Zettel steht.',
+    'Trag im Feld über dem Terminal die Änderungskennung ein, die auf dem Zettel steht.',
   ],
   verify: 'false',
   antwort: {
