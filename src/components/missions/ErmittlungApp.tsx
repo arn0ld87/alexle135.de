@@ -18,6 +18,10 @@ import type {
   Spur,
 } from '../../lib/missions/ermittlungTypes';
 import type { MissionCommand, MissionReply, MissionTool } from '../../lib/missions/missionTypes';
+import {
+  DATEIMANAGER_ABWARTEN,
+  FENSTER_TIMEOUT_MS,
+} from '../../lib/missions/bildschirmDateimanager';
 import { einsatzrahmenSetupSkript } from '../../lib/missions/einsatzrahmenSetup';
 import type { AkteEintrag } from '../../lib/missions/staffel';
 import { anhaengen, satz } from '../../lib/missions/pager';
@@ -223,6 +227,19 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
       } catch {
         if (version === setupVersion.current) setRahmenFehler(RAHMEN_FEHLER);
         return;
+      }
+      if (ermittlung.bildschirm) {
+        // Bereit ist der Rechner erst mit offenem Dateimanager. Bleibt das Fenster bis zur
+        // Obergrenze aus, geht es trotzdem los: Terminal und Menü funktionieren auch ohne.
+        await runAdapter
+          .run(
+            client,
+            DATEIMANAGER_ABWARTEN,
+            FENSTER_TIMEOUT_MS,
+            () => version === setupVersion.current
+          )
+          .catch(() => {});
+        if (version !== setupVersion.current) return;
       }
       const start = startZustand();
       zustand.current = start;
@@ -456,8 +473,11 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
         if (!istAktuell()) return;
         const richtig = res.exitCode === 0;
         const neu = wendeAntwortAn(ermittlung, zustand.current, spur.id, schritt.id, richtig);
-        if (neu.ereignisse.length) schreibeZustand(neu.zustand, neu.ereignisse);
-        else if (!richtig) melde('auftrag', [satz(ANTWORT_FALSCH_HINWEIS)]);
+        if (neu.ereignisse.length) {
+          schreibeZustand(neu.zustand, neu.ereignisse);
+          // Den Schritt danach hat die Person womöglich schon erledigt.
+          lauf.current?.nachziehen(spur.id);
+        } else if (!richtig) melde('auftrag', [satz(ANTWORT_FALSCH_HINWEIS)]);
       } catch {
         if (istAktuell()) melde('auftrag', [satz(ANTWORT_FEHLER_HINWEIS)]);
       } finally {

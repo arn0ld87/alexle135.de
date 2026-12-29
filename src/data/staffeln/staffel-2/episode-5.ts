@@ -292,7 +292,7 @@ const schrittStatus: ErmittlungsSchritt = {
   title: 'Sichere den Status des Pakets',
   pager: [
     'Schritt 2: Die info.txt im Ausgang hält auch fest, welches Konto das Paket bereitgestellt hat, wann und unter welcher Freigabe.',
-    'Sichere die ganze Datei als ~/belege/export-status.txt. Du kannst sie kopieren oder ihren Inhalt umleiten. Liegt der Beleg schon da, drück im Terminal einmal Enter, dann wird neu geprüft.',
+    'Sichere die ganze Datei als ~/belege/export-status.txt. Du kannst sie kopieren oder ihren Inhalt umleiten.',
   ],
   verify: PRUEFE_STATUS,
   diagnose: DIAGNOSE_STATUS,
@@ -348,7 +348,7 @@ const schrittQuarantaene: ErmittlungsSchritt = {
   title: 'Verschiebe den Export in die Quarantäne',
   pager: [
     'Solange die Datei im Ausgang liegt, kann sie jemand abholen. Löschen darfst du sie nicht, sie ist ein Beweis.',
-    'Verschiebe die Exportdatei unverändert nach ~/quarantaene/. Status und Empfang bleiben im Ausgang, die Vorschau bleibt, wo sie ist. Liegt der Export schon dort, drück im Terminal einmal Enter, dann wird neu geprüft.',
+    'Verschiebe die Exportdatei unverändert nach ~/quarantaene/. Status und Empfang bleiben im Ausgang, die Vorschau bleibt, wo sie ist.',
     'Wenn du magst, lass sha256sum danach noch einmal über die Datei in der Quarantäne laufen. Es muss dieselbe Prüfsumme herauskommen.',
   ],
   verify: PRUEFE_QUARANTAENE,

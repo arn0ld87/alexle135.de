@@ -199,3 +199,27 @@ test('E4-2: Neuladen mitten im Fall beginnt von vorn und bleibt lösbar; schmale
     timeout: 120_000,
   });
 });
+
+test('E4-3: ein Doppelklick gleich nach „Linux bereit“ öffnet den Ordner', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(EPISODE4);
+  const consent = page.locator('#cookie-banner');
+  if (await consent.isVisible()) {
+    await consent.getByRole('button', { name: 'Ablehnen', exact: true }).click();
+  }
+  await expect(page.getByText('Linux bereit')).toBeVisible({ timeout: 240_000 });
+  await page.getByRole('tab', { name: 'Bildschirm', exact: true }).click();
+  // Der Ordner „faelle“ im Fenster des Dateimanagers, gemessen am Gastbild von 1024 mal 768 Punkten.
+  const bild = (await page.getByTestId('v86-bildschirm').boundingBox())!;
+  const x = bild.x + (490 / 1024) * bild.width;
+  const y = bild.y + (240 / 768) * bild.height;
+  await page.mouse.move(x - 4, y - 4);
+  await page.mouse.move(x, y, { steps: 3 });
+  await page.mouse.dblclick(x, y, { delay: 60 });
+  await flaeche(page, 'Terminal');
+  await page.getByTestId('v86-terminal').click({ position: { x: 30, y: 30 } });
+  await page.keyboard.type(
+    `until xwininfo -name faelle >/dev/null 2>&1; do sleep 1; done; echo ORDNER-$((40+2))\n`
+  );
+  await expect(rows(page)).toContainText('ORDNER-42', { timeout: 30_000 });
+});

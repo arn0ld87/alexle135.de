@@ -220,6 +220,9 @@ export async function erhebeVorwurf(
   await vorwurfKnopf(page).click();
   const d = dialog(page);
   await expect(d).toBeVisible();
+  // Beim erneuten Öffnen ist die Person vom letzten Mal kurz noch markiert; erst dann neu wählen,
+  // sonst hält Playwright sie für gewählt und der Dialog leert die Auswahl danach.
+  await expect(d.getByRole('radio', { checked: true })).toHaveCount(0);
   await d.getByRole('radio', { name: new RegExp(person) }).check();
   const senden = d.getByRole('button', { name: 'Absenden', exact: true });
   if (opts.doppelklick) await senden.dblclick();

@@ -211,8 +211,9 @@ describe('ErmittlungApp', () => {
       freigeben();
       await blockiert;
     });
-    await waitFor(() => expect(buendelAufrufe(run)).toHaveLength(1));
-    expect((buendelAufrufe(run)[0]?.[0] as string).startsWith('(')).toBe(true);
+    const volle = () =>
+      buendelAufrufe(run).filter((call) => String(call[0]).includes("'e.verstoss'"));
+    await waitFor(() => expect(volle()).toHaveLength(1));
     await waitFor(() => expect(pagerText()).toContain('Erledigt: Lege eine Notiz an'), {
       timeout: 6000,
     });
@@ -652,7 +653,7 @@ describe('ErmittlungApp: freie Spurenwahl (T4)', () => {
     expect(pagerErfolge('Erledigt: Lege ein Protokoll an')).toBe(1);
   });
 
-  it('T4-10: eine vorgezogene A2-ID ändert höchstens den aktuellen Schritt', async () => {
+  it('T4-10: ein vorab erledigter A2-Schritt zählt erst nach A1, dann ohne weiteren Prompt', async () => {
     const bestanden = new Set(['s.ankommen.abschluss']);
     installiereVm(bestanden);
     await starte();
@@ -664,20 +665,15 @@ describe('ErmittlungApp: freie Spurenwahl (T4)', () => {
     bestanden.add('s.ankommen.notiz');
     await prompt();
     await waitFor(() =>
-      expect(spurButton('Ankommen, 1 von 2 Schritten erledigt')).toBeInTheDocument()
-    );
-    expect(screen.getByText('Ergänze fertig in notiz.txt')).toBeInTheDocument();
-    expect(screen.getByText('A2: Ergänze fertig.')).toBeInTheDocument();
-
-    const skripte = run.mock.calls
-      .map((call) => call[0] as string)
-      .filter((skript) => skript.startsWith('('));
-    expect(skripte[1]).not.toContain("'s.ankommen.abschluss'");
-
-    await prompt();
-    await waitFor(() =>
       expect(spurButton('Ankommen, 2 von 2 Schritten erledigt, abgeschlossen')).toBeInTheDocument()
     );
+
+    // Ein Schritt je Lauf, in der Reihenfolge der Spur: erst der volle Lauf, dann der Nachlauf.
+    const skripte = buendelAufrufe(run).map((call) => call[0] as string);
+    expect(skripte).toHaveLength(3);
+    expect(skripte[1]).not.toContain("'s.ankommen.abschluss'");
+    expect(skripte[2]).toContain("'s.ankommen.abschluss'");
+    expect(skripte[2]).not.toContain("'s.ankommen.notiz'");
   });
 
   it('T4-11a: hält eine Bündelantwort zurück, ohne den Prompt zu blockieren oder vorzeitig zu zählen', async () => {
@@ -1381,6 +1377,22 @@ describe('ErmittlungApp: Schrittart ablesen', () => {
     expect(antwortAufrufe()[0]?.[1]).toBe(ANTWORT_TIMEOUT_MS);
     expect(antwortAufrufe()[0]?.[0]).toContain(Buffer.from('02:30').toString('base64'));
     expect(screen.queryByLabelText(frage)).not.toBeInTheDocument();
+  });
+
+  it('hakt nach der Antwort den schon erledigten nächsten Schritt ohne Prompt ab', async () => {
+    await starteAblesen(0);
+    const bisher = run.getMockImplementation() as (skript: string) => Promise<AgentResult>;
+    run.mockImplementation(async (skript: string) => {
+      if (!istBuendel(skript)) return bisher(skript);
+      const ids = [...skript.matchAll(/'pruefung.*?' '([^']+)'/g)].map((treffer) => treffer[1]);
+      const zeilen = ids.map((id) => `pruefung\t${id}\t0\n`).join('');
+      return { exitCode: 0, output: `${zeilen}ende\t${ids.length}\n` };
+    });
+    await antworte('02:30');
+    await waitFor(() => expect(pagerText()).toContain('Erledigt: Sichere den Rest'), {
+      timeout: 15_000,
+    });
+    expect(pagerText()).toContain('Erledigt: Lies die Lücke ab');
   });
 
   it('gibt bei falscher Antwort einen freundlichen Hinweis und lässt den Schritt offen', async () => {

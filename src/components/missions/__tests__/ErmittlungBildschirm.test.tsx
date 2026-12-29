@@ -9,6 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { episode0 } from '../../../data/staffeln/staffel-2/episode-0';
 import { episode1 } from '../../../data/staffeln/staffel-2/episode-1';
 import { platzhalter } from '../../../data/staffeln/staffel-2/platzhalter';
+import {
+  DATEIMANAGER_ABWARTEN,
+  FENSTER_TIMEOUT_MS,
+} from '../../../lib/missions/bildschirmDateimanager';
 import type { AgentClient } from '../../../lib/missions/agentClient';
 import type { Ermittlung } from '../../../lib/missions/ermittlungTypes';
 import ErmittlungApp from '../ErmittlungApp';
@@ -84,9 +88,52 @@ describe('Bildschirmbedarf einer Ermittlung', () => {
     expect(screen.queryByTestId('stub-terminal')).toBeNull();
   });
 
+  const wartet = () => run.mock.calls.filter((c) => c[0] === DATEIMANAGER_ABWARTEN);
+
+  it('meldet „Linux bereit“ erst, wenn der Dateimanager offen ist', async () => {
+    let fensterDa!: () => void;
+    const fenster = new Promise<void>((fertig) => {
+      fensterDa = fertig;
+    });
+    run.mockImplementation(async (skript: string) => {
+      if (skript === DATEIMANAGER_ABWARTEN) await fenster;
+      return { exitCode: 0, output: '' };
+    });
+    render(<ErmittlungApp ermittlung={mitBildschirm} />);
+    await waitFor(() => expect(wartet()).toHaveLength(1));
+    // Der Lauf kommt nach dem Setup der Episode; der Vorbereitungshinweis steht noch.
+    expect(run.mock.calls.at(-2)?.[0]).toBe(mitBildschirm.setup);
+    expect(screen.queryByText('Linux bereit')).toBeNull();
+    expect(pagerText()).toContain('Der Server wird vorbereitet.');
+
+    await act(async () => fensterDa());
+    expect(await screen.findByText('Linux bereit')).toBeInTheDocument();
+    await waitFor(() => expect(pagerText()).toContain('Leg in ~/belege'));
+  });
+
+  it.each([
+    ['bleibt das Fenster aus', async () => ({ exitCode: 1, output: '' })],
+    ['läuft der Agent in sein Zeitlimit', async () => Promise.reject(new Error('Agent-Timeout'))],
+  ])('%s, geht es trotzdem ohne Fehlermeldung los', async (_fall, antwort) => {
+    run.mockImplementation(async (skript: string) =>
+      skript === DATEIMANAGER_ABWARTEN ? antwort() : { exitCode: 0, output: '' }
+    );
+    render(<ErmittlungApp ermittlung={mitBildschirm} />);
+    expect(await screen.findByText('Linux bereit')).toBeInTheDocument();
+    expect(wartet()).toHaveLength(1);
+    expect(wartet()[0]?.[1]).toBe(FENSTER_TIMEOUT_MS);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('ohne Bildschirm wartet das Spiel auf kein Fenster', async () => {
+    render(<ErmittlungApp ermittlung={platzhalter} />);
+    expect(await screen.findByText('Linux bereit')).toBeInTheDocument();
+    expect(wartet()).toHaveLength(0);
+  });
+
   it('„Stand prüfen“ löst einen vollen Prüflauf aus, ohne Prompt', async () => {
     render(<ErmittlungApp ermittlung={mitBildschirm} />);
-    await waitFor(() => expect(run).toHaveBeenCalledTimes(4));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(5));
     expect(run.mock.calls.filter((c) => istBuendel(c[0] as string))).toHaveLength(0);
 
     const user = userEvent.setup();
@@ -95,8 +142,9 @@ describe('Bildschirmbedarf einer Ermittlung', () => {
     const standPruefen = screen.getByRole('button', { name: 'Stand prüfen' });
     await waitFor(() => expect(standPruefen).toBeEnabled());
     await user.click(standPruefen);
+    // Nur der volle Lauf prüft den Einsatzrahmen; das kleine Bündel danach gehört zum Nachlauf.
     await waitFor(() =>
-      expect(run.mock.calls.filter((c) => istBuendel(c[0] as string))).toHaveLength(1)
+      expect(run.mock.calls.filter((c) => String(c[0]).includes("'e.verstoss'"))).toHaveLength(1)
     );
     await waitFor(() => expect(pagerText()).toContain('Erledigt: Lege eine Notiz an'));
   });
