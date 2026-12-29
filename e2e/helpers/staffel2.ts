@@ -57,6 +57,8 @@ export const BELEG_DATEI = {
   'anhang-audit': 'anhang-audit.txt',
   'export-status': 'export-status.txt',
   'export-sha256': 'export-sha256.txt',
+  'zeit-originale': 'zeit-originale.txt',
+  zeitfolge: 'zeitfolge.txt',
 } as const;
 export type BelegId = keyof typeof BELEG_DATEI;
 
