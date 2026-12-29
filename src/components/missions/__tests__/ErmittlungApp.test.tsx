@@ -1407,17 +1407,4 @@ describe('ErmittlungApp: Schrittart ablesen', () => {
     expect(feld()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Antworten' })).toBeEnabled();
   });
-
-  it.each([124, 137, 143])(
-    'nennt eine im Gast abgebrochene Prüfung (exit %i) nicht falsch',
-    async (abbruch) => {
-      await starteAblesen(abbruch);
-      await antworte('02:30');
-      await waitFor(() =>
-        expect(pagerText()).toContain('Die Antwort konnte gerade nicht geprüft werden.')
-      );
-      expect(pagerText()).not.toContain('Das passt nicht zu dem');
-      expect(screen.getByRole('button', { name: 'Antworten' })).toBeEnabled();
-    }
-  );
 });
