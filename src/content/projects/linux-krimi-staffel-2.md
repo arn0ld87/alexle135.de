@@ -9,7 +9,7 @@ tags:
 techStack: ['v86', 'Alpine Linux', 'xterm.js', 'React 19', 'TypeScript', 'Astro', 'Xorg', 'Openbox']
 role: 'Konzept, Ermittlungs-Engine & Episodendesign'
 meinTeil: 'Ich habe die Ermittlungs-Engine mit Spuren, Belegen und Vorwurf gebaut, die Prüfung über mission-agent auf den VM-Zustand gelegt, das Alpine-Image gebaut und den Einsatzrahmen mit echtem sudo-Protokoll entworfen.'
-frameLabel: 'Titelkarte · Staffel 2 · 7 Episoden'
+frameLabel: 'Titelkarte · Staffel 2 · Episoden 0–7'
 heroImage: ../../assets/blog/linux-krimi-probelauf-mac.webp
 heroImageAlt: 'Staffel 2 im Terminal: links die Episodenliste, in der Mitte die Shell, rechts die Akte.'
 ogImage: /missions/trailer/titelkarte-og-fd7f7d14.jpg
