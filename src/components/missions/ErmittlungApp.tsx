@@ -63,6 +63,8 @@ const ANTWORT_FALSCH_HINWEIS =
   'Das passt nicht zu dem, was das System zeigt. Schau noch mal genau hin.';
 const ANTWORT_FEHLER_HINWEIS =
   'Die Antwort konnte gerade nicht geprüft werden. Versuch es gleich noch einmal.';
+/** Exit-Codes von `timeout` im Gast (mission-agent): Zeitlimit, SIGKILL, SIGTERM. */
+const ABBRUCH_IM_GAST = new Set([124, 137, 143]);
 const MISSION_HINWEIS = 'In Staffel 2 gibt es mission noch nicht. Schau in den Pager.';
 
 interface ErmittlungAppProps {
@@ -471,6 +473,11 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
           istAktuell
         );
         if (!istAktuell()) return;
+        // Vom Gast wegen Zeitüberschreitung beendet: kein Ergebnis, also auch nicht „falsch“.
+        if (ABBRUCH_IM_GAST.has(res.exitCode)) {
+          melde('auftrag', [satz(ANTWORT_FEHLER_HINWEIS)]);
+          return;
+        }
         const richtig = res.exitCode === 0;
         const neu = wendeAntwortAn(ermittlung, zustand.current, spur.id, schritt.id, richtig);
         if (neu.ereignisse.length) {
