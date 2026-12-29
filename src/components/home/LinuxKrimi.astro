@@ -27,6 +27,7 @@ const { summary, appUrl } = project.data;
     <p class="home-text">{summary}</p>
     <div class="krimi__acts">
       {appUrl && <a class="home-btn" href={appUrl}>Im Browser spielen</a>}
+      <a class="home-go" href="/projekte/terminal-missionen/">Neu hier? Mit Staffel 1 anfangen</a>
       <a class="home-go" href={`/projekte/${project.id}/#als-app-laden`}>Für Mac und Windows laden</a>
       <a class="home-go" href={`/projekte/${project.id}/`}>Mehr zur Staffel</a>
     </div>

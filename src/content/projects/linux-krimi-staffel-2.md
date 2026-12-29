@@ -9,7 +9,7 @@ tags:
 techStack: ['v86', 'Alpine Linux', 'xterm.js', 'React 19', 'TypeScript', 'Astro', 'Xorg', 'Openbox']
 role: 'Konzept, Ermittlungs-Engine & Episodendesign'
 meinTeil: 'Ich habe die Ermittlungs-Engine mit Spuren, Belegen und Vorwurf gebaut, die Prüfung über mission-agent auf den VM-Zustand gelegt, das Alpine-Image gebaut und den Einsatzrahmen mit echtem sudo-Protokoll entworfen.'
-frameLabel: 'Titelkarte · Staffel 2 · 7 Episoden'
+frameLabel: 'Titelkarte · Staffel 2 · Episoden 0–7'
 heroImage: ../../assets/blog/linux-krimi-probelauf-mac.webp
 heroImageAlt: 'Staffel 2 im Terminal: links die Episodenliste, in der Mitte die Shell, rechts die Akte.'
 ogImage: /missions/trailer/titelkarte-og-fd7f7d14.jpg
@@ -107,8 +107,12 @@ Dazu kommt der Einsatzrahmen. Er legt fest, was du anfassen darfst und was nicht
 | 1   | Zu viele Rechte               | Ein fremder `sudo`-Eintrag: `sudoers` lesen, mit `find -perm` Rechte prüfen, Logzeilen mit `grep` finden |
 | 2   | Der Prozess, der nicht stirbt | Etwas läuft, das niemand gestartet haben will, und kommt zurück; `ps`, `kill`, `crond`, `rc-service`     |
 | 3   | Die Lücke im Log              | Eine Zeitlinie aus Logs bauen, bis auffällt, was fehlt; `awk`, `cut`, `sort`, `uniq -c`                  |
+| 4   | Der falsche Anhang            | Einen Export mit seiner schriftlichen Freigabe vergleichen; `head`, `grep`, `nano`                       |
+| 5   | Der letzte Export             | Klären, ob Daten das Haus verlassen haben; `sha256sum`, `cp`, `mv`                                       |
+| 6   | Zwei Uhren                    | Ortszeit und UTC in eine Reihenfolge bringen; `grep`, `nano`, `sort`                                     |
+| 7   | Die Übergabe                  | Das Finale: ein Bericht, in dem nur steht, was belegt ist; `cp`, `head`, `nano`                          |
 
-Diese vier laufen zurzeit im Browser. In der App geht es schon weiter: Der falsche Anhang (4), Der letzte Export (5), Zwei Uhren (6) und Die Übergabe (7). Episode 0 erzählt dort einen anderen Fall als im Browser. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
+Alle acht laufen im Browser, die App enthält sie ebenfalls. Episode 0 ist in beiden derselbe Fall. Die App erzählt ihn ausführlicher, mit zum Teil anderen Figuren, und nennt ihn „Nachtschicht“. Episode 2 ist die erste mit Bildschirm: Dort läuft im Gast-Linux eine grafische Oberfläche, und manches erfährst du nur, indem du es dir ansiehst.
 
 ## Was du dabei lernst
 
