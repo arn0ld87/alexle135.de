@@ -14,6 +14,7 @@ import {
 } from '../../lib/missions/missionAssets';
 import type { MissionCommand, MissionReply } from '../../lib/missions/missionTypes';
 import { TERMINAL_TAB_HINWEIS, createTabExitHandler } from '../../lib/missions/terminalTabExit';
+import { TERMINAL_FLAECHE } from '../../lib/missions/terminalFlaeche';
 import { readTerminalTheme } from '../../lib/missions/terminalTheme';
 import {
   terminalBeschaeftigt,
@@ -395,7 +396,7 @@ export default function V86Bildschirm({
         <div
           ref={termRef}
           data-testid="v86-terminal"
-          className={`absolute inset-0 p-2 ${reiter === 'terminal' ? '' : 'invisible'}`}
+          className={`${TERMINAL_FLAECHE} ${reiter === 'terminal' ? '' : 'invisible'}`}
         />
         <div
           className={`absolute inset-0 flex flex-col gap-1 p-2 ${reiter === 'bildschirm' ? '' : 'invisible'}`}
