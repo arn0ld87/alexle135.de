@@ -367,7 +367,7 @@ const schrittZeitraum: ErmittlungsSchritt = {
     'Nachtschicht bei der Rechenwerk Ostwind GmbH: Im Anmeldelog von rw-srv01 fehlt ein Stück der Nacht auf den 18. April. Jemand hat Zeilen entfernt.',
     'Du bist das Testkonto azubi. Lesen ist erlaubt, Belege legst du als Textdatei in ~/belege/ ab. Geprüft wird beim nächsten Shell-Prompt; wenn du in nano arbeitest, erst speichern und nano verlassen.',
     'Das Log heißt /var/log/rechenwerk-auth.log. Timo leitet es seit gestern auf den Logserver weiter, eine Kopie liegt irgendwo unter /srv/rechenwerk/.',
-    'Schritt 1: Vergleiche Log und Kopie und trag unten ein, wann die erste und wann die letzte fehlende Zeile steht.',
+    'Schritt 1: Vergleiche Log und Kopie und trag im Feld über dem Terminal ein, wann die erste und wann die letzte fehlende Zeile steht.',
   ],
   verify: 'false',
   antwort: {

@@ -423,7 +423,7 @@ const schrittKennung: ErmittlungsSchritt = {
   title: 'Finde die Kennung des Löschskripts',
   pager: [
     'Zweite Spur: der Bericht. Margit blättert in der Akte. „Jemand hat ein Skript gestartet, das Zeilen aus dem Log löscht“, sagt sie. „Unter welcher Kennung lief das?“',
-    'Die Auszüge liegen in ~/faelle/07/akte, nummeriert nach den Fällen dieser Staffel. Such den Eintrag zum Löschskript und trag unten seine Kennung ein.',
+    'Die Auszüge liegen in ~/faelle/07/akte, nummeriert nach den Fällen dieser Staffel. Such den Eintrag zum Löschskript und trag im Feld über dem Terminal seine Kennung ein.',
   ],
   verify: 'false',
   antwort: {

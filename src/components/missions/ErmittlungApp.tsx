@@ -647,7 +647,7 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
         leerText={
           setupGeneration > 0 || rahmenFehler
             ? undefined
-            : 'Der Server wird vorbereitet. Das kann ein bis zwei Minuten dauern.'
+            : 'Der Server wird vorbereitet. Auf langsamen Geräten dauert das ein paar Minuten. Bitte nicht neu laden.'
         }
       />
       {setupGeneration > 0 &&

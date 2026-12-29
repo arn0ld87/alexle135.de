@@ -271,7 +271,7 @@ const schrittPaket: ErmittlungsSchritt = {
     'Zehn nach drei. Der Entwurf mit den Kundendaten war kein Versehen, jemand hat daraus ein Paket gemacht. Margit legt ihr Telefon auf den Tisch und stellt Alex laut.',
     '„Um sechs will ich einen Bericht“, sagt sie. „Ist etwas rausgegangen oder nicht?“ Alex antwortet: „Das wissen wir erst, wenn es irgendwo steht. Schau nach, was bereitliegt.“',
     'Alles zum Fall liegt in ~/faelle/05. Im Ordner vorschau zeigt der Export drei Spalten, wie freigegeben. Was zur Abholung bereitliegt, steht im Ordner ausgang. Belege legst du wieder in ~/belege/ ab.',
-    'Schritt 1: In beiden Ordnern liegt eine info.txt, und jede nennt eine Kennung hinter paket=. Trag unten die Kennung aus dem Ausgang ein.',
+    'Schritt 1: In beiden Ordnern liegt eine info.txt, und jede nennt eine Kennung hinter paket=. Trag im Feld über dem Terminal die Kennung aus dem Ausgang ein.',
   ],
   verify: 'false',
   antwort: {
@@ -309,7 +309,7 @@ const schrittUebergabe: ErmittlungsSchritt = {
   title: 'Prüfe, ob eine Übergabe belegt ist',
   pager: [
     '„Bereitgestellt“, liest Margit vor. „Also ist es weg.“ Alex widerspricht: „Bereitgestellt heißt, es lag da. Ob es jemand abgeholt hat, ist eine andere Frage.“',
-    'Im Ausgang liegt dazu die Datei empfang.txt. Trag unten den Wert ein, der dort hinter uebergabebeleg= steht.',
+    'Im Ausgang liegt dazu die Datei empfang.txt. Trag im Feld über dem Terminal den Wert ein, der dort hinter uebergabebeleg= steht.',
   ],
   verify: 'false',
   antwort: {

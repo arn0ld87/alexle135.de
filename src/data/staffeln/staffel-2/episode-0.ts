@@ -200,7 +200,7 @@ const schrittBesitzer: ErmittlungsSchritt = {
   title: 'Lies den Besitzer der Liste ab',
   pager: [
     'Schritt 2: Schau in deinen Beleg. Die dritte Spalte von ls -l nennt den Besitzer einer Datei.',
-    'Trag unten ein, wem die geänderte Liste gehört.',
+    'Trag im Feld über dem Terminal ein, wem die geänderte Liste gehört.',
   ],
   verify: 'false',
   antwort: {

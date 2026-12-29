@@ -300,7 +300,7 @@ const schrittKennung: ErmittlungsSchritt = {
     'Zwei Uhr nachts bei der Rechenwerk Ostwind GmbH. Margit steht in der Tür, den Mantel über dem Schlafanzug, einen Ausdruck in der Hand. Alex hat sie geweckt. „Das ist meine Freigabe vom April“, sagt sie. „Messwerte. Sonst nichts.“',
     'Alex ist am Telefon: „Sichere, was in dem Export wirklich steht. Auf den Dateinamen verlass dich nicht.“',
     'Alles zum Fall liegt in ~/faelle/04. Belege legst du wie immer als Textdatei in ~/belege/ ab. Geprüft wird beim nächsten Shell-Prompt; auf dem Bildschirm nach „Stand prüfen“.',
-    'Schritt 1: Margits Ausdruck ist das Bild freigabe.png. Gib im Terminal bildschirm ein, wechsle oben auf den Reiter „Bildschirm“ und öffne dort das Bild. Trag unten die Kennung der Freigabe ein und merk dir die erlaubten Spalten.',
+    'Schritt 1: Margits Ausdruck ist das Bild freigabe.png. Gib im Terminal bildschirm ein, wechsle oben auf den Reiter „Bildschirm“ und öffne dort das Bild. Trag im Feld über dem Terminal die Kennung der Freigabe ein und merk dir die erlaubten Spalten.',
   ],
   verify: 'false',
   antwort: {
@@ -338,7 +338,7 @@ const schrittZusatz: ErmittlungsSchritt = {
   title: 'Finde die Spalten ohne Freigabe',
   pager: [
     'Zweite Spur: die Vorlage. Auf Margits Ausdruck stehen drei erlaubte Spalten. Der Entwurf ~/faelle/04/entwurf.tsv hat fünf.',
-    'Vergleiche beide und trag unten die zwei Spalten ein, die Margit nicht freigegeben hat.',
+    'Vergleiche beide und trag im Feld über dem Terminal die zwei Spalten ein, die Margit nicht freigegeben hat.',
   ],
   verify: 'false',
   antwort: {
@@ -376,7 +376,7 @@ const schrittKonto: ErmittlungsSchritt = {
   title: 'Lies ab, wer die Vorlage erweitert hat',
   pager: [
     'Margit liest über deine Schulter mit. Eine Zeile in deinem Beleg ist ihre Freigabe. Die andere ist nicht von ihr.',
-    'Trag unten das Konto ein, das die Exportvorlage erweitert hat.',
+    'Trag im Feld über dem Terminal das Konto ein, das die Exportvorlage erweitert hat.',
   ],
   verify: 'false',
   antwort: {
