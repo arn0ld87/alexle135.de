@@ -285,16 +285,49 @@ export default function Pager({
     const el = textRef.current;
     if (el) setTextDarunter(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
   };
+  // Staffel 1: Steht über dem sichtbaren Teil noch Text, sagt das ein Hinweis am Rahmen. Beim
+  // Tippen folgt die Blase der jüngsten Zeile nur, solange niemand hochgescrollt hat. `soll` ist die
+  // zuletzt gesetzte Position: Bremst der Emulator, kommt das Scroll-Ereignis erst nach dem nächsten
+  // Tipp-Takt an, deshalb vergleicht auch der Takt selbst. Liegt ein Finger auf, wartet er.
+  const [textDarueber, setTextDarueber] = useState(false);
+  const folgt = useRef({ id: 0, unten: true, soll: 0, finger: false });
+  const pruefeFolgen = (el: HTMLElement) => {
+    const f = folgt.current;
+    const ende = el.scrollHeight - el.clientHeight;
+    if (el.scrollTop >= ende - 4) {
+      f.unten = true;
+      f.soll = el.scrollTop;
+    } else if (el.scrollTop < Math.min(f.soll, ende) - 4) f.unten = false;
+    setTextDarueber(el.scrollTop > 4);
+  };
+  const beimScrollen = () => {
+    if (textRef.current) pruefeFolgen(textRef.current);
+  };
+  const beimLoslassen = () => {
+    folgt.current.finger = false;
+    ausrichten();
+  };
   const ausrichten = () => {
     const el = textRef.current;
     if (!el) return;
     const nachricht = aktuellRef.current;
+    if (!spiel) {
+      const f = folgt.current;
+      const id = nachricht?.id ?? 0;
+      if (f.id !== id) Object.assign(f, { id, unten: true, soll: 0 });
+      pruefeFolgen(el);
+      if (!f.unten || f.finger) return;
+      el.scrollTop = el.scrollHeight;
+      f.soll = el.scrollTop;
+      setTextDarueber(el.scrollTop > 4);
+      return;
+    }
     const ziel =
-      spiel && fertig && nachricht
+      fertig && nachricht
         ? (el.children[auftragAb(nachricht.zeilen)] as HTMLElement | undefined)
         : undefined;
     el.scrollTop = ziel ? ziel.offsetTop : el.scrollHeight;
-    if (spiel) messeRest();
+    messeRest();
   };
   const ausrichtenRef = useRef(ausrichten);
   useEffect(() => {
@@ -508,12 +541,32 @@ export default function Pager({
             </p>
             {/* Rahmen und Abstand außen, innen genau vier Zeilen à 1,25rem ohne Lücken: Ans Ende
                 gescrollt steht oben nie eine halbe Zeile (#411). */}
-            <div data-sprechblase="" className="border border-[var(--terminal-border)] px-2 py-1">
+            <div
+              data-sprechblase=""
+              className="relative border border-[var(--terminal-border)] px-2 py-1"
+            >
+              {/* Sitzt auf dem Rahmen und verdeckt keine Zeile. */}
+              {textDarueber && (
+                <span
+                  aria-hidden="true"
+                  data-testid="pager-mehr-oben"
+                  className="pointer-events-none absolute -top-1.5 right-2 bg-[var(--terminal-bg)] px-1 text-[11px] leading-3 text-[var(--terminal-fg)]"
+                >
+                  ↑ oben steht mehr
+                </span>
+              )}
               <div
                 ref={textRef}
                 aria-hidden="true"
                 data-testid="pager-text"
-                className="h-20 overflow-hidden leading-5"
+                tabIndex={-1}
+                onScroll={beimScrollen}
+                onTouchStart={() => {
+                  folgt.current.finger = true;
+                }}
+                onTouchEnd={beimLoslassen}
+                onTouchCancel={beimLoslassen}
+                className="h-20 [scrollbar-width:thin] overflow-y-auto leading-5"
               >
                 {zeilen.map((z, i) => (
                   <p key={i} className="break-words whitespace-pre-wrap">
