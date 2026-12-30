@@ -98,6 +98,10 @@ export default function StaffelApp() {
 
   const onEvent = useCallback(
     (v: Vorfall, event: EngineEvent) => {
+      if (event.type === 'pruefung-meldung') {
+        melde('auftrag', [event.text], 'neutral');
+        return;
+      }
       if (event.type === 'schritt-erledigt') {
         setTipp(null);
         const naechster = v.schritte[event.stepIndex + 1];

@@ -6,8 +6,10 @@
 // gezeigte. Dekorativ (alt=""), den Text trägt die Sprechblase. Das Wippen beim Tippen kommt aus
 // CSS (`pager-figur-spricht`, #422) und läuft nur ohne reduzierte Bewegung.
 // Im Spielmodus von Staffel 2 (`spiel`, #170) ist der Pager eine flache Leiste mit Porträt, gekürzter
-// Nachricht und Knopf „Verlauf“; der Verlauf liegt als Overlay darunter und schiebt nichts.
-import { useEffect, useRef, useState } from 'react';
+// Nachricht und Knopf „Verlauf“; der Verlauf liegt als Overlay darunter und schiebt nichts. In
+// schmalen Fenstern steht der ganze Auftrag in einem kleinen Scrollbereich, der nach dem Tippen
+// bei „Schritt n“ stehen bleibt: Gekürzt wäre dort nur der Anfang der Begrüßung zu lesen.
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { fokusImTerminal } from '../../lib/missions/terminalFokus';
 import {
   MS_PAUSE,
@@ -15,6 +17,7 @@ import {
   STANDARD_POSE,
   angezeigte,
   anschlaege,
+  auftragAb,
   figurUrl,
   fortschrittFuer,
   naechsteWartende,
@@ -33,6 +36,29 @@ function reducedMotion(): boolean {
   } catch {
     return false;
   }
+}
+
+const BREIT_QUERY = '(min-width: 760px)';
+
+const breiteListe = (): MediaQueryList | undefined =>
+  typeof window.matchMedia === 'function' ? window.matchMedia(BREIT_QUERY) : undefined;
+
+const breiteAbonnieren = (melden: () => void): (() => void) => {
+  const liste = breiteListe();
+  liste?.addEventListener?.('change', melden);
+  return () => liste?.removeEventListener?.('change', melden);
+};
+
+/**
+ * Folgt der Fensterbreite, etwa beim Drehen des Handys. Der Server kennt kein Fenster und rechnet
+ * breit. Staffel 1 (`aktiv` false) wird serverseitig gerendert und fragt die Breite nie ab.
+ */
+function useSchmal(aktiv: boolean): boolean {
+  return useSyncExternalStore(
+    breiteAbonnieren,
+    () => aktiv && breiteListe()?.matches === false,
+    () => false
+  );
 }
 
 function readTon(): boolean {
@@ -251,11 +277,71 @@ export default function Pager({
   const zeilen = aktuell ? sichtbareZeilen(aktuell.zeilen, ms) : [];
   // Die Leiste ist flach (#399): Beim Tippen bleibt die jüngste Zeile im Blick.
   const textRef = useRef<HTMLDivElement>(null);
+  const fertig = aktuell ? ms >= tippDauer(aktuell.zeilen) : true;
+  const schmal = useSchmal(spiel);
+  // Steht unter dem sichtbaren Teil noch Text, läuft der untere Rand weich aus.
+  const [textDarunter, setTextDarunter] = useState(false);
+  const messeRest = () => {
+    const el = textRef.current;
+    if (el) setTextDarunter(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+  };
+  // Staffel 1: Steht über dem sichtbaren Teil noch Text, sagt das ein Hinweis am Rahmen. Beim
+  // Tippen folgt die Blase der jüngsten Zeile nur, solange niemand hochgescrollt hat. `soll` ist die
+  // zuletzt gesetzte Position: Bremst der Emulator, kommt das Scroll-Ereignis erst nach dem nächsten
+  // Tipp-Takt an, deshalb vergleicht auch der Takt selbst. Liegt ein Finger auf, wartet er.
+  const [textDarueber, setTextDarueber] = useState(false);
+  const folgt = useRef({ id: 0, unten: true, soll: 0, finger: false });
+  const pruefeFolgen = (el: HTMLElement) => {
+    const f = folgt.current;
+    const ende = el.scrollHeight - el.clientHeight;
+    if (el.scrollTop >= ende - 4) {
+      f.unten = true;
+      f.soll = el.scrollTop;
+    } else if (el.scrollTop < Math.min(f.soll, ende) - 4) f.unten = false;
+    setTextDarueber(el.scrollTop > 4);
+  };
+  const beimScrollen = () => {
+    if (textRef.current) pruefeFolgen(textRef.current);
+  };
+  const beimLoslassen = () => {
+    folgt.current.finger = false;
+    ausrichten();
+  };
+  const ausrichten = () => {
+    const el = textRef.current;
+    if (!el) return;
+    const nachricht = aktuellRef.current;
+    if (!spiel) {
+      const f = folgt.current;
+      const id = nachricht?.id ?? 0;
+      if (f.id !== id) Object.assign(f, { id, unten: true, soll: 0 });
+      pruefeFolgen(el);
+      if (!f.unten || f.finger) return;
+      el.scrollTop = el.scrollHeight;
+      f.soll = el.scrollTop;
+      setTextDarueber(el.scrollTop > 4);
+      return;
+    }
+    const ziel =
+      fertig && nachricht
+        ? (el.children[auftragAb(nachricht.zeilen)] as HTMLElement | undefined)
+        : undefined;
+    el.scrollTop = ziel ? ziel.offsetTop : el.scrollHeight;
+    messeRest();
+  };
+  const ausrichtenRef = useRef(ausrichten);
+  useEffect(() => {
+    ausrichtenRef.current = ausrichten;
+  });
+  useEffect(() => ausrichtenRef.current(), [ms, fertig, spiel, schmal]);
+  // Drehen oder eine andere Fensterhöhe brechen den Text neu um: wieder zu „Schritt n“.
   useEffect(() => {
     const el = textRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [ms]);
-  const fertig = aktuell ? ms >= tippDauer(aktuell.zeilen) : true;
+    if (!el || !schmal || !fertig || typeof ResizeObserver !== 'function') return;
+    const beobachter = new ResizeObserver(() => ausrichtenRef.current());
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [schmal, fertig, aktuell?.id]);
   const pose = aktuell?.pose ?? (aktuell ? STANDARD_POSE[aktuell.art] : 'neutral');
 
   if (spiel) {
@@ -268,7 +354,7 @@ export default function Pager({
         data-testid="pager"
         className="relative z-30 shrink-0"
       >
-        <div className="flex min-h-[66px] items-stretch overflow-hidden rounded-[var(--lk-r)] border border-[color:var(--lk-line)] bg-[color:var(--lk-panel)] shadow-[var(--lk-shadow)] backdrop-blur-sm [@media(max-height:820px)]:min-h-[54px]">
+        <div className="relative flex min-h-[66px] items-stretch overflow-hidden rounded-[var(--lk-r)] border border-[color:var(--lk-line)] bg-[color:var(--lk-panel)] shadow-[var(--lk-shadow)] backdrop-blur-sm [@media(max-height:820px)]:min-h-[54px]">
           {/* Solange getippt wird, „spricht“ Alex: Die Figur wippt leicht (CSS, #422). */}
           <div className="w-[86px] shrink-0 bg-[#1d2733] max-[759px]:w-14 [@media(max-height:820px)]:w-[66px]">
             <img
@@ -278,11 +364,11 @@ export default function Pager({
               height={72}
               data-figur={pose}
               data-spricht={fertig ? undefined : ''}
-              className="pager-figur block h-full w-full object-cover object-[50%_18%]"
+              className="pager-figur block h-full w-full object-cover object-[50%_18%] max-[759px]:h-14"
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-[18px] py-2.5 max-[759px]:px-3 [@media(max-height:820px)]:px-4 [@media(max-height:820px)]:py-[7px]">
-            <p className="font-mono text-[11.5px] tracking-[0.16em] text-[color:var(--lk-muted)] uppercase">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-[18px] py-2.5 max-[759px]:px-3 max-[759px]:pt-1 max-[759px]:pb-2 min-[760px]:[@media(max-height:820px)]:px-4 min-[760px]:[@media(max-height:820px)]:py-[7px]">
+            <p className="font-mono text-[11.5px] tracking-[0.16em] whitespace-nowrap text-[color:var(--lk-muted)] uppercase max-[759px]:leading-9 max-[759px]:tracking-[0.06em]">
               Pager · Alex
             </p>
             {aktuell ? (
@@ -290,21 +376,47 @@ export default function Pager({
                 <p className="sr-only" aria-live="polite">
                   {aktuell.zeilen.join(' ')}
                 </p>
-                <p
-                  aria-hidden="true"
-                  data-testid="pager-text"
-                  className="line-clamp-2 text-base leading-snug break-words text-[color:var(--lk-ink)] max-[759px]:text-sm [@media(max-height:820px)]:line-clamp-1"
-                >
-                  {/* Ein einziger Text: Im gekürzten Absatz schluckt der Browser Leerzeichen am Spanende. */}
-                  {zeilen.join(' ')}
-                  {!fertig && <span className="pager-cursor">▌</span>}
-                </p>
+                {schmal ? (
+                  // Höhe in ganzen Zeilen à 20 px, wie in Staffel 1 (#411). Vorlesen und Tastatur
+                  // nutzen den Text darüber und den Verlauf, deshalb ohne Tab-Halt.
+                  <div
+                    ref={textRef}
+                    aria-hidden="true"
+                    data-testid="pager-text"
+                    tabIndex={-1}
+                    onScroll={messeRest}
+                    className={`relative max-h-[120px] overflow-y-auto text-sm leading-5 text-[color:var(--lk-ink)] [@media(max-height:639px)]:max-h-20 ${
+                      textDarunter
+                        ? '[mask-image:linear-gradient(to_bottom,#000_calc(100%-20px),rgba(0,0,0,0.35))]'
+                        : ''
+                    }`}
+                  >
+                    {zeilen.map((z, i) => (
+                      <p key={i} className="break-words">
+                        {z}
+                        {!fertig && i === zeilen.length - 1 && (
+                          <span className="pager-cursor">▌</span>
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <p
+                    aria-hidden="true"
+                    data-testid="pager-text"
+                    className="line-clamp-2 text-base leading-snug break-words text-[color:var(--lk-ink)] [@media(max-height:820px)]:line-clamp-1"
+                  >
+                    {/* Ein einziger Text: Im gekürzten Absatz schluckt der Browser Leerzeichen am Spanende. */}
+                    {zeilen.join(' ')}
+                    {!fertig && <span className="pager-cursor">▌</span>}
+                  </p>
+                )}
               </>
             ) : (
               <p className="text-base text-[color:var(--lk-muted)]">{leerText}</p>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-2 px-3.5 max-[759px]:px-2">
+          <div className="flex shrink-0 items-center gap-2 px-3.5 max-[759px]:absolute max-[759px]:top-1 max-[759px]:right-1 max-[759px]:gap-0 max-[759px]:px-0">
             <button
               type="button"
               onClick={toggleTon}
@@ -429,12 +541,32 @@ export default function Pager({
             </p>
             {/* Rahmen und Abstand außen, innen genau vier Zeilen à 1,25rem ohne Lücken: Ans Ende
                 gescrollt steht oben nie eine halbe Zeile (#411). */}
-            <div data-sprechblase="" className="border border-[var(--terminal-border)] px-2 py-1">
+            <div
+              data-sprechblase=""
+              className="relative border border-[var(--terminal-border)] px-2 py-1"
+            >
+              {/* Sitzt auf dem Rahmen und verdeckt keine Zeile. */}
+              {textDarueber && (
+                <span
+                  aria-hidden="true"
+                  data-testid="pager-mehr-oben"
+                  className="pointer-events-none absolute -top-1.5 right-2 bg-[var(--terminal-bg)] px-1 text-[11px] leading-3 text-[var(--terminal-fg)]"
+                >
+                  ↑ oben steht mehr
+                </span>
+              )}
               <div
                 ref={textRef}
                 aria-hidden="true"
                 data-testid="pager-text"
-                className="h-20 overflow-hidden leading-5"
+                tabIndex={-1}
+                onScroll={beimScrollen}
+                onTouchStart={() => {
+                  folgt.current.finger = true;
+                }}
+                onTouchEnd={beimLoslassen}
+                onTouchCancel={beimLoslassen}
+                className="h-20 [scrollbar-width:thin] overflow-y-auto leading-5"
               >
                 {zeilen.map((z, i) => (
                   <p key={i} className="break-words whitespace-pre-wrap">

@@ -63,6 +63,8 @@ const ANTWORT_FALSCH_HINWEIS =
   'Das passt nicht zu dem, was das System zeigt. Schau noch mal genau hin.';
 const ANTWORT_FEHLER_HINWEIS =
   'Die Antwort konnte gerade nicht geprüft werden. Versuch es gleich noch einmal.';
+/** Exit-Codes von `timeout -k 2` im mission-agent: Zeitlimit erreicht (124) oder hart beendet (137). */
+const PRUEFUNG_ABGEBROCHEN: ReadonlySet<number> = new Set([124, 137]);
 const MISSION_HINWEIS = 'In Staffel 2 gibt es mission noch nicht. Schau in den Pager.';
 
 interface ErmittlungAppProps {
@@ -471,6 +473,10 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
           istAktuell
         );
         if (!istAktuell()) return;
+        // Zeitlimit im Gast: Die Antwort ist ungeprüft, nicht falsch.
+        if (PRUEFUNG_ABGEBROCHEN.has(res.exitCode)) {
+          return melde('auftrag', [satz(ANTWORT_FEHLER_HINWEIS)]);
+        }
         const richtig = res.exitCode === 0;
         const neu = wendeAntwortAn(ermittlung, zustand.current, spur.id, schritt.id, richtig);
         if (neu.ereignisse.length) {
@@ -640,7 +646,7 @@ export default function ErmittlungApp(props: ErmittlungAppProps) {
         leerText={
           setupGeneration > 0 || rahmenFehler
             ? undefined
-            : 'Der Server wird vorbereitet. Das kann ein bis zwei Minuten dauern.'
+            : 'Der Server wird vorbereitet. Auf langsamen Geräten dauert das ein paar Minuten. Bitte nicht neu laden.'
         }
       />
       {setupGeneration > 0 &&

@@ -149,6 +149,86 @@ describe('Pager', () => {
     expect(text()).toBe('zwei');
   });
 
+  describe('Staffel 1: lange Nachricht nachlesen', () => {
+    // jsdom rechnet kein Layout: Höhen von Hand, 28 Zeilen Text in vier sichtbaren Zeilen.
+    function masse(el: HTMLElement, gesamt = 560) {
+      Object.defineProperty(el, 'clientHeight', { configurable: true, value: 80 });
+      Object.defineProperty(el, 'scrollHeight', { configurable: true, value: gesamt });
+    }
+    const hinweis = () => screen.queryByTestId('pager-mehr-oben');
+    const lang = ['a'.repeat(200), 'b'.repeat(200)];
+
+    it('zeigt den Hinweis nur, solange oben noch Text steht', () => {
+      render(<Pager nachrichten={[n(1, lang)]} />);
+      const feld = screen.getByTestId('pager-text');
+      masse(feld);
+      expect(hinweis()).toBeNull();
+      feld.scrollTop = 480;
+      fireEvent.scroll(feld);
+      expect(hinweis()).toBeTruthy();
+      feld.scrollTop = 0;
+      fireEvent.scroll(feld);
+      expect(hinweis()).toBeNull();
+    });
+
+    it('reißt beim Tippen niemanden zurück, der hochgescrollt hat, und folgt sonst', () => {
+      const { rerender } = render(<Pager nachrichten={[n(1, ['x'])]} />);
+      rerender(<Pager nachrichten={[n(1, ['x']), n(2, lang)]} />);
+      act(() => vi.advanceTimersByTime(MS_PAUSE + 300));
+      const feld = screen.getByTestId('pager-text');
+      masse(feld);
+      act(() => vi.advanceTimersByTime(200));
+      expect(feld.scrollTop).toBe(560);
+      feld.scrollTop = 100;
+      fireEvent.scroll(feld);
+      act(() => vi.advanceTimersByTime(300));
+      expect(feld.scrollTop).toBe(100);
+      feld.scrollTop = 480;
+      fireEvent.scroll(feld);
+      masse(feld, 600);
+      act(() => vi.advanceTimersByTime(200));
+      expect(feld.scrollTop).toBe(600);
+    });
+
+    it('bleibt oben, auch wenn der Tipp-Takt vor dem Scroll-Ereignis kommt', () => {
+      const { rerender } = render(<Pager nachrichten={[n(1, ['x'])]} />);
+      rerender(<Pager nachrichten={[n(1, ['x']), n(2, lang)]} />);
+      act(() => vi.advanceTimersByTime(MS_PAUSE + 300));
+      const feld = screen.getByTestId('pager-text');
+      masse(feld);
+      act(() => vi.advanceTimersByTime(200));
+      feld.scrollTop = 400;
+      act(() => vi.advanceTimersByTime(300));
+      expect(feld.scrollTop).toBe(400);
+    });
+
+    it('wartet, solange ein Finger aufliegt, und folgt danach weiter', () => {
+      const { rerender } = render(<Pager nachrichten={[n(1, ['x'])]} />);
+      rerender(<Pager nachrichten={[n(1, ['x']), n(2, lang)]} />);
+      act(() => vi.advanceTimersByTime(MS_PAUSE + 300));
+      const feld = screen.getByTestId('pager-text');
+      masse(feld);
+      act(() => vi.advanceTimersByTime(200));
+      fireEvent.touchStart(feld);
+      masse(feld, 600);
+      act(() => vi.advanceTimersByTime(200));
+      expect(feld.scrollTop).toBe(560);
+      fireEvent.touchEnd(feld);
+      expect(feld.scrollTop).toBe(600);
+    });
+
+    it('springt bei der nächsten Nachricht wieder ans Ende', () => {
+      const { rerender } = render(<Pager nachrichten={[n(1, lang)]} />);
+      const feld = screen.getByTestId('pager-text');
+      masse(feld);
+      feld.scrollTop = 0;
+      fireEvent.scroll(feld);
+      rerender(<Pager nachrichten={[n(1, lang), n(2, lang)]} />);
+      act(() => vi.advanceTimersByTime(MS_PAUSE + 500));
+      expect(screen.getByTestId('pager-text').scrollTop).toBe(560);
+    });
+  });
+
   it('merkt sich den Ton-Schalter', () => {
     render(<Pager nachrichten={[]} />);
     const button = screen.getByRole('button', { name: 'Ton an' });

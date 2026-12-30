@@ -83,9 +83,7 @@ Staffel 2 kannst du auch [im Browser spielen](/projekte/terminal-missionen/app/s
 
 Die App hat drei Vorteile. Sie braucht nach dem Download kein Internet mehr, sie läuft in ihrem eigenen Fenster statt zwischen zwanzig Tabs, und die Einsätze sind gesprochen. Den Text dazu kannst du mitlesen. Die Porträts der Verdächtigen sind mit KI erzeugt, die Leute gibt es nicht.
 
-<!-- STAND BROWSERFASSUNG: Absatz anpassen, sobald im Browser weitere Episoden laufen. -->
-
-Die ganze Staffel, Episode 0 bis 7, läuft auch im Browser. Die App brauchst du dafür also nicht, sie spielt aber ohne Internet und mit gesprochenen Einsätzen. Episode 0 erzählt dort einen anderen Fall, du kannst also beide spielen.
+Die ganze Staffel, Episode 0 bis 7, läuft auch im Browser. Die App brauchst du dafür also nicht, sie spielt aber ohne Internet und mit gesprochenen Einsätzen. Episode 0 ist in beiden derselbe Fall, die App erzählt ihn ausführlicher und mit zum Teil anderen Figuren.
 
 ## Laden und starten
 

@@ -21,21 +21,36 @@ alex() { als 'Alex Schneider' 'alex@alex-schneider.dev' "$@"; }
 fremd() { als 'unbekannt' 'kehrwoche@alex-schneider.dev' "$@"; }`;
 
 /** `g …` = git im Repository /srv/www; verify und Diagnose wechseln nie das Verzeichnis. */
-const GIT_SRV = 'g() { git -C /srv/www "$@"; }\n';
+const GIT_SRV = 'g() { git --no-optional-locks -C /srv/www "$@"; }\n';
+
+/** Steht HEAD auf main? Per Builtin gelesen, denn jeder Prozessstart kostet in v86 spürbar Zeit. */
+const AUF_MAIN = `[ "$(</srv/www/.git/HEAD)" = 'ref: refs/heads/main' ]`;
+
+/**
+ * Liest die Historie von HEAD mit einem einzigen git-Aufruf: `k` ist der Commit von „unbekannt“,
+ * dessen Meldung `wort` enthält (leer, wenn er nicht mehr in der Historie steht), `zurueck` ist
+ * gesetzt, wenn ein Revert mit Gits Standardmeldung zu `meldung` da ist.
+ */
+const historieLesen = (wort: string, meldung: string) => `${GIT_SRV}k= zurueck=
+while IFS='|' read -r hash autor betreff; do
+  [[ $autor == unbekannt && $betreff == *'${wort}'* ]] && k=$hash
+  [[ $betreff == *'Revert "${meldung}'* ]] && zurueck=1
+done < <(g log --format='%H|%an|%s' 2>/dev/null)
+`;
 
 /**
  * Commit von „unbekannt“ (Meldung enthält `wort`) per Revert zurückgenommen: Er steht weiter in
  * der Historie, ein Revert-Commit mit Gits Standardmeldung folgt, `datei` hat wieder den Stand
- * vor ihm, nichts liegt uncommittet herum.
+ * vor ihm, nichts liegt uncommittet herum. Ohne Revert endet die Prüfung nach einem git-Aufruf.
  */
 const revertVerify = (wort: string, meldung: string, datei: string) =>
-  `${GIT_SRV}k=$(g log --format=%H --author=unbekannt --grep='${wort}') && [ -n "$k" ] && g merge-base --is-ancestor "$k" HEAD && g log --format=%s | grep -qF 'Revert "${meldung}' && [ -f '/srv/www/${datei}' ] && g diff --quiet "$k^" HEAD -- '${datei}' && [ -z "$(g status --porcelain)" ]`;
+  `${historieLesen(wort, meldung)}[ -n "$k" ] && [ -n "$zurueck" ] && [ -f '/srv/www/${datei}' ] && g diff --quiet "$k^" HEAD -- '${datei}' && [ -z "$(g status --porcelain)" ]`;
 
 const revertDiagnose = (
   wort: string,
+  meldung: string,
   datei: string
-) => `${GIT_SRV}k=$(g log --format=%H --author=unbekannt --grep='${wort}' 2>/dev/null)
-if [ -z "$k" ] || ! g merge-base --is-ancestor "$k" HEAD 2>/dev/null; then
+) => `${historieLesen(wort, meldung)}if [ -z "$k" ]; then
   echo 'Der Commit von unbekannt ist aus der Historie verschwunden. git revert lässt ihn stehen und nimmt ihn mit einem neuen Commit zurück. Starte die Episode neu.'
 elif [ -n "$(g status --porcelain)" ]; then
   echo '${datei} ist geändert, aber nicht committet. git revert erledigt beides in einem Schritt.'
@@ -446,7 +461,7 @@ ${CHOWN_HOME}`,
             'Die Seite liegt als Git-Repository unter `/srv/www`. In der Historie hat jemand committet, der sich „unbekannt“ nennt. Mach seinen Impressum-Commit rückgängig, aber schreib die Historie nicht um. Ich will sehen, was passiert ist.',
           ],
           verify: revertVerify('Impressum', 'Aufgeräumt: Impressum entfernt', 'impressum.html'),
-          diagnose: revertDiagnose('Impressum', 'impressum.html'),
+          diagnose: revertDiagnose('Impressum', 'Aufgeräumt: Impressum entfernt', 'impressum.html'),
           tipps: [
             '`git log` zeigt, wer wann was committet hat. Achte auf den Autor.',
             '`git show` zeigt, was ein Commit geändert hat. `git revert` mit seinem Hash nimmt ihn mit einem neuen Commit zurück, `--no-edit` übernimmt die vorgeschlagene Nachricht.',
@@ -463,7 +478,7 @@ ${CHOWN_HOME}`,
             'Er hat noch einen zweiten Commit gemacht: Auf der Startseite steht jetzt seine Adresse als Kontakt. Den bitte genauso rückgängig machen.',
           ],
           verify: revertVerify('Kontakt', 'Kontakt vereinfacht', 'index.html'),
-          diagnose: revertDiagnose('Kontakt', 'index.html'),
+          diagnose: revertDiagnose('Kontakt', 'Kontakt vereinfacht', 'index.html'),
           tipps: [
             'Gleiches Spiel wie eben: Der zweite Commit von „unbekannt“ steht in `git log`.',
             '`git revert` nimmt jeden Commit einzeln zurück, auch wenn danach schon andere kamen.',
@@ -588,8 +603,8 @@ ${CHOWN_HOME}`,
             'Piep. Die Webseite startet nicht mehr: Die Konfiguration `/srv/www/site.conf` ist weg.',
             'Zum Glück liegt `/srv/www` in Git. Gelöscht ist sie nur im Arbeitsverzeichnis, im letzten Commit steht sie noch. Hol sie von dort zurück.',
           ],
-          verify: `${GIT_SRV}[ "$(g symbolic-ref --short HEAD)" = main ] && [ -f /srv/www/site.conf ] && g cat-file -e HEAD:site.conf && g diff --quiet HEAD -- site.conf`,
-          diagnose: `${GIT_SRV}if [ "$(g symbolic-ref --short HEAD 2>/dev/null)" != main ]; then
+          verify: `${GIT_SRV}${AUF_MAIN} && [ -f /srv/www/site.conf ] && g cat-file -e HEAD:site.conf && g diff --quiet HEAD -- site.conf`,
+          diagnose: `${GIT_SRV}if ! ${AUF_MAIN}; then
   echo 'Du stehst nicht auf main. git checkout main bringt dich zurück, dort steht die Konfig im letzten Commit.'
 elif [ -f /srv/www/site.conf ]; then
   echo 'site.conf ist da, aber nicht mein Stand. git checkout -- site.conf holt ihn aus dem letzten Commit.'
@@ -610,7 +625,7 @@ fi`,
           ],
           // Kein Commit von „unbekannt“ in der Historie von main: auch kein Merge, der danach revertiert
           // wurde (#419).
-          verify: `${GIT_SRV}! g show-ref --verify -q refs/heads/kehrwoche/aufraeumen && [ "$(g symbolic-ref --short HEAD)" = main ] && [ -z "$(g log --author=unbekannt --format=%H main)" ] && g cat-file -e HEAD:site.conf && [ -f /srv/www/site.conf ]`,
+          verify: `${GIT_SRV}! g show-ref --verify -q refs/heads/kehrwoche/aufraeumen && ${AUF_MAIN} && [ -z "$(g log --author=unbekannt --format=%H main)" ] && g cat-file -e HEAD:site.conf && [ -f /srv/www/site.conf ]`,
           diagnose: `${GIT_SRV}if [ -n "$(g log --author=unbekannt --format=%H main 2>/dev/null)" ]; then
   echo 'Der Commit von unbekannt steckt jetzt in main: Der Branch wurde gemergt. Gemergt wird da nichts. Starte die Episode neu.'
 elif ! g cat-file -e HEAD:site.conf 2>/dev/null; then

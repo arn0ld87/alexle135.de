@@ -41,7 +41,9 @@ export type EngineEvent =
       withSolution: boolean;
       hintsUsed: number;
       finishedAt: number;
-    };
+    }
+  /** Ergebnis, das `mission` nicht mehr abwartet: später Fehlschlag oder abgebrochene Prüfung. */
+  | { type: 'pruefung-meldung'; missionId: string; text: string };
 
 interface EngineOptions {
   now?: () => number;
@@ -57,9 +59,22 @@ interface EngineOptions {
 }
 
 const HOME = '/home/azubi';
-const VERIFY_TIMEOUT_MS = 10_000;
+// Prüfungen mit mehreren git-Aufrufen brauchen auf langsamen Geräten deutlich über 10 s.
+const VERIFY_TIMEOUT_MS = 45_000;
+/**
+ * `mission` wartet in der VM 15 s auf eine Antwort (mission.sh). Dauert `mission check` länger,
+ * antwortet die Engine vorher, mit Reserve für den Weg zurück in die VM; das Ergebnis kommt danach als Ereignis `pruefung-meldung`.
+ */
+export const CHECK_ANTWORT_MS = 8_000;
+const PRUEFUNG_LAEUFT =
+  'Die Prüfung läuft noch, dein Linux ist gerade langsam. Das Ergebnis kommt gleich im Pager.';
+const PRUEFUNG_ABGEBROCHEN =
+  'Die Prüfung hat zu lange gedauert und wurde abgebrochen. Über deine Lösung sagt das nichts. Tippe `mission check`, dann wird noch einmal geprüft.';
 // Beim ersten Start lädt das 9p-Dateisystem jede Datei einzeln nach; ein setup kann dann dauern.
 const SETUP_TIMEOUT_MS = 60_000;
+
+/** Exit-Code für eine Prüfung ohne Ergebnis. */
+const ABBRUCH = 3;
 
 const ok = (text: string): MissionReply => ({ exitCode: 0, text });
 const notYet = (text: string): MissionReply => ({ exitCode: 1, text });
@@ -85,6 +100,8 @@ export class MissionEngine {
   private promptTicket = 0;
   // setup gelaufen: Ab dann beantworten Befehle ohne VM-Lauf den Stand sofort (#421).
   private aufgesetzt = false;
+  // Abbruch der stillen Prüfung ist für diesen Schritt schon gemeldet.
+  private abbruchGemeldet = false;
   private readonly now: () => number;
 
   constructor(
@@ -110,6 +127,7 @@ export class MissionEngine {
       this.finishedAt = null;
       this.flag = null;
       this.feedback = null;
+      this.abbruchGemeldet = false;
       this.reportedFingerprint = await this.artefactFingerprint();
       this.startedAt = this.now();
       this.aufgesetzt = true;
@@ -135,7 +153,47 @@ export class MissionEngine {
     if (command === 'status' || (this.aufgesetzt && SOFORT.has(command))) {
       return this.dispatch(command);
     }
-    return this.enqueue(() => this.dispatch(command));
+    if (command !== 'check') return this.enqueue(() => this.dispatch(command));
+    // Gefragt ist nach dem Schritt von jetzt: Hat ihn die stille Prüfung davor schon abgehakt, wäre
+    // ein „noch nicht“ zum nächsten Schritt die falsche Antwort auf eine richtige Lösung.
+    const gefragt = this.stepIndex;
+    return this.rechtzeitig(
+      this.enqueue(async () =>
+        !this.finished && this.stepIndex > gefragt
+          ? ok(this.erledigtText(gefragt))
+          : this.dispatch(command)
+      )
+    );
+  }
+
+  /**
+   * Antwortet spätestens nach `CHECK_ANTWORT_MS`, Wartezeit in der Schlange eingerechnet. Ein
+   * späterer Fehlschlag geht als Ereignis an die Seite; Erfolge melden sich dort ohnehin.
+   */
+  private rechtzeitig(antwort: Promise<MissionReply>): Promise<MissionReply> {
+    return new Promise((resolve, reject) => {
+      let zuSpaet = false;
+      const timer = setTimeout(() => {
+        zuSpaet = true;
+        resolve(notYet(PRUEFUNG_LAEUFT));
+      }, CHECK_ANTWORT_MS);
+      antwort.then(
+        (reply) => {
+          clearTimeout(timer);
+          if (!zuSpaet) resolve(reply);
+          else if (reply.exitCode !== 0) this.meldePruefung(reply.text);
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          if (!zuSpaet) reject(error);
+          else this.meldePruefung(PRUEFUNG_ABGEBROCHEN);
+        }
+      );
+    });
+  }
+
+  private meldePruefung(text: string) {
+    this.options.onEvent?.({ type: 'pruefung-meldung', missionId: this.mission.id, text });
   }
 
   snapshot(): MissionSnapshot {
@@ -167,8 +225,13 @@ export class MissionEngine {
     return this.mission.steps[this.stepIndex];
   }
 
-  private stepLabel() {
-    return `Schritt ${this.stepIndex + 1}/${this.mission.steps.length}`;
+  private stepLabel(index = this.stepIndex) {
+    return `Schritt ${index + 1}/${this.mission.steps.length}`;
+  }
+
+  /** Meldung zu einem erledigten Schritt samt Hinweis auf den aktuellen. */
+  private erledigtText(index: number) {
+    return `${this.stepLabel(index)} erfüllt: ${this.mission.steps[index].title}\nWeiter mit ${this.stepLabel()}: ${this.step.title} (\`mission status\`)`;
   }
 
   private async dispatch(command: MissionCommand): Promise<MissionReply> {
@@ -237,7 +300,12 @@ export class MissionEngine {
     // Agent-Fehler (Timeout, Protokoll) schluckt nur die stille Prüfung; bei `mission check` gehen
     // sie bis ins Terminal (`mission: …`), statt wie ein fachlicher Fehlschlag auszusehen.
     const run = this.runner.run(script, VERIFY_TIMEOUT_MS);
-    const result = await (silent ? run.catch(() => ({ exitCode: 1, output: '' })) : run);
+    const result = await (silent ? run.catch(() => ({ exitCode: ABBRUCH, output: '' })) : run);
+    // Das Prüfskript endet nur mit 0 oder 1. Alles andere heißt: Der Gast hat es abgebrochen
+    // (Zeitlimit). Das ist kein fachlicher Fehlschlag und darf nicht so aussehen.
+    if (result.exitCode > 1) {
+      return this.abbruch(silent);
+    }
     if (result.exitCode !== 0) {
       const { fingerprint, diagnose } = parseCheckOutput(result.output, !!this.step.target);
       if (silent && (fingerprint === null || fingerprint === this.reportedFingerprint)) {
@@ -253,6 +321,7 @@ export class MissionEngine {
       this.emitStepDone();
       this.stepIndex += 1;
       this.hintLevel = 0;
+      this.abbruchGemeldet = false;
       // Ausgangswert: Ein Artefakt, das beim Betreten schon da ist (etwa ein leerer Zielordner aus
       // dem vorigen Schritt), meldet sich erst, wenn es sich ändert. Das Prüfskript hat ihn schon
       // mitgeliefert.
@@ -264,8 +333,21 @@ export class MissionEngine {
         )
       );
     }
-    const reply = await this.finish(done);
+    const reply = await this.finish(done, silent);
     return reply.exitCode === 0 ? this.quiet(silent, reply) : reply;
+  }
+
+  /** Prüfung ohne Ergebnis: `mission check` erfährt es immer, der Pager einmal je Schritt. */
+  private abbruch(silent: boolean): MissionReply {
+    if (!silent) {
+      this.abbruchGemeldet = true;
+      return { exitCode: ABBRUCH, text: PRUEFUNG_ABGEBROCHEN };
+    }
+    if (!this.abbruchGemeldet) {
+      this.abbruchGemeldet = true;
+      this.meldePruefung(PRUEFUNG_ABGEBROCHEN);
+    }
+    return ok('');
   }
 
   /** Erfolg der stillen Prüfung: im Terminal leer, wenn die Seite ihn im Pager zeigt. */
@@ -295,8 +377,11 @@ export class MissionEngine {
     return reply;
   }
 
-  private async finish(done: string): Promise<MissionReply> {
-    const result = await this.runner.run(`cd ${HOME}\n${this.mission.flag}`, VERIFY_TIMEOUT_MS);
+  private async finish(done: string, silent: boolean): Promise<MissionReply> {
+    // Die Flagge prüft alle Schritte erneut und kann deshalb ebenso am Zeitlimit scheitern.
+    const run = this.runner.run(`cd ${HOME}\n${this.mission.flag}`, VERIFY_TIMEOUT_MS);
+    const result = await (silent ? run.catch(() => ({ exitCode: ABBRUCH, output: '' })) : run);
+    if (result.exitCode > 1) return this.abbruch(silent);
     const flag = result.output.trim();
     if (result.exitCode !== 0 || !FLAG_PATTERN.test(flag)) {
       // Zielzustand passt nicht zur Flagge: Mission bleibt offen, statt eine falsche auszugeben.

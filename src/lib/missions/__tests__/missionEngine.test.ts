@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  CHECK_ANTWORT_MS,
   MissionEngine,
   formatClock,
   formatDuration,
@@ -433,5 +434,140 @@ describe('formatDuration', () => {
     fail = true;
     await expect(engine.handle('check')).rejects.toThrow('Agent-Timeout');
     expect(await engine.handle('__prompt')).toEqual({ exitCode: 0, text: '' });
+  });
+});
+
+// Staffel 1, Episode 5 und 7: Die git-Prüfung dauert im Emulator länger, als `mission` wartet.
+describe('MissionEngine: langsame Prüfung', () => {
+  type Ergebnis = { exitCode: number; output: string };
+
+  /** VM, deren Prüfungen erst antworten, wenn der Test sie auflöst. */
+  function langsameVm() {
+    const offen: { fertig: (e: Ergebnis) => void; fehler: (e: Error) => void }[] = [];
+    const limits: (number | undefined)[] = [];
+    const runner: MissionRunner = {
+      run: (script, timeoutMs) => {
+        if (!script.includes('# pruefen')) return Promise.resolve({ exitCode: 0, output: '' });
+        limits.push(timeoutMs);
+        return new Promise((fertig, fehler) => offen.push({ fertig, fehler }));
+      },
+    };
+    return { runner, offen, limits };
+  }
+
+  async function aufbau() {
+    const vm = langsameVm();
+    const events: EngineEvent[] = [];
+    const engine = new MissionEngine(mission, vm.runner, {
+      successInPager: true,
+      onEvent: (e) => events.push(e),
+    });
+    await engine.start();
+    vi.useFakeTimers();
+    return { ...vm, engine, events };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('gibt der Prüfung mehr Zeit, als `mission` in der VM wartet', async () => {
+    const { engine, offen, limits } = await aufbau();
+    const antwort = engine.handle('check');
+    await vi.advanceTimersByTimeAsync(0);
+    offen[0].fertig({ exitCode: 0, output: '' });
+    expect((await antwort).text).toContain('Schritt 1/2 erfüllt');
+    expect(limits[0]).toBe(45_000);
+    expect(CHECK_ANTWORT_MS).toBeLessThan(15_000);
+  });
+
+  it('antwortet rechtzeitig und zählt eine späte richtige Lösung trotzdem', async () => {
+    const { engine, offen, events } = await aufbau();
+    const antwort = engine.handle('check');
+    await vi.advanceTimersByTimeAsync(CHECK_ANTWORT_MS);
+    expect((await antwort).text).toContain('Die Prüfung läuft noch');
+    expect(engine.snapshot().stepIndex).toBe(0);
+    offen[0].fertig({ exitCode: 0, output: '' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(engine.snapshot().stepIndex).toBe(1);
+    expect(events.map((e) => e.type)).toEqual(['schritt-erledigt']);
+  });
+
+  it('rechnet die Wartezeit hinter einer stillen Prüfung mit ein', async () => {
+    const { engine, offen } = await aufbau();
+    void engine.handle('__prompt');
+    await vi.advanceTimersByTimeAsync(0);
+    const antwort = engine.handle('check');
+    await vi.advanceTimersByTimeAsync(CHECK_ANTWORT_MS);
+    expect(offen).toHaveLength(1);
+    expect((await antwort).text).toContain('Die Prüfung läuft noch');
+  });
+
+  it('sagt zu einer richtigen Lösung nicht „noch nicht“, wenn die stille Prüfung schneller war', async () => {
+    const { engine, offen } = await aufbau();
+    const still = engine.handle('__prompt');
+    await vi.advanceTimersByTimeAsync(0);
+    const antwort = engine.handle('check');
+    offen[0].fertig({ exitCode: 0, output: '' });
+    await still;
+    const { exitCode, text } = await antwort;
+    expect(exitCode).toBe(0);
+    expect(text).toContain('Schritt 1/2 erfüllt: Ordner anlegen');
+    expect(text).toContain('Weiter mit Schritt 2/2: Datei anlegen');
+    // Der nächste Schritt wird nicht ungefragt mitgeprüft.
+    expect(offen).toHaveLength(1);
+  });
+
+  it('meldet einen späten Fehlschlag an die Seite', async () => {
+    const { engine, offen, events } = await aufbau();
+    const antwort = engine.handle('check');
+    await vi.advanceTimersByTimeAsync(CHECK_ANTWORT_MS);
+    await antwort;
+    offen[0].fertig({ exitCode: 1, output: '' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(events).toEqual([
+      { type: 'pruefung-meldung', missionId: 'test-mission', text: 'projekt fehlt noch.' },
+    ]);
+  });
+
+  it.each([124, 137, 143])('hält Abbruch im Gast (exit %i) nicht für falsch gelöst', async (rc) => {
+    const { engine, offen } = await aufbau();
+    const antwort = engine.handle('check');
+    await vi.advanceTimersByTimeAsync(0);
+    offen[0].fertig({ exitCode: rc, output: '' });
+    const { exitCode, text } = await antwort;
+    expect(exitCode).toBe(3);
+    expect(text).toContain('zu lange gedauert');
+    expect(text).not.toContain('projekt fehlt noch.');
+  });
+
+  it('meldet eine abgebrochene stille Prüfung einmal je Schritt', async () => {
+    const { engine, offen, events } = await aufbau();
+    for (const i of [0, 1]) {
+      const antwort = engine.handle('__prompt');
+      await vi.advanceTimersByTimeAsync(0);
+      if (i === 0) offen[i].fertig({ exitCode: 143, output: '' });
+      else offen[i].fehler(new Error('Agent-Timeout'));
+      expect((await antwort).text).toBe('');
+    }
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ type: 'pruefung-meldung' });
+  });
+
+  it('meldet einen Abbruch bei der Flagge ehrlich und lässt den letzten Schritt offen', async () => {
+    const events: EngineEvent[] = [];
+    let flagge: Ergebnis = { exitCode: 143, output: '' };
+    const runner: MissionRunner = {
+      run: async (script) =>
+        script.includes('FLAG_SCRIPT') ? flagge : { exitCode: 0, output: '' },
+    };
+    const engine = new MissionEngine(mission, runner, { onEvent: (e) => events.push(e) });
+    await engine.start();
+    await engine.handle('__prompt');
+    await engine.handle('__prompt');
+    expect(events.map((e) => e.type)).toEqual(['schritt-erledigt', 'pruefung-meldung']);
+    expect(engine.snapshot().finishedAt).toBeNull();
+    flagge = { exitCode: 0, output: 'FLAG{zielzustand}' };
+    expect((await engine.handle('check')).text).toContain('FLAG{zielzustand}');
   });
 });
