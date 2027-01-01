@@ -15,9 +15,10 @@
  * should not take down contact/login/AI endpoints. Rate limiting here is
  * defense-in-depth, not the primary security boundary.
  *
- * Client-IP extraction (`getClientIp`) only trusts proxy headers
- * (X-Forwarded-For/X-Real-IP/CF-Connecting-IP) when `TRUST_PROXY=true` — see
- * its doc comment for the reasoning (Traefik-fronted single-VPS deployment).
+ * Client-IP extraction (`getClientIp`) only trusts proxy headers when
+ * `TRUST_PROXY=true` for the chain `Besucher -> Cloudflare-Edge -> Traefik -> Node`:
+ * `CF-Connecting-IP` is trusted solely when the last `X-Forwarded-For` hop lies
+ * in the published Cloudflare IPv4/IPv6 ranges (#133).
  */
 
 // ---------------------------------------------------------------------------
@@ -421,6 +422,9 @@ function matchesAnyCidr(addr: bigint, cidrs: ParsedCidr[]): boolean {
 }
 
 function isCloudflareIp(ip: string): boolean {
+  // Node's net.isIP() akzeptiert IPv6-Zone-IDs wie "fe80::1%eth0" oder
+  // "2606:4700::1%eth0" als IPv6 (6); im Proxy-/HTTP-Kontext ablehnen (#133).
+  if (ip.includes('%')) return false;
   const family = isIP(ip);
   if (family === 4) {
     return matchesAnyCidr(parseIpv4ToBigInt(ip), CLOUDFLARE_IPV4_CIDRS);
@@ -470,7 +474,7 @@ export function getClientIp(request: Request, clientAddress?: string): string {
       if (lastHop) {
         if (isCloudflareIp(lastHop)) {
           const cf = request.headers.get('cf-connecting-ip')?.trim();
-          if (cf && isIP(cf) !== 0) return cf;
+          if (cf && !cf.includes('%') && isIP(cf) !== 0) return cf;
         }
         return lastHop;
       }

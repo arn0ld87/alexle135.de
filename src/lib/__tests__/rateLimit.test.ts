@@ -167,6 +167,66 @@ describe('rateLimit', () => {
       expect(getClientIp(req)).toBe('unknown');
     });
 
+    it('wirft bei IPv6-Zone-IDs im letzten XFF-Hop nicht und ignoriert CF-Connecting-IP', () => {
+      for (const hop of [
+        'fe80::1%en0.local',
+        '::ffff:173.245.48.1%eth0',
+        '2001:db8::%eth0',
+        '2606:4700::1%eth0',
+      ]) {
+        const req = new Request('https://example.test/api/contact', {
+          headers: {
+            'x-forwarded-for': hop,
+            'cf-connecting-ip': '198.51.100.42',
+          },
+        });
+        expect(() => getClientIp(req, '10.0.0.5')).not.toThrow();
+        expect(getClientIp(req, '10.0.0.5')).toBe(hop);
+      }
+    });
+
+    it('ignoriert CF-Connecting-IP mit IPv6-Zone-ID auch hinter Cloudflare-Hop', () => {
+      const req = new Request('https://example.test/api/contact', {
+        headers: {
+          'x-forwarded-for': '173.245.48.1',
+          'cf-connecting-ip': 'fe80::1%eth0',
+        },
+      });
+      expect(getClientIp(req, '10.0.0.5')).toBe('173.245.48.1');
+    });
+
+    it('behandelt ungültiges XFF, abschließendes ::, volles 8-Gruppen-IPv6 und externes IPv4-mapped IPv6 korrekt', () => {
+      const nonIp = new Request('https://example.test/api/contact', {
+        headers: {
+          'x-forwarded-for': 'not-an-ip',
+          'cf-connecting-ip': '198.51.100.42',
+        },
+      });
+      const trailingDoubleColon = new Request('https://example.test/api/contact', {
+        headers: {
+          'x-forwarded-for': '2606:4700::',
+          'cf-connecting-ip': '198.51.100.42',
+        },
+      });
+      const fullEightGroups = new Request('https://example.test/api/contact', {
+        headers: {
+          'x-forwarded-for': '2606:4700:0000:0000:0000:0000:0000:0001',
+          'cf-connecting-ip': '198.51.100.42',
+        },
+      });
+      const outsideMappedV4 = new Request('https://example.test/api/contact', {
+        headers: {
+          'x-forwarded-for': '::ffff:173.245.64.0',
+          'cf-connecting-ip': '198.51.100.42',
+        },
+      });
+
+      expect(getClientIp(nonIp)).toBe('not-an-ip');
+      expect(getClientIp(trailingDoubleColon)).toBe('198.51.100.42');
+      expect(getClientIp(fullEightGroups)).toBe('198.51.100.42');
+      expect(getClientIp(outsideMappedV4)).toBe('::ffff:173.245.64.0');
+    });
+
     it('fällt auf clientAddress zurück, wenn kein Forwarded-Header gesetzt ist', () => {
       const req = makeRequest(null);
       expect(getClientIp(req, '198.51.100.20')).toBe('198.51.100.20');

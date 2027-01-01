@@ -67,20 +67,30 @@ wird automatisch `PostgresRateLimitStore` aktiviert — der Zustand liegt in der
 Tabelle `rate_limit_hits` (Fixed-Window-Zähler, atomar per
 `INSERT … ON CONFLICT … DO UPDATE … RETURNING`) und ist damit über mehrere
 Prozesse/Container hinweg geteilt und übersteht Neustarts, ohne zusätzliche
-Infrastruktur (kein Redis). Fällt die DB beim Check kurzzeitig aus, geht der
-Store bewusst fail-open (loggt und lässt durch) statt die Endpunkte mit 500
-lahmzulegen — siehe Klassendoc von `PostgresRateLimitStore`. Dev/Tests nutzen
-weiterhin `InMemoryRateLimitStore`.
+Infrastruktur (kein Redis). Der Schlüssel speichert keine Klartext-IP, sondern
+den gesalzenen SHA-256-Hash (`CONTACT_IP_SALT`, identisch zu
+`contact_messages.ip_hash` via `src/lib/ipHash.ts`); fehlt `CONTACT_IP_SALT` in
+Produktion, schlägt der Start (`docker-compose.prod.yml`) bzw. der Aufruf laut
+fehl. Abgelaufene Fenster (älter als das längste Bucket-Fenster) werden beim
+Schreiben deterministisch über `rate_limit_hits_window_start_idx` gelöscht.
+Fällt die DB beim Check kurzzeitig aus, geht der Store bewusst fail-open (loggt
+und lässt durch) statt die Endpunkte mit 500 lahmzulegen — siehe Klassendoc von
+`PostgresRateLimitStore`. Dev/Tests nutzen weiterhin `InMemoryRateLimitStore`.
 
-### Client-IP-Ableitung hinter Traefik (#261)
+### Client-IP-Ableitung hinter Cloudflare und Traefik (#261, #133)
 
-`getClientIp()` vertraut X-Forwarded-For/X-Real-IP/CF-Connecting-IP NUR, wenn
-`TRUST_PROXY=true` gesetzt ist (Default in `docker-compose.prod.yml`, weil
-Traefik dort garantiert der einzige Hop vor dem App-Container ist). Ohne
-Trust zählt die direkte Peer-Adresse (`APIContext.clientAddress`, von Astro
-direkt vom TCP-Socket gelesen). Mit Trust wird der LETZTE X-Forwarded-For-
-Eintrag verwendet — den hängt Traefik selbst an, während frühere Einträge vom
-Client fälschbar sind.
+Die reale Kette in Produktion ist `Besucher → Cloudflare-Edge → Traefik → Node`.
+`getClientIp()` vertraut Proxy-Headern NUR, wenn `TRUST_PROXY=true` gesetzt ist
+(Default in `docker-compose.prod.yml`). Ohne Trust zählt die direkte
+Peer-Adresse (`APIContext.clientAddress`, von Astro direkt vom TCP-Socket
+gelesen). Mit Trust wird der LETZTE `X-Forwarded-For`-Eintrag als direkter
+Vorgänger vor Traefik ausgewertet; frühere Einträge sind client-fälschbar und
+werden ignoriert. `CF-Connecting-IP` wird NUR dann verwendet, wenn dieser letzte
+Hop in den veröffentlichten Cloudflare-IPv4/IPv6-Bereichen liegt (inkl.
+IPv4-mapped IPv6 wie `::ffff:173.245.48.1`) und eine gültige IP ohne Zone-ID
+enthält; direkte Requests ohne Cloudflare-Hop können den Header nicht fälschen.
+Fehlt `X-Forwarded-For`, fällt `getClientIp()` auf `X-Real-IP` und dann auf
+`clientAddress` zurück.
 
 Voraussetzung auf der Traefik-Seite: `entryPoints.*.forwardedHeaders.notAppendXForwardedFor`
 darf nicht gesetzt sein (Traefiks Default ist, den beobachteten Peer an

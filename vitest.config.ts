@@ -99,6 +99,12 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        'src/lib/ipHash.ts': {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
         'src/lib/adminAuth.ts': {
           statements: 95,
           branches: 95,
