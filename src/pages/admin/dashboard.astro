@@ -3,7 +3,7 @@ import V2Layout from '../../layouts/V2Layout.astro';
 import { getAdminDashboardStats } from '../../lib/db/repositories';
 
 const user = Astro.locals.user;
-const { postsCount, projectsCount, messagesTotal, messagesOpen } = await getAdminDashboardStats();
+const { messagesTotal, messagesOpen } = await getAdminDashboardStats();
 ---
 
 <V2Layout title="Dashboard" description="Admin Dashboard" noindex>
@@ -39,30 +39,6 @@ const { postsCount, projectsCount, messagesTotal, messagesOpen } = await getAdmi
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
-      <!-- Blog Posts Card -->
-      <a href="/admin/posts" class="v2-panel group p-6 transition-all hover:border-[color:var(--accent)]">
-        <div class="flex items-start justify-between">
-          <p class="v2-kicker">Blogbeiträge</p>
-          <svg class="h-5 w-5 text-[color:var(--accent-strong)] opacity-60 transition-opacity group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-          </svg>
-        </div>
-        <p class="mt-4 ds-display-m text-[color:var(--ink)]">{postsCount || 0}</p>
-        <p class="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-[color:var(--accent-strong)]">Verwalten &rarr;</p>
-      </a>
-
-      <!-- Projects Card -->
-      <a href="/admin/projects" class="v2-panel group p-6 transition-all hover:border-[color:var(--accent)]">
-        <div class="flex items-start justify-between">
-          <p class="v2-kicker">Projekte</p>
-          <svg class="h-5 w-5 text-[color:var(--accent-strong)] opacity-60 transition-opacity group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
-          </svg>
-        </div>
-        <p class="mt-4 ds-display-m text-[color:var(--ink)]">{projectsCount || 0}</p>
-        <p class="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-[color:var(--accent-strong)]">Verwalten &rarr;</p>
-      </a>
 
       <!-- Messages Card -->
       <a href="/admin/messages/" class="v2-panel group p-6 transition-all hover:border-[color:var(--accent)] relative">

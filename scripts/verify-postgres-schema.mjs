@@ -7,14 +7,8 @@ if (!connectionString) {
   throw new Error('DATABASE_URL fehlt. PostgreSQL-Schema kann nicht geprüft werden.');
 }
 
-const expectedTables = [
-  'contact_messages',
-  'posts',
-  'projects',
-  'rate_limit_hits',
-  'schema_migrations',
-];
-const expectedTriggers = ['posts_set_updated_at', 'projects_set_updated_at'];
+const expectedTables = ['contact_messages', 'rate_limit_hits', 'schema_migrations'];
+const removedTables = ['posts', 'projects'];
 
 const pool = new Pool({ connectionString, max: 1 });
 
@@ -31,16 +25,16 @@ try {
     throw new Error(`Fehlende Tabellen: ${missingTables.join(', ')}`);
   }
 
-  const triggers = await pool.query(
-    `select tgname
-     from pg_trigger
-     where not tgisinternal and tgname = any($1::text[])`,
-    [expectedTriggers]
+  const leftover = await pool.query(
+    `select tablename
+     from pg_tables
+     where schemaname = 'public' and tablename = any($1::text[])`,
+    [removedTables]
   );
-  const actualTriggers = new Set(triggers.rows.map((row) => row.tgname));
-  const missingTriggers = expectedTriggers.filter((trigger) => !actualTriggers.has(trigger));
-  if (missingTriggers.length > 0) {
-    throw new Error(`Fehlende Trigger: ${missingTriggers.join(', ')}`);
+  if (leftover.rows.length > 0) {
+    throw new Error(
+      `Unerwartete Alt-Tabellen: ${leftover.rows.map((row) => row.tablename).join(', ')}`
+    );
   }
 
   const migrations = await pool.query('select count(*)::text as count from schema_migrations');

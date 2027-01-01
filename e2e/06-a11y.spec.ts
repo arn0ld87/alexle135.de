@@ -16,8 +16,8 @@
 // Missions-Apps nimmt der Lauf die Terminal-Insel aus, deren ANSI- und Zustandsfarben
 // D-45 unverändert lässt.
 //
-// Admin-Bereich (Plan 02-12.1): ADMIN_PAGES ergänzt die vier geschützten Seiten und
-// `/admin/login`; die vier geschützten Seiten prüfen denselben Lauf nach einer Anmeldung.
+// Admin-Bereich (Plan 02-12.1): ADMIN_PAGES ergänzt die zwei geschützten Seiten und
+// `/admin/login`; die geschützten Seiten prüfen denselben Lauf nach einer Anmeldung.
 //
 // Lokal braucht der Lauf DATABASE_URL und BETTER_AUTH_SECRET (globalSetup der Suite);
 // ohne beide gilt der CI-Job „E2E“ als Nachweis.
@@ -72,11 +72,11 @@ const APP_PAGES = [
   '/projekte/windows-terminal-missionen/app',
 ];
 
-// Admin-Bereich (Plan 02-12.1, D-18, D-45): die vier geschützten Seiten erben die Palette
+// Admin-Bereich (Plan 02-12.1, D-18, D-45): die zwei geschützten Seiten erben die Palette
 // und werden nicht gestaltet, müssen aber in beiden Ansichten lesbar und bedienbar bleiben.
 // Die Anmeldung läuft über den API-Helfer; `request` und `page` teilen keine Cookies, deshalb
 // wandern sie einmal in den Browserkontext. `/admin/login` prüft derselbe Lauf ohne Anmeldung.
-const ADMIN_PAGES = ['/admin/dashboard', '/admin/posts', '/admin/projects', '/admin/messages'];
+const ADMIN_PAGES = ['/admin/dashboard', '/admin/messages'];
 const ADMIN_LOGIN_PATH = '/admin/login';
 
 type AdminCookies = Awaited<ReturnType<APIRequestContext['storageState']>>['cookies'];
@@ -191,7 +191,7 @@ test.describe('Admin-Bereich je Seite (color-contrast)', () => {
       request,
     }) => {
       const pageErrors = collectPageErrors(page);
-      // `/admin/login` ist der einzige Pfad ohne Anmeldung; die vier anderen
+      // `/admin/login` ist der einzige Pfad ohne Anmeldung; die anderen
       // liegen hinter src/middleware.ts und würden sonst zur Anmeldung umleiten.
       if (path !== ADMIN_LOGIN_PATH) await loginAdminPage(page, request);
       const response = await page.goto(path);
