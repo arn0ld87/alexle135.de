@@ -313,6 +313,7 @@ jobs:
             -e DATABASE_URL=postgresql://test:test@localhost:5432/alexle135_docker \
             -e BETTER_AUTH_SECRET=ci-docker-only-dummy-secret-not-used-in-prod-32chars \
             -e BETTER_AUTH_URL=http://localhost:3000 \
+            -e CONTACT_IP_SALT=ci-docker-only-dummy-salt-not-used-in-prod \
             alexle135:ci
 
       - name: Auf Container-Health warten

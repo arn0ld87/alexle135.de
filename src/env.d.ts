@@ -22,7 +22,7 @@ interface ImportMetaEnv {
   readonly BETTER_AUTH_URL?: string;
   /** Comma-separated admin e-mail fallback allowlist. */
   readonly ADMIN_EMAILS?: string;
-  /** Server-only salt used when hashing client IPs for /api/contact audit data. */
+  /** Server-only salt required in production to hash client IPs for contact_messages and rate_limit_hits (#133). */
   readonly CONTACT_IP_SALT?: string;
   /** Google Analytics 4 Measurement ID, injected into client bundle. */
   readonly PUBLIC_GA_MEASUREMENT_ID?: string;

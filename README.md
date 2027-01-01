@@ -38,12 +38,13 @@ pnpm dev
 Die Entwicklungsumgebung läuft anschließend unter <http://localhost:4321>.
 Eine Vorlage für die benötigten Umgebungsvariablen liegt in `.env.example`.
 
-Für Datenbank-, Auth- und API-Funktionen werden je nach Aufgabe
-`DATABASE_URL`, `BETTER_AUTH_SECRET` und optional
-`CONTACT_IP_SALT` benötigt. Secrets gehören ausschließlich in lokale
-oder serverseitige Environment-Dateien und niemals ins Repository.
-Runtime-Secrets wie `DATABASE_URL` und `BETTER_AUTH_SECRET` werden nicht
-als Build-Args ins Image übernommen, sondern zur Laufzeit injiziert.
+Für Datenbank-, Auth- und API-Funktionen werden `DATABASE_URL`,
+`BETTER_AUTH_SECRET` und in Produktion `CONTACT_IP_SALT` (für gehashte IPs in
+Kontaktformular und Rate-Limit; in Dev/Test optional) benötigt. Secrets gehören
+ausschließlich in lokale oder serverseitige Environment-Dateien und niemals ins
+Repository. Runtime-Secrets wie `DATABASE_URL`, `BETTER_AUTH_SECRET` und
+`CONTACT_IP_SALT` werden nicht als Build-Args ins Image übernommen, sondern zur
+Laufzeit injiziert.
 
 ---
 

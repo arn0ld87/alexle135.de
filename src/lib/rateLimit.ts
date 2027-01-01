@@ -15,16 +15,21 @@
  * should not take down contact/login/AI endpoints. Rate limiting here is
  * defense-in-depth, not the primary security boundary.
  *
- * Client-IP extraction (`getClientIp`) only trusts proxy headers
- * (X-Forwarded-For/X-Real-IP/CF-Connecting-IP) when `TRUST_PROXY=true` — see
- * its doc comment for the reasoning (Traefik-fronted single-VPS deployment).
+ * Client-IP extraction (`getClientIp`) only trusts proxy headers when
+ * `TRUST_PROXY=true` for the chain `Besucher -> Cloudflare-Edge -> Traefik -> Node`:
+ * `CF-Connecting-IP` is trusted solely when the last `X-Forwarded-For` hop lies
+ * in the published Cloudflare IPv4/IPv6 ranges (#133).
  */
 
 // ---------------------------------------------------------------------------
 // Imports
 // ---------------------------------------------------------------------------
 
+import { randomBytes } from 'node:crypto';
+import { isIP } from 'node:net';
 import { getDb, type Queryable } from './db/client';
+import { optionalEnv, requireEnv } from './env';
+import { hashIpWithSalt } from './ipHash';
 
 // ---------------------------------------------------------------------------
 // Bucket config
@@ -46,7 +51,7 @@ const BUCKETS = {
 
 type BucketKey = keyof typeof BUCKETS;
 
-// Längstes Bucket-Fenster: Schwelle für den opportunistischen Cleanup im
+// Längstes Bucket-Fenster: Schwelle für den deterministischen Cleanup im
 // PostgresRateLimitStore. Die Tabelle rate_limit_hits ist bucket-übergreifend;
 // ein Cleanup mit dem windowMs des gerade aktiven Buckets würde aktive
 // Einträge langlebigerer Buckets löschen und deren Limits zurücksetzen.
@@ -179,13 +184,6 @@ export class InMemoryRateLimitStore implements RateLimitStore {
 // Postgres-backed store: shared, persistent, single-VPS (kein Redis)
 // ---------------------------------------------------------------------------
 
-// Anteil der consume()-Aufrufe, der zusätzlich eine Cleanup-Query abfeuert.
-// Es gibt keinen Cron/Job-Runner in diesem Deployment; ein fester Prozentsatz
-// der ohnehin stattfindenden Schreibzugriffe räumt abgelaufene Fenster auf,
-// statt einen eigenen Scheduler zu betreiben. Fire-and-forget: Fehler dabei
-// dürfen den eigentlichen Rate-Limit-Check nicht beeinflussen.
-const CLEANUP_PROBABILITY = 0.01;
-
 /**
  * Fixed-window rate limiter backed by the app's own Postgres (table
  * `rate_limit_hits`, migration `db/migrations/0006_rate_limit_hits.sql`).
@@ -255,19 +253,22 @@ export class PostgresRateLimitStore implements RateLimitStore {
       const count = Number(row.count);
       const rowWindowStart = Number(row.window_start);
 
-      if (Math.random() < CLEANUP_PROBABILITY) {
-        // Schwelle = LÄNGSTES Bucket-Fenster, nicht config.windowMs: die
-        // Tabelle enthält Einträge ALLER Buckets. Mit dem Fenster des gerade
-        // aktiven Buckets (z. B. admin-api, 60 s) würden aktive Einträge
-        // langlebigerer Buckets (login, 15 min) gelöscht und deren
-        // Limits zurückgesetzt (Gemini-Finding, PR #277).
-        void database
-          .query('delete from rate_limit_hits where window_start < $1', [
-            now - MAX_BUCKET_WINDOW_MS,
-          ])
-          .catch((cleanupError) => {
-            console.error('PostgresRateLimitStore: opportunistic cleanup failed:', cleanupError);
-          });
+      // Deterministischer Cleanup abgelaufener Fenster bei jedem Schreiben
+      // (#133): über den Index rate_limit_hits_window_start_idx günstig und
+      // ohne Zufallslücke, sodass alte Zeilen nicht unbegrenzt liegen bleiben.
+      // Schwelle = LÄNGSTES Bucket-Fenster, nicht config.windowMs: die
+      // Tabelle enthält Einträge ALLER Buckets. Mit dem Fenster des gerade
+      // aktiven Buckets (z. B. admin-api, 60 s) würden aktive Einträge
+      // langlebigerer Buckets (login, 15 min) gelöscht und deren
+      // Limits zurückgesetzt (Gemini-Finding, PR #277).
+      // Eigener try/catch: ein Cleanup-Fehler darf das eigentliche
+      // Rate-Limit-Ergebnis (z. B. 429) nicht in fail-open umwandeln.
+      try {
+        await database.query('delete from rate_limit_hits where window_start < $1', [
+          now - MAX_BUCKET_WINDOW_MS,
+        ]);
+      } catch (cleanupError) {
+        console.error('PostgresRateLimitStore: cleanup failed:', cleanupError);
       }
 
       if (count > config.max) {
@@ -336,32 +337,130 @@ function configureStoreLazily(): void {
 // IP extraction
 // ---------------------------------------------------------------------------
 
+// Veröffentlichte Cloudflare-Edge-IP-Bereiche (#133).
+// Quelle: https://www.cloudflare.com/ips-v4 und https://www.cloudflare.com/ips-v6
+// Stand: 2027-01-01
+const CLOUDFLARE_IPV4_RANGES = [
+  '173.245.48.0/20',
+  '103.21.244.0/22',
+  '103.22.200.0/22',
+  '103.31.4.0/22',
+  '141.101.64.0/18',
+  '108.162.192.0/18',
+  '190.93.240.0/20',
+  '188.114.96.0/20',
+  '197.234.240.0/22',
+  '198.41.128.0/17',
+  '162.158.0.0/15',
+  '104.16.0.0/13',
+  '104.24.0.0/14',
+  '172.64.0.0/13',
+  '131.0.72.0/22',
+] as const;
+
+const CLOUDFLARE_IPV6_RANGES = [
+  '2400:cb00::/32',
+  '2606:4700::/32',
+  '2803:f800::/32',
+  '2405:b500::/32',
+  '2405:8100::/32',
+  '2a06:98c0::/29',
+  '2c0f:f248::/32',
+] as const;
+
+type ParsedCidr = { base: bigint; mask: bigint };
+
+const IPV4_MAPPED_START = 0xffff_0000_0000n;
+const IPV4_MAPPED_END = 0xffff_ffff_ffffn;
+
+function parseIpv4ToBigInt(ip: string): bigint {
+  let value = 0n;
+  for (const part of ip.split('.')) {
+    value = (value << 8n) + BigInt(Number(part));
+  }
+  return value;
+}
+
+function parseIpv6ToBigInt(ip: string): bigint {
+  let normalized = ip.toLowerCase();
+  const lastColon = normalized.lastIndexOf(':');
+  const tail = normalized.slice(lastColon + 1);
+  if (tail.includes('.')) {
+    const ipv4 = parseIpv4ToBigInt(tail);
+    const high = ((ipv4 >> 16n) & 0xffffn).toString(16);
+    const low = (ipv4 & 0xffffn).toString(16);
+    normalized = `${normalized.slice(0, lastColon + 1)}${high}:${low}`;
+  }
+
+  const [leftRaw, rightRaw] = normalized.split('::');
+  const left = leftRaw ? leftRaw.split(':') : [];
+  const right = rightRaw ? rightRaw.split(':') : [];
+  const missing = 8 - left.length - right.length;
+  const groups = [...left, ...Array<string>(missing).fill('0'), ...right];
+
+  let value = 0n;
+  for (const group of groups) {
+    value = (value << 16n) + BigInt(parseInt(group, 16));
+  }
+  return value;
+}
+
+function parseCidr(cidr: string, bits: 32 | 128): ParsedCidr {
+  const [network, prefixStr] = cidr.split('/');
+  const prefix = Number(prefixStr);
+  const fullMask = (1n << BigInt(bits)) - 1n;
+  const mask = (fullMask << BigInt(bits - prefix)) & fullMask;
+  const addr = bits === 32 ? parseIpv4ToBigInt(network!) : parseIpv6ToBigInt(network!);
+  return { base: addr & mask, mask };
+}
+
+const CLOUDFLARE_IPV4_CIDRS = CLOUDFLARE_IPV4_RANGES.map((cidr) => parseCidr(cidr, 32));
+const CLOUDFLARE_IPV6_CIDRS = CLOUDFLARE_IPV6_RANGES.map((cidr) => parseCidr(cidr, 128));
+
+function matchesAnyCidr(addr: bigint, cidrs: ParsedCidr[]): boolean {
+  return cidrs.some(({ base, mask }) => (addr & mask) === base);
+}
+
+function isCloudflareIp(ip: string): boolean {
+  // Node's net.isIP() akzeptiert IPv6-Zone-IDs wie "fe80::1%eth0" oder
+  // "2606:4700::1%eth0" als IPv6 (6); im Proxy-/HTTP-Kontext ablehnen (#133).
+  if (ip.includes('%')) return false;
+  const family = isIP(ip);
+  if (family === 4) {
+    return matchesAnyCidr(parseIpv4ToBigInt(ip), CLOUDFLARE_IPV4_CIDRS);
+  }
+  if (family === 6) {
+    const addr = parseIpv6ToBigInt(ip);
+    if (addr >= IPV4_MAPPED_START && addr <= IPV4_MAPPED_END) {
+      return matchesAnyCidr(addr & 0xffff_ffffn, CLOUDFLARE_IPV4_CIDRS);
+    }
+    return matchesAnyCidr(addr, CLOUDFLARE_IPV6_CIDRS);
+  }
+  return false;
+}
+
 function isTrustProxyEnabled(): boolean {
   return process.env.TRUST_PROXY === 'true';
 }
 
 /**
- * Extract the client IP.
- *
- * Production runs as a single Docker container behind Traefik on one VPS
- * (docker-compose.prod.yml) — exactly one hop we can choose to trust.
+ * Extract the client IP for the production chain
+ * `Besucher -> Cloudflare-Edge -> Traefik -> Node` (#133).
  *
  * - `TRUST_PROXY` unset/false (default, e.g. local dev without a proxy in
- *   front): forwarded headers are entirely CLIENT-controlled and therefore
- *   untrustworthy for rate limiting — a client could send any
- *   X-Forwarded-For value to land in someone else's bucket or dodge the
- *   limit. They are ignored; `clientAddress` (the raw TCP peer address astro
- *   reads straight off the socket, see @astrojs/node / astro core
- *   `createRequestFromNodeRequest`) is used instead.
- * - `TRUST_PROXY=true` (set in docker-compose.prod.yml, where Traefik is
- *   guaranteed to sit directly in front): Traefik appends the peer address it
- *   observed to `X-Forwarded-For` on every request it forwards (default
- *   behaviour unless `notAppendXForwardedFor` is set — it is not, see
- *   docs/architecture.md). That means the LAST entry is always the one
- *   Traefik itself saw, i.e. the one hop we trust — a client cannot forge it,
- *   only prepend fake entries before it. Reading the FIRST entry instead (the
- *   previous, incorrect behaviour) would let any client spoof its own IP.
- *   Falls back to X-Real-IP, then CF-Connecting-IP, then `clientAddress`.
+ *   front): forwarded headers are entirely CLIENT-controlled and ignored;
+ *   `clientAddress` (raw TCP peer from Astro) is used instead.
+ * - `TRUST_PROXY=true` (set in docker-compose.prod.yml, where Traefik sits
+ *   directly in front): Traefik appends the peer address it observed to
+ *   `X-Forwarded-For` (default behaviour unless `notAppendXForwardedFor` is
+ *   set — see docs/architecture.md). Therefore the LAST entry is always the
+ *   one Traefik observed; earlier entries are client-spoofable and ignored.
+ *   `CF-Connecting-IP` is trusted ONLY when that last XFF hop falls within
+ *   the published Cloudflare IPv4/IPv6 ranges (including IPv4-mapped IPv6 such
+ *   as `::ffff:173.245.48.1`) and `CF-Connecting-IP` is itself a valid IP.
+ *   Direct requests bypassing Cloudflare cannot forge `CF-Connecting-IP`.
+ *   Falls back to `X-Real-IP` when `X-Forwarded-For` is absent, then
+ *   `clientAddress`.
  */
 export function getClientIp(request: Request, clientAddress?: string): string {
   if (isTrustProxyEnabled()) {
@@ -372,12 +471,16 @@ export function getClientIp(request: Request, clientAddress?: string): string {
         .map((hop) => hop.trim())
         .filter(Boolean);
       const lastHop = hops[hops.length - 1];
-      if (lastHop) return lastHop;
+      if (lastHop) {
+        if (isCloudflareIp(lastHop)) {
+          const cf = request.headers.get('cf-connecting-ip')?.trim();
+          if (cf && !cf.includes('%') && isIP(cf) !== 0) return cf;
+        }
+        return lastHop;
+      }
     }
-    const real = request.headers.get('x-real-ip');
-    if (real) return real.trim();
-    const cf = request.headers.get('cf-connecting-ip');
-    if (cf) return cf.trim();
+    const real = request.headers.get('x-real-ip')?.trim();
+    if (real) return real;
   }
   if (clientAddress) return clientAddress;
   return 'unknown';
@@ -386,6 +489,26 @@ export function getClientIp(request: Request, clientAddress?: string): string {
 // ---------------------------------------------------------------------------
 // Core rate-limit logic
 // ---------------------------------------------------------------------------
+
+let devFallbackSalt: string | null = null;
+
+function getRateLimitSalt(): string {
+  if (process.env.NODE_ENV === 'production') {
+    return requireEnv('CONTACT_IP_SALT');
+  }
+  const configured = optionalEnv('CONTACT_IP_SALT');
+  if (configured) return configured;
+  // Dev/Test ohne gesetztes CONTACT_IP_SALT: prozesslokales Zufallssalz, damit
+  // auch dort keine Klartext-IP als Teilstring im Bucket-Key landet (#133).
+  if (!devFallbackSalt) {
+    devFallbackSalt = randomBytes(32).toString('hex');
+  }
+  return devFallbackSalt;
+}
+
+function buildRateLimitKey(ip: string, bucket: BucketKey): string {
+  return `${hashIpWithSalt(ip, getRateLimitSalt())}|${bucket}`;
+}
 
 export async function checkLimit(
   request: Request,
@@ -404,7 +527,7 @@ export async function checkLimit(
   }
 
   const ip = getClientIp(request, clientAddress);
-  const key = `${ip}|${bucket}`;
+  const key = buildRateLimitKey(ip, bucket);
   return activeStore.consume(key, { max: config.max, windowMs: config.windowMs }, Date.now());
 }
 

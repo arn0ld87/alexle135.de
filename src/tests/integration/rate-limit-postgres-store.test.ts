@@ -12,9 +12,15 @@
 // Zusätzliche defensive Absicherung: falls diese Datei je ohne die reguläre
 // globalSetup-Verdrahtung ausgeführt wird, überspringt describe.skipIf klar
 // sichtbar statt stillschweigend grün zu laufen.
+import { createHash } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import pg from 'pg';
-import { PostgresRateLimitStore } from '../../lib/rateLimit';
+import {
+  __resetRateLimitStore,
+  checkLimit,
+  PostgresRateLimitStore,
+  setRateLimitStore,
+} from '../../lib/rateLimit';
 import type { Queryable } from '../../lib/db/client';
 
 const { Pool } = pg;
@@ -68,6 +74,55 @@ describe.skipIf(!DATABASE_URL)(
 
       expect(r1.ok).toBe(true);
       expect(r2.ok).toBe(true);
+    });
+
+    it('deterministischer Cleanup löscht abgelaufene Fenster beim nächsten Schreiben und behält aktive', async () => {
+      const store = new PostgresRateLimitStore(pool as unknown as Queryable);
+      const now = Date.now();
+      const expiredKey = `expired-${now}|contact`;
+      const activeLongKey = `active-long-${now}|login`;
+
+      await pool.query(
+        'insert into rate_limit_hits (key, window_start, count) values ($1, $2, 1), ($3, $4, 1)',
+        [expiredKey, now - 16 * 60 * 1000, activeLongKey, now - 5 * 60 * 1000]
+      );
+
+      await store.consume(`fresh-${now}|admin-api`, { max: 60, windowMs: 60_000 }, now);
+
+      const remaining = await pool.query<{ key: string }>('select key from rate_limit_hits');
+      const keys = remaining.rows.map((row) => row.key);
+      expect(keys).not.toContain(expiredKey);
+      expect(keys).toContain(activeLongKey);
+    });
+
+    it('checkLimit speichert in rate_limit_hits den gesalzenen Hash ohne Klartext-IP', async () => {
+      const previousSalt = process.env.CONTACT_IP_SALT;
+      const salt = 'integration-test-salt-133';
+      process.env.CONTACT_IP_SALT = salt;
+      const store = new PostgresRateLimitStore(pool as unknown as Queryable);
+      setRateLimitStore(store);
+      try {
+        const ip = '203.0.113.133';
+        const expectedHash = createHash('sha256')
+          .update(`${salt}|${ip}`)
+          .digest('hex')
+          .slice(0, 32);
+        const req = new Request('https://example.test/api/contact');
+        const result = await checkLimit(req, 'contact', ip);
+        expect(result.ok).toBe(true);
+
+        const rows = await pool.query<{ key: string }>('select key from rate_limit_hits');
+        expect(rows.rows).toHaveLength(1);
+        expect(rows.rows[0]!.key).toBe(`${expectedHash}|contact`);
+        expect(rows.rows[0]!.key).not.toContain(ip);
+      } finally {
+        if (previousSalt === undefined) {
+          delete process.env.CONTACT_IP_SALT;
+        } else {
+          process.env.CONTACT_IP_SALT = previousSalt;
+        }
+        await __resetRateLimitStore();
+      }
     });
   }
 );
