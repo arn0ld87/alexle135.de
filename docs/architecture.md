@@ -34,9 +34,13 @@ Seiten. Strukturierte Inhalte liegen in Astro Content Collections und werden in
 
 ## Admin Und Auth
 
-Der Admin-Bereich liegt unter `/admin/*`; zugehörige Mutationen laufen über
-`/api/admin/*`. `src/middleware.ts` schützt Admin-Seiten und Admin-APIs vor
-unautorisiertem Zugriff.
+Der Admin-Bereich unter `/admin/*` umfasst ausschließlich Login (`/admin/login`),
+Dashboard (`/admin/dashboard`) und Kontaktnachrichten-Eingang
+(`/admin/messages/`, API unter `/api/admin/messages`). Der frühere Post- und
+Projekt-Editor samt den DB-Tabellen `posts` und `projects` wurde entfernt
+(#140); Blogbeiträge und Projekte kommen ausschließlich aus den
+Markdown-Content-Collections unter `src/content/`. `src/middleware.ts` schützt
+Admin-Seiten und Admin-APIs vor unautorisiertem Zugriff.
 
 Better Auth und eigene Session-Helfer verwalten Admin-Authentifizierung und
 Session-Cookies. Schreibende Admin-Routen dürfen nicht am CSRF-geschützten

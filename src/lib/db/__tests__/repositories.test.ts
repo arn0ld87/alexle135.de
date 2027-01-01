@@ -2,21 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   createContactMessage,
-  createPost,
-  createProject,
   deleteContactMessage,
-  deletePost,
-  deleteProject,
   getAdminDashboardStats,
-  getPost,
-  getProject,
-  listPosts,
-  listProjects,
   listContactMessages,
   setContactMessageHandled,
   setContactMessageStatus,
-  updatePost,
-  updateProject,
   type Queryable,
 } from '../repositories';
 
@@ -102,160 +92,17 @@ describe('db repositories', () => {
     ]);
   });
 
-  it('creates posts and returns the inserted id', async () => {
-    const db = makeDb([{ id: 'post-1' }]);
-
-    const id = await createPost(
-      {
-        title: 'Post',
-        slug: 'post',
-        summary: 'Kurz',
-        content: '# Inhalt',
-        published: false,
-        tags: ['db'],
-        author_id: 'admin-user-1',
-      },
-      db
-    );
-
-    expect(id).toBe('post-1');
-    expect(db.query.mock.calls[0][0]).toContain('insert into posts');
-    expect(db.query.mock.calls[0][0]).toContain('returning id');
-    expect(db.query.mock.calls[0][1]).toEqual([
-      'Post',
-      'post',
-      'Kurz',
-      '# Inhalt',
-      false,
-      ['db'],
-      'admin-user-1',
-    ]);
-  });
-
-  it('updates and deletes posts by id', async () => {
-    const db = makeDb();
-
-    await updatePost('post-1', { title: 'Neu', published: true }, db);
-    await deletePost('post-1', db);
-
-    expect(db.query.mock.calls[0][0]).toContain('update posts');
-    expect(db.query.mock.calls[0][0]).toContain('title = $1');
-    expect(db.query.mock.calls[0][0]).toContain('published = $2');
-    expect(db.query.mock.calls[0][1]).toEqual(['Neu', true, 'post-1']);
-    expect(db.query).toHaveBeenNthCalledWith(2, expect.stringContaining('delete from posts'), [
-      'post-1',
-    ]);
-  });
-
-  it('creates projects and returns the inserted id', async () => {
-    const db = makeDb([{ id: 'project-1' }]);
-
-    const id = await createProject(
-      {
-        title: 'Projekt',
-        slug: 'projekt',
-        summary: 'Kurz',
-        description: 'Lang',
-        status: 'planning',
-        demo_url: null,
-        repo_url: 'https://github.com/example/project',
-        featured: true,
-      },
-      db
-    );
-
-    expect(id).toBe('project-1');
-    expect(db.query.mock.calls[0][0]).toContain('insert into projects');
-    expect(db.query.mock.calls[0][0]).toContain('returning id');
-  });
-
-  it('updates and deletes projects by id', async () => {
-    const db = makeDb();
-
-    await updateProject('project-1', { status: 'completed', featured: false }, db);
-    await deleteProject('project-1', db);
-
-    expect(db.query.mock.calls[0][0]).toContain('update projects');
-    expect(db.query.mock.calls[0][1]).toEqual(['completed', false, 'project-1']);
-    expect(db.query).toHaveBeenNthCalledWith(2, expect.stringContaining('delete from projects'), [
-      'project-1',
-    ]);
-  });
-
-  it('returns dashboard stats from aggregate queries', async () => {
-    const db = makeDb([
-      { key: 'posts', count: '2' },
-      { key: 'projects', count: '3' },
-      { key: 'messages_total', count: '5' },
-      { key: 'messages_open', count: '1' },
-    ]);
+  it('returns dashboard message stats without querying removed tables', async () => {
+    const db = makeDb([{ total: '5', open: '1' }]);
 
     const stats = await getAdminDashboardStats(db);
 
     expect(stats).toEqual({
-      postsCount: 2,
-      projectsCount: 3,
       messagesTotal: 5,
       messagesOpen: 1,
     });
-    expect(db.query.mock.calls[0][0]).toContain('from posts');
-    expect(db.query.mock.calls[0][0]).toContain("from contact_messages where status = 'open'");
-  });
-
-  it('excludes undefined payload fields but keeps explicit nulls (Gemini #132)', async () => {
-    const db = makeDb([{ id: 'project-1' }]);
-
-    await createProject(
-      {
-        title: 'Projekt',
-        slug: 'projekt',
-        summary: undefined,
-        description: undefined,
-        status: 'planning',
-        demo_url: null,
-        repo_url: 'https://github.com/example/project',
-        featured: true,
-      },
-      db
-    );
-
-    expect(db.query.mock.calls[0][1]).toEqual([
-      'Projekt',
-      'projekt',
-      'planning',
-      null,
-      'https://github.com/example/project',
-      true,
-    ]);
-  });
-
-  it('lists and fetches posts for admin pages', async () => {
-    const db = makeDb([{ id: 'post-1', title: 'Post' }]);
-
-    expect(await listPosts(db)).toEqual([{ id: 'post-1', title: 'Post' }]);
-    expect(await getPost('post-1', db)).toEqual({ id: 'post-1', title: 'Post' });
-
-    expect(db.query).toHaveBeenNthCalledWith(
-      1,
-      'select id, title, slug, published, created_at from posts order by created_at desc'
-    );
-    expect(db.query).toHaveBeenNthCalledWith(2, 'select * from posts where id = $1 limit 1', [
-      'post-1',
-    ]);
-  });
-
-  it('lists and fetches projects for admin pages', async () => {
-    const db = makeDb([{ id: 'project-1', title: 'Projekt' }]);
-
-    expect(await listProjects(db)).toEqual([{ id: 'project-1', title: 'Projekt' }]);
-    expect(await getProject('project-1', db)).toEqual({ id: 'project-1', title: 'Projekt' });
-
-    expect(db.query).toHaveBeenNthCalledWith(
-      1,
-      'select id, title, slug, status, featured from projects order by created_at desc'
-    );
-    expect(db.query).toHaveBeenNthCalledWith(2, 'select * from projects where id = $1 limit 1', [
-      'project-1',
-    ]);
+    expect(db.query.mock.calls[0][0]).not.toContain('from posts');
+    expect(db.query.mock.calls[0][0]).not.toContain('from projects');
+    expect(db.query.mock.calls[0][0]).toContain("filter (where status = 'open')");
   });
 });

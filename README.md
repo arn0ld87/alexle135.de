@@ -93,7 +93,7 @@ ausprobierbar, ohne dafür eine lokale Laborumgebung vorbereiten zu müssen.
 | Projekte           | Technische Projekte mit Stack, Status und Hintergrund   |
 | Blog               | Praxisartikel zu Linux, DevOps, KI und Fachinformatik   |
 | Terminal-Missionen | Interaktive Übungen für Linux und Windows               |
-| Admin              | Geschützter Bereich für Inhalte und Kontaktanfragen     |
+| Admin              | Geschützter Bereich für Kontaktanfragen                 |
 
 ## Architektur
 
