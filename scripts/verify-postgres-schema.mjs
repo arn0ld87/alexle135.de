@@ -37,6 +37,16 @@ try {
     );
   }
 
+  const leftoverFunctions = await pool.query(
+    `select p.proname
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'set_updated_at'`
+  );
+  if (leftoverFunctions.rows.length > 0) {
+    throw new Error('Unerwartete Alt-Funktion: set_updated_at');
+  }
+
   const migrations = await pool.query('select count(*)::text as count from schema_migrations');
   if (Number(migrations.rows[0]?.count ?? 0) < 3) {
     throw new Error('Nicht alle Basismigrationen wurden registriert.');

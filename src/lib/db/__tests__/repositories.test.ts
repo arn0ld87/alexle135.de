@@ -93,10 +93,7 @@ describe('db repositories', () => {
   });
 
   it('returns dashboard message stats without querying removed tables', async () => {
-    const db = makeDb([
-      { key: 'messages_total', count: '5' },
-      { key: 'messages_open', count: '1' },
-    ]);
+    const db = makeDb([{ total: '5', open: '1' }]);
 
     const stats = await getAdminDashboardStats(db);
 
@@ -106,6 +103,6 @@ describe('db repositories', () => {
     });
     expect(db.query.mock.calls[0][0]).not.toContain('from posts');
     expect(db.query.mock.calls[0][0]).not.toContain('from projects');
-    expect(db.query.mock.calls[0][0]).toContain("from contact_messages where status = 'open'");
+    expect(db.query.mock.calls[0][0]).toContain("filter (where status = 'open')");
   });
 });

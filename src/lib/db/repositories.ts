@@ -100,14 +100,12 @@ export async function deleteContactMessage(id: string, client?: Queryable): Prom
 
 export async function getAdminDashboardStats(client?: Queryable): Promise<AdminDashboardStats> {
   const database = await db(client);
-  const result = await database.query<{ key: string; count: string | number }>(`
-    select 'messages_total' as key, count(*) as count from contact_messages
-    union all
-    select 'messages_open' as key, count(*) as count from contact_messages where status = 'open'
-  `);
-  const counts = new Map(result.rows.map((row) => [row.key, Number(row.count)]));
+  const result = await database.query<{ total: string | number; open: string | number }>(
+    `select count(*) as total, count(*) filter (where status = 'open') as open from contact_messages`
+  );
+  const row = result.rows[0];
   return {
-    messagesTotal: counts.get('messages_total') ?? 0,
-    messagesOpen: counts.get('messages_open') ?? 0,
+    messagesTotal: Number(row?.total ?? 0),
+    messagesOpen: Number(row?.open ?? 0),
   };
 }
