@@ -92,7 +92,6 @@ export default defineConfig({
 
   vite: {
     noExternal: [
-      'react-markdown',
       'remark-gfm',
       'vfile',
       'vfile-message',
