@@ -3,6 +3,7 @@ import { createContactMessage } from '../../lib/db/repositories';
 import { hashIp } from '../../lib/ipHash';
 import { enforceLimit, getClientIp } from '../../lib/rateLimit';
 import { withRequestLogging } from '../../lib/api/logger';
+import { logUnexpectedError } from '../../lib/api/errors';
 
 export const prerender = false;
 
@@ -112,7 +113,8 @@ const handlePost: APIRoute = async ({ request, clientAddress }) => {
       ip_hash: ipHash,
       user_agent: userAgent,
     });
-  } catch {
+  } catch (error) {
+    logUnexpectedError(error, { route: ROUTE, method: 'POST' }, { omitErrorProperties: true });
     return wantsHtml
       ? redirect('/kontakt/?fehler=server')
       : jsonResponse(500, { error: 'Nachricht konnte nicht gespeichert werden.' });

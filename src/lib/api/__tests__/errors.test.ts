@@ -3,6 +3,7 @@ import {
   GENERIC_ERROR_MESSAGE,
   handleUnexpectedError,
   jsonResponse,
+  logUnexpectedError,
   validationErrorResponse,
 } from '../errors';
 import { requestStorage } from '../logger';
@@ -154,5 +155,115 @@ describe('handleUnexpectedError', () => {
     const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
     expect(logged.code).toBe('23505');
     expect(logged.constraint).toBe('posts_slug_key');
+  });
+});
+
+describe('logUnexpectedError', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('logs safe pg metadata and omits detail, hint, where and arbitrary own properties when omitErrorProperties is true', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const secretGetter = vi.fn(() => 'secret-getter-value');
+
+    const pgError = Object.assign(new Error('insert failed'), {
+      code: '23502',
+      severity: 'ERROR',
+      schema: 'public',
+      table: 'contact_messages',
+      column: 'email',
+      dataType: 'text',
+      constraint: 'contact_messages_email_check',
+      routine: 'ExecConstraints',
+      detail: 'Failing row contains (secret-email@example.com, secret-message)',
+      hint: 'Check email column',
+      where: 'SQL statement context with user input',
+      payload: { email: 'secret-email@example.com' },
+    });
+    Object.defineProperty(pgError, 'secretField', {
+      enumerable: true,
+      get: secretGetter,
+    });
+
+    const requestId = logUnexpectedError(
+      pgError,
+      { route: '/api/contact', method: 'POST' },
+      { omitErrorProperties: true }
+    );
+
+    expect(typeof requestId).toBe('string');
+    expect(requestId).not.toHaveLength(0);
+    expect(secretGetter).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect(logged).toMatchObject({
+      level: 'error',
+      requestId,
+      route: '/api/contact',
+      method: 'POST',
+      message: 'insert failed',
+      code: '23502',
+      severity: 'ERROR',
+      schema: 'public',
+      table: 'contact_messages',
+      column: 'email',
+      dataType: 'text',
+      constraint: 'contact_messages_email_check',
+      routine: 'ExecConstraints',
+    });
+    expect(logged.detail).toBeUndefined();
+    expect(logged.hint).toBeUndefined();
+    expect(logged.where).toBeUndefined();
+    expect(logged.payload).toBeUndefined();
+    expect(logged.secretField).toBeUndefined();
+    expect(JSON.stringify(logged)).not.toContain('secret-email@example.com');
+    expect(JSON.stringify(logged)).not.toContain('secret-message');
+  });
+
+  it('skips safe metadata fields explicitly set to undefined when omitErrorProperties is true', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const pgError = Object.assign(new Error('insert failed'), {
+      code: undefined,
+      constraint: 'contact_messages_email_check',
+    });
+
+    logUnexpectedError(
+      pgError,
+      { route: '/api/contact', method: 'POST' },
+      { omitErrorProperties: true }
+    );
+
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect('code' in logged).toBe(false);
+    expect(logged.constraint).toBe('contact_messages_email_check');
+  });
+
+  it('does not log raw non-Error values when omitErrorProperties is true', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    logUnexpectedError(
+      'secret user payload string',
+      { route: '/api/contact', method: 'POST' },
+      { omitErrorProperties: true }
+    );
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect(logged.message).toBe('[non-error thrown]');
+    expect(JSON.stringify(logged)).not.toContain('secret user payload string');
+  });
+
+  it('reuses the request-context requestId', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const requestId = await requestStorage.run({ requestId: 'contact-req-id' }, async () =>
+      logUnexpectedError(new Error('boom'), { route: '/api/contact', method: 'POST' })
+    );
+
+    expect(requestId).toBe('contact-req-id');
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect(logged.requestId).toBe('contact-req-id');
   });
 });
