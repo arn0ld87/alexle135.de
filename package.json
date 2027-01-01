@@ -67,8 +67,6 @@
     "pg": "^8.22.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1",
     "sanitize-html": "^2.18.0",
     "tailwind-merge": "^3.4.0",
     "terser": "^5.44.1",
