@@ -2,14 +2,14 @@
 //
 // Ziel: Eine einzige Stelle, die JSON-Logzeilen mit konsistentem Feld-Set
 // nach stdout/stderr schreibt (Docker/Node-Konvention — kein eigenes
-// Logging-Framework). `handleUnexpectedError` (errors.ts) und die
+// Logging-Framework). `handleUnexpectedError`/`logUnexpectedError` (errors.ts) und die
 // Request-Instrumentierung der Routen (via `withRequestLogging`) teilen sich
 // dieselbe requestId-Erzeugung und dieselbe JSON-Serialisierung, damit es
 // keine zwei leicht unterschiedlichen Logformate gibt.
 //
 // requestId-Korrelation: `withRequestLogging` legt die requestId in einen
 // AsyncLocalStorage-Kontext. `createRequestId()` — und damit auch
-// `handleUnexpectedError` — greift diese requestId auf, sodass die
+// `handleUnexpectedError`/`logUnexpectedError` — greift diese requestId auf, sodass die
 // Fehler-Logzeile einer Route und die Abschluss-Logzeile des Wrappers
 // dieselbe requestId tragen. `run()` isoliert den Kontext pro Request;
 // parallele Requests teilen sich die requestId NICHT.
@@ -26,7 +26,7 @@ export type LogLevel = 'info' | 'warn' | 'error';
 
 /**
  * Per-Request-Kontext. Trägt die requestId, damit sie über den gesamten
- * Handler-Aufruf (inkl. `handleUnexpectedError`) hinweg dieselbe bleibt.
+ * Handler-Aufruf (inkl. `handleUnexpectedError`/`logUnexpectedError`) hinweg dieselbe bleibt.
  */
 export const requestStorage = new AsyncLocalStorage<{ requestId: string }>();
 

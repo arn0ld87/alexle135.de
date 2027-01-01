@@ -1,6 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { isPublishedBlogPost } from '../../utils/content';
+import { handleUnexpectedError } from '../../lib/api/errors';
+
+const ROUTE = '/api/search.json';
 
 // TypeScript interface for search index entries
 interface SearchIndexEntry {
@@ -130,19 +133,6 @@ export const GET: APIRoute = async () => {
       },
     });
   } catch (error) {
-    console.error('Error building search index:', error);
-
-    return new Response(
-      JSON.stringify({
-        error: 'Failed to build search index',
-        message: error instanceof Error ? error.message : 'Unknown error',
-      }),
-      {
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    return handleUnexpectedError(error, { route: ROUTE, method: 'GET' });
   }
 };

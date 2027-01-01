@@ -411,13 +411,26 @@ describe('GET /api/search.json', () => {
       consoleSpy.mockRestore();
     });
 
-    it('gibt 500 zurueck wenn getCollection wirft', async () => {
+    it('gibt generischen 500-Body ohne Exception-Text zurueck und loggt serverseitig', async () => {
       getCollectionMock.mockRejectedValue(new Error('DB unreachable'));
       const res = await GET({} as never);
       expect(res.status).toBe(500);
       const json = await res.json();
-      expect(json.error).toBe('Failed to build search index');
-      expect(json.message).toBe('DB unreachable');
+      expect(json.error).toBe('Interner Fehler. Bitte erneut versuchen.');
+      expect(typeof json.requestId).toBe('string');
+      expect(json.requestId).not.toHaveLength(0);
+      expect(json.message).toBeUndefined();
+      expect(JSON.stringify(json)).not.toContain('DB unreachable');
+
+      expect(consoleSpy).toHaveBeenCalledTimes(1);
+      const logged = JSON.parse(consoleSpy.mock.calls[0][0] as string);
+      expect(logged).toMatchObject({
+        level: 'error',
+        requestId: json.requestId,
+        route: '/api/search.json',
+        method: 'GET',
+        message: 'DB unreachable',
+      });
     });
 
     it('500-Antwort enthaelt Content-Type application/json', async () => {
@@ -426,12 +439,20 @@ describe('GET /api/search.json', () => {
       expect(res.headers.get('Content-Type')).toBe('application/json');
     });
 
-    it('500-Antwort hat message "Unknown error" fuer Nicht-Error-Objekte', async () => {
+    it('500-Antwort verbirgt Nicht-Error-Objekte und loggt sie serverseitig', async () => {
       getCollectionMock.mockRejectedValue('ein String-Fehler');
       const res = await GET({} as never);
       expect(res.status).toBe(500);
       const json = await res.json();
-      expect(json.message).toBe('Unknown error');
+      expect(json.error).toBe('Interner Fehler. Bitte erneut versuchen.');
+      expect(typeof json.requestId).toBe('string');
+      expect(json.message).toBeUndefined();
+      expect(JSON.stringify(json)).not.toContain('ein String-Fehler');
+
+      expect(consoleSpy).toHaveBeenCalledTimes(1);
+      const logged = JSON.parse(consoleSpy.mock.calls[0][0] as string);
+      expect(logged.message).toBe('ein String-Fehler');
+      expect(logged.requestId).toBe(json.requestId);
     });
   });
 });
