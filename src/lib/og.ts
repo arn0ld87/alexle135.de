@@ -44,16 +44,15 @@ export const LINE = '#2a2e32';
 const DISPLAY_FAMILY = 'Archivo OG Wide';
 const MONO_FAMILY = 'Geist Mono';
 
-// Logo: Bogen und Keil, Pfade unverändert aus public/brand/as-mark.svg (Zeichnung 213,4 x 182
-// Einheiten ab x = 0,1 und y = -0,4). Orange kommt nur im Logo vor, nie als Akzent.
-export const LOGO_ARC = '#eceeef';
-export const LOGO_WEDGE = '#ef622e';
+// Bildmarke aus public/brand/as-mark.svg (182 × 164,5).
+export const LOGO_ARC = '#ffffff';
+export const LOGO_WEDGE = '#ea5c2e';
 const MARK_ARC =
-  'M13.2 181.6C6 181.6 0.1 175.7 0.1 168.6L0.1 101.8C0.1 47.6 53.1 -0.4 114.5 -0.4C160.1 -0.4 196.2 19.4 211.6 63C196.4 66.6 179.9 74.8 165.6 83.4C157.9 57.7 140.8 42.8 116.4 42.8C78.7 42.8 48.5 74.7 48.5 112.3L48.5 134.6C48.5 146.4 58 155.8 69.8 155.8L77.9 155.8C84.6 155.8 90 161.2 90 167.9C90 176.2 84.6 181.6 77.9 181.6Z';
+  'M3.5 164.5Q0.0 164.5 0.0 161.0V90.5C0.0 39.5 44.5 0.0 95.5 0.0C133.5 0.0 163.0 19.5 177.5 51.0Q178.1 52.4 176.6 53.0C164.5 58.0 153.5 64.0 143.0 70.7Q141.5 71.5 140.9 69.8C133.3 50.0 116.5 37.0 93.5 37.0C64.6 37.0 42.5 59.9 42.5 90.3V135.0Q42.5 138.3 45.8 138.3H74.0Q77.0 138.3 77.0 141.3V161.5Q77.0 164.5 74.0 164.5H3.5Z';
 const MARK_WEDGE =
-  'M132.1 181.5C130.1 181.5 128.5 180 128.5 178L128.5 172.3C128.5 122.5 165.3 86.6 209.3 80.7C211.9 80.3 213.5 81.5 213.5 85L213.5 178C213.5 180 211.9 181.5 209.9 181.5Z';
+  'M115.5 164.5Q112.0 164.5 112.0 161.0V144.5C112.0 107.5 142.0 76.5 179.2 71.6Q182.0 71.2 182.0 74.1V161.0Q182.0 164.5 178.5 164.5H115.5Z';
 const MARK_SIZE = 64;
-const MARK_SCALE = 0.3;
+const MARK_SCALE = 0.35;
 // Bündig mit dem Titel am linken Rand, in der Höhe mittig im 64-px-Feld.
 const MARK_Y = MARGIN + 4.8;
 

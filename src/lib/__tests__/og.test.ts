@@ -99,8 +99,8 @@ describe('og.ts renderOgPng', () => {
         '#eef1f3',
         '#a9b0b6',
         '#2a2e32',
-        '#eceeef',
-        '#ef622e',
+        '#ffffff',
+        '#ea5c2e',
       ]);
     });
 
@@ -127,9 +127,9 @@ describe('og.ts renderOgPng', () => {
       const svg = lastSvg();
       expect(arcPath).toBeTruthy();
       expect(wedgePath).toBeTruthy();
-      expect(svg).toContain('<g transform="translate(72 76.8) scale(0.3)">');
-      expect(svg).toContain(`<path d="${arcPath}" fill="#eceeef"/>`);
-      expect(svg).toContain(`<path d="${wedgePath}" fill="#ef622e"/>`);
+      expect(svg).toContain('<g transform="translate(72 76.8) scale(0.35)">');
+      expect(svg).toContain(`<path d="${arcPath}" fill="#ffffff"/>`);
+      expect(svg).toContain(`<path d="${wedgePath}" fill="#ea5c2e"/>`);
     });
 
     it('setzt die Art des Eintrags klein neben die Marke, nicht in Versalien', async () => {
@@ -308,7 +308,7 @@ describe('og.ts renderOgBannerPng', () => {
     const svg = lastSvg();
     expect(svg).toContain('width="1200" height="630"');
     expect(svg).toMatch(/<rect width="1200" height="630" fill="#07090b"\/>/);
-    expect(svg).toContain(`<path d="${wedgePath}" fill="#ef622e"/>`);
+    expect(svg).toContain(`<path d="${wedgePath}" fill="#ea5c2e"/>`);
     expect(textsWithSize(svg, 80)).toEqual(['Alexander', 'Schneider']);
     expect(svg).toMatch(
       /<text x="72"[^>]*font-family="Archivo OG Wide"[^>]*font-size="32"[^>]*fill="#a9b0b6"[^>]*>Server, Agenten und ein Krimi<\/text>/
