@@ -14,7 +14,12 @@
 // sichtbar statt stillschweigend grün zu laufen.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import pg from 'pg';
-import { PostgresRateLimitStore } from '../../lib/rateLimit';
+import {
+  __resetRateLimitStore,
+  checkLimit,
+  PostgresRateLimitStore,
+  setRateLimitStore,
+} from '../../lib/rateLimit';
 import type { Queryable } from '../../lib/db/client';
 
 const { Pool } = pg;
@@ -68,6 +73,43 @@ describe.skipIf(!DATABASE_URL)(
 
       expect(r1.ok).toBe(true);
       expect(r2.ok).toBe(true);
+    });
+
+    it('deterministischer Cleanup löscht abgelaufene Fenster beim nächsten Schreiben und behält aktive', async () => {
+      const store = new PostgresRateLimitStore(pool as unknown as Queryable);
+      const now = Date.now();
+      const expiredKey = `expired-${now}|contact`;
+      const activeLongKey = `active-long-${now}|login`;
+
+      await pool.query(
+        'insert into rate_limit_hits (key, window_start, count) values ($1, $2, 1), ($3, $4, 1)',
+        [expiredKey, now - 16 * 60 * 1000, activeLongKey, now - 5 * 60 * 1000]
+      );
+
+      await store.consume(`fresh-${now}|admin-api`, { max: 60, windowMs: 60_000 }, now);
+
+      const remaining = await pool.query<{ key: string }>('select key from rate_limit_hits');
+      const keys = remaining.rows.map((row) => row.key);
+      expect(keys).not.toContain(expiredKey);
+      expect(keys).toContain(activeLongKey);
+    });
+
+    it('checkLimit speichert in rate_limit_hits keine Klartext-IP als Teilstring', async () => {
+      const store = new PostgresRateLimitStore(pool as unknown as Queryable);
+      setRateLimitStore(store);
+      try {
+        const ip = '203.0.113.133';
+        const req = new Request('https://example.test/api/contact');
+        const result = await checkLimit(req, 'contact', ip);
+        expect(result.ok).toBe(true);
+
+        const rows = await pool.query<{ key: string }>('select key from rate_limit_hits');
+        expect(rows.rows).toHaveLength(1);
+        expect(rows.rows[0]!.key).toMatch(/^[0-9a-f]{32}\|contact$/);
+        expect(rows.rows[0]!.key).not.toContain(ip);
+      } finally {
+        await __resetRateLimitStore();
+      }
     });
   }
 );

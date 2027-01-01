@@ -1,8 +1,7 @@
 import type { APIRoute } from 'astro';
-import { createHash } from 'node:crypto';
 import { createContactMessage } from '../../lib/db/repositories';
+import { hashIp } from '../../lib/ipHash';
 import { enforceLimit, getClientIp } from '../../lib/rateLimit';
-import { optionalEnv } from '../../lib/env';
 import { withRequestLogging } from '../../lib/api/logger';
 
 export const prerender = false;
@@ -46,12 +45,6 @@ function validate(payload: unknown): ValidationResult {
     return { ok: false, error: 'Nachricht muss zwischen 10 und 5000 Zeichen lang sein.' };
   }
   return { ok: true, data: { name, email, message } };
-}
-
-function hashIp(ip: string): string | null {
-  const salt = optionalEnv('CONTACT_IP_SALT');
-  if (!salt) return null;
-  return createHash('sha256').update(`${salt}|${ip}`).digest('hex').slice(0, 32);
 }
 
 async function parseBody(request: Request): Promise<unknown> {

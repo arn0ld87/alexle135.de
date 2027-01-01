@@ -53,14 +53,17 @@ services:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL muss gesetzt sein}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET muss gesetzt sein}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-https://alex-schneider.dev}
-      CONTACT_IP_SALT: ${CONTACT_IP_SALT:-}
-      # Traefik ist hier GARANTIERT der einzige Hop vor diesem Container (kein
-      # zusätzlicher CDN/Proxy davor) — deshalb darf src/lib/rateLimit.ts dem
-      # letzten (rightmost) X-Forwarded-For-Eintrag vertrauen, den Traefik beim
-      # Weiterleiten anhängt (Default-Verhalten, solange Traefiks
-      # entryPoints.*.forwardedHeaders.notAppendXForwardedFor nicht gesetzt
-      # ist — hier nicht der Fall, siehe docs/architecture.md). NIE auf "true"
-      # setzen, wenn dieser Container direkt erreichbar wäre (#261).
+      CONTACT_IP_SALT: ${CONTACT_IP_SALT:?CONTACT_IP_SALT muss gesetzt sein}
+      # Proxy-Kette: Besucher -> Cloudflare-Edge -> Traefik -> Node (#133).
+      # Traefik sitzt direkt vor diesem Container; der letzte X-Forwarded-For-
+      # Eintrag ist daher der direkte Peer (bei Cloudflare-Traffic ein Edge-
+      # Knoten, bei direktem Origin-Zugriff der Client). src/lib/rateLimit.ts
+      # vertraut CF-Connecting-IP NUR dann, wenn dieser letzte Hop in den
+      # veröffentlichten Cloudflare-IP-Bereichen liegt — sonst gilt der letzte
+      # X-Forwarded-For-Eintrag. Voraussetzung: Traefiks
+      # entryPoints.*.forwardedHeaders.notAppendXForwardedFor ist NICHT gesetzt
+      # (Default-Verhalten, siehe docs/architecture.md). NIE auf "true" setzen,
+      # wenn dieser Container direkt erreichbar wäre (#261).
       TRUST_PROXY: 'true'
     networks:
       - proxy

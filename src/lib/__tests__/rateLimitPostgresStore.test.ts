@@ -16,35 +16,34 @@ function fakeDb(rows: unknown[]) {
 
 describe('PostgresRateLimitStore', () => {
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
-  let randomSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    // Deterministisch: opportunistischen Cleanup standardmäßig unterdrücken
-    // (Math.random > CLEANUP_PROBABILITY), sonst wären Query-Zähl-Assertions
-    // mit 1 % Wahrscheinlichkeit flaky. Der Cleanup-Test überschreibt das.
-    randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
   });
 
   afterEach(() => {
     consoleErrorSpy.mockRestore();
-    randomSpy.mockRestore();
   });
 
-  it('führt consume() als ein einzelnes atomares Statement aus (INSERT … ON CONFLICT … RETURNING)', async () => {
+  it('führt consume() als ein einzelnes atomares Statement plus deterministischem Cleanup aus', async () => {
     const db = fakeDb([{ count: 1, window_start: 0 }]);
     const store = new PostgresRateLimitStore(db);
 
-    await store.consume('1.2.3.4|contact', { max: 3, windowMs: 10_000 }, 0);
+    await store.consume('hashed-key|contact', { max: 3, windowMs: 10_000 }, 0);
 
-    // Nur EIN Query-Aufruf für den Rate-Limit-Check selbst — kein separates
-    // SELECT gefolgt von UPDATE (das wäre ein TOCTOU-anfälliger Zwei-Roundtrip).
-    expect(db.query).toHaveBeenCalledTimes(1);
+    // Ein atomares INSERT … ON CONFLICT … RETURNING für den Check selbst
+    // (kein TOCTOU-anfälliges SELECT + UPDATE), gefolgt vom deterministischen
+    // Cleanup abgelaufener Fenster (#133).
+    expect(db.query).toHaveBeenCalledTimes(2);
     const [sql, params] = db.query.mock.calls[0] as [string, unknown[]];
     expect(sql).toMatch(/insert into rate_limit_hits/i);
     expect(sql).toMatch(/on conflict/i);
     expect(sql).toMatch(/returning/i);
-    expect(params).toEqual(['1.2.3.4|contact', 0]);
+    expect(params).toEqual(['hashed-key|contact', 0]);
+
+    const [cleanupSql, cleanupParams] = db.query.mock.calls[1] as [string, unknown[]];
+    expect(cleanupSql).toMatch(/delete from rate_limit_hits where window_start </i);
+    expect(cleanupParams).toEqual([0 - 15 * 60 * 1000]);
   });
 
   it('erlaubt Requests unterhalb des Limits', async () => {
@@ -97,26 +96,44 @@ describe('PostgresRateLimitStore', () => {
     }
   });
 
-  it('opportunistischer Cleanup nutzt das LÄNGSTE Bucket-Fenster als Schwelle, nicht das aktive', async () => {
-    const db = fakeDb([{ count: 1, window_start: 0 }]);
+  it('deterministischer Cleanup läuft ohne Zufall bei jedem Schreiben mit dem längsten Bucket-Fenster', async () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.9999);
+    try {
+      const db = fakeDb([{ count: 1, window_start: 0 }]);
+      const store = new PostgresRateLimitStore(db);
+
+      const now = 10_000_000;
+      // Kurzlebiger Bucket (60 s) löst den Cleanup deterministisch aus …
+      await store.consume('hashed-key|admin-api', { max: 60, windowMs: 60_000 }, now);
+
+      expect(randomSpy).not.toHaveBeenCalled();
+      const cleanupCall = db.query.mock.calls.find(([sql]) =>
+        /delete from rate_limit_hits where window_start </i.test(sql as string)
+      );
+      expect(cleanupCall).toBeDefined();
+      // … darf aber nur Einträge löschen, die älter sind als das LÄNGSTE
+      // Bucket-Fenster (login: 15 min). Mit now - 60_000 würden
+      // aktive Einträge langlebigerer Buckets aus der gemeinsamen Tabelle
+      // entfernt und deren Limits zurückgesetzt (Gemini-Finding, PR #277).
+      const MAX_BUCKET_WINDOW_MS = 15 * 60 * 1000;
+      expect(cleanupCall![1]).toEqual([now - MAX_BUCKET_WINDOW_MS]);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  it('ein Fehler beim Cleanup verwirft das Rate-Limit-Ergebnis nicht', async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [{ count: 4, window_start: 1_000 }] })
+      .mockRejectedValueOnce(new Error('cleanup failed'));
+    const db = { query } as unknown as Queryable;
     const store = new PostgresRateLimitStore(db);
-    // Math.random < CLEANUP_PROBABILITY erzwingen, damit der Cleanup sicher feuert.
-    randomSpy.mockReturnValue(0);
 
-    const now = 10_000_000;
-    // Kurzlebiger Bucket (60 s) löst den Cleanup aus …
-    await store.consume('1.2.3.4|admin-api', { max: 60, windowMs: 60_000 }, now);
+    const result = await store.consume('k|contact', { max: 3, windowMs: 10_000 }, 5_000);
 
-    const cleanupCall = db.query.mock.calls.find(([sql]) =>
-      /delete from rate_limit_hits where window_start </i.test(sql as string)
-    );
-    expect(cleanupCall).toBeDefined();
-    // … darf aber nur Einträge löschen, die älter sind als das LÄNGSTE
-    // Bucket-Fenster (login: 15 min). Mit now - 60_000 würden
-    // aktive Einträge langlebigerer Buckets aus der gemeinsamen Tabelle
-    // entfernt und deren Limits zurückgesetzt (Gemini-Finding, PR #277).
-    const MAX_BUCKET_WINDOW_MS = 15 * 60 * 1000;
-    expect(cleanupCall![1]).toEqual([now - MAX_BUCKET_WINDOW_MS]);
+    expect(result.ok).toBe(false);
+    expect(consoleErrorSpy).toHaveBeenCalled();
   });
 
   it('fail-open: gibt ok:true zurück und loggt, wenn die DB-Query fehlschlägt', async () => {
