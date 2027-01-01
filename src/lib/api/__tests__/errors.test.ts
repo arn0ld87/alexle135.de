@@ -163,8 +163,9 @@ describe('logUnexpectedError', () => {
     vi.restoreAllMocks();
   });
 
-  it('logs safe pg metadata and omits detail, hint, where and arbitrary own properties when omitErrorDetail is true', () => {
+  it('logs safe pg metadata and omits detail, hint, where and arbitrary own properties when omitErrorProperties is true', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const secretGetter = vi.fn(() => 'secret-getter-value');
 
     const pgError = Object.assign(new Error('insert failed'), {
       code: '23502',
@@ -180,15 +181,20 @@ describe('logUnexpectedError', () => {
       where: 'SQL statement context with user input',
       payload: { email: 'secret-email@example.com' },
     });
+    Object.defineProperty(pgError, 'secretField', {
+      enumerable: true,
+      get: secretGetter,
+    });
 
     const requestId = logUnexpectedError(
       pgError,
       { route: '/api/contact', method: 'POST' },
-      { omitErrorDetail: true }
+      { omitErrorProperties: true }
     );
 
     expect(typeof requestId).toBe('string');
     expect(requestId).not.toHaveLength(0);
+    expect(secretGetter).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledTimes(1);
     const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
     expect(logged).toMatchObject({
@@ -210,8 +216,43 @@ describe('logUnexpectedError', () => {
     expect(logged.hint).toBeUndefined();
     expect(logged.where).toBeUndefined();
     expect(logged.payload).toBeUndefined();
+    expect(logged.secretField).toBeUndefined();
     expect(JSON.stringify(logged)).not.toContain('secret-email@example.com');
     expect(JSON.stringify(logged)).not.toContain('secret-message');
+  });
+
+  it('skips safe metadata fields explicitly set to undefined when omitErrorProperties is true', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const pgError = Object.assign(new Error('insert failed'), {
+      code: undefined,
+      constraint: 'contact_messages_email_check',
+    });
+
+    logUnexpectedError(
+      pgError,
+      { route: '/api/contact', method: 'POST' },
+      { omitErrorProperties: true }
+    );
+
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect('code' in logged).toBe(false);
+    expect(logged.constraint).toBe('contact_messages_email_check');
+  });
+
+  it('does not log raw non-Error values when omitErrorProperties is true', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    logUnexpectedError(
+      'secret user payload string',
+      { route: '/api/contact', method: 'POST' },
+      { omitErrorProperties: true }
+    );
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const logged = JSON.parse(errorSpy.mock.calls[0][0] as string);
+    expect(logged.message).toBe('[non-error thrown]');
+    expect(JSON.stringify(logged)).not.toContain('secret user payload string');
   });
 
   it('reuses the request-context requestId', async () => {

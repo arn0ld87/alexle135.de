@@ -121,7 +121,7 @@ const handlePost: APIRoute = async ({ request, clientAddress }) => {
       user_agent: userAgent,
     });
   } catch (error) {
-    logUnexpectedError(error, { route: ROUTE, method: 'POST' }, { omitErrorDetail: true });
+    logUnexpectedError(error, { route: ROUTE, method: 'POST' }, { omitErrorProperties: true });
     return wantsHtml
       ? redirect('/kontakt/?fehler=server')
       : jsonResponse(500, { error: 'Nachricht konnte nicht gespeichert werden.' });

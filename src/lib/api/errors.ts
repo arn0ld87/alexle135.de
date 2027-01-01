@@ -32,11 +32,14 @@ export type ApiErrorContext = {
 
 export type LogUnexpectedErrorOptions = {
   /**
-   * Unterdrückt potenziell datentragende Fehler-Own-Properties (z. B. pg `detail`,
-   * `hint`, `where` oder benutzerdefinierte Felder) und loggt nur sichere Metadaten.
-   * Gedacht für Routen, die personenbezogene Eingaben verarbeiten (z. B. Kontakt).
+   * Übernimmt aus Error-/Fehlerobjekten ausschließlich explizit freigegebene
+   * Metadaten-Felder (`SAFE_PG_ERROR_FIELDS`, z. B. `code`, `constraint`) direkt
+   * per `Object.hasOwn` statt `{ ...error }` zu spreaden. Beliebige
+   * Own-Properties (`detail`, `hint`, `where`, `payload`, …) sowie rohe
+   * Nicht-`Error`-Werte werden unterdrückt; `Error.message` und `Error.stack`
+   * bleiben für die Ursachenanalyse erhalten.
    */
-  omitErrorDetail?: boolean;
+  omitErrorProperties?: boolean;
 };
 
 export function jsonResponse(status: number, body: Record<string, unknown>): Response {
@@ -55,33 +58,46 @@ export function validationErrorResponse(message: string): Response {
   return jsonResponse(400, { error: message });
 }
 
-/**
- * Loggt einen unerwarteten Fehler strukturiert serverseitig und gibt die
- * korrelierende Request-ID zurück. Nutzbar von Routen, die ihr eigenes
- * Antwortformat behalten müssen (z. B. HTML-Redirect in /api/contact).
- */
-export function logUnexpectedError(
+function extractSafeErrorFields(error: unknown): Record<string, unknown> {
+  if (typeof error !== 'object' || error === null) return {};
+  const record = error as Record<string, unknown>;
+  const safe: Record<string, unknown> = {};
+  for (const key of SAFE_PG_ERROR_FIELDS) {
+    if (Object.hasOwn(error, key)) {
+      const value = record[key];
+      if (value !== undefined) {
+        safe[key] = value;
+      }
+    }
+  }
+  return safe;
+}
+
+function recordUnexpectedError(
   error: unknown,
   context: ApiErrorContext,
   options: LogUnexpectedErrorOptions = {}
-): string {
+): { requestId: string; pgCode: unknown } {
   const requestId = createRequestId();
-  const message = error instanceof Error ? error.message : String(error);
-  const stack = error instanceof Error ? error.stack : undefined;
-  // Own-Properties (pg: code, detail, hint, constraint, table, …) mitloggen;
-  // message/stack sind bei Error nicht enumerable und kommen separat.
-  const rawExtra: Record<string, unknown> = error instanceof Error ? { ...error } : {};
-  const extra: Record<string, unknown> = options.omitErrorDetail
-    ? Object.fromEntries(
-        SAFE_PG_ERROR_FIELDS.flatMap((key) =>
-          key in rawExtra && rawExtra[key] !== undefined ? [[key, rawExtra[key]]] : []
-        )
-      )
-    : rawExtra;
+  const isError = error instanceof Error;
+  const message = isError
+    ? error.message
+    : options.omitErrorProperties
+      ? '[non-error thrown]'
+      : String(error);
+  const stack = isError ? error.stack : undefined;
 
-  // ...extra (pg: code/detail/hint/constraint …) zuerst spreaden, damit die
-  // expliziten Felder (level, requestId, route, method, message, stack) NICHT
-  // von gleichnamigen Fehler-Own-Properties überschrieben werden.
+  // Bei omitErrorProperties werden nur explizit freigegebene Metadaten-Felder
+  // direkt per Object.hasOwn gelesen, ohne {...error} auszuführen.
+  const extra: Record<string, unknown> = options.omitErrorProperties
+    ? extractSafeErrorFields(error)
+    : isError
+      ? { ...error }
+      : {};
+
+  // ...extra zuerst spreaden, damit die expliziten Felder (level, requestId,
+  // route, method, message, stack) NICHT von gleichnamigen Fehler-Properties
+  // überschrieben werden.
   writeStructuredLog({
     ...extra,
     level: 'error',
@@ -92,7 +108,20 @@ export function logUnexpectedError(
     stack,
   });
 
-  return requestId;
+  return { requestId, pgCode: extra.code };
+}
+
+/**
+ * Loggt einen unerwarteten Fehler strukturiert serverseitig und gibt die
+ * korrelierende Request-ID zurück. Nutzbar von Routen, die ihr eigenes
+ * Antwortformat behalten müssen (z. B. HTML-Redirect in /api/contact).
+ */
+export function logUnexpectedError(
+  error: unknown,
+  context: ApiErrorContext,
+  options: LogUnexpectedErrorOptions = {}
+): string {
+  return recordUnexpectedError(error, context, options).requestId;
 }
 
 /**
@@ -107,11 +136,7 @@ export function logUnexpectedError(
  * ausschließlich im Server-Log.
  */
 export function handleUnexpectedError(error: unknown, context: ApiErrorContext): Response {
-  const requestId = logUnexpectedError(error, context);
-  const pgCode =
-    error instanceof Error && Object.prototype.hasOwnProperty.call(error, 'code')
-      ? (error as { code?: unknown }).code
-      : undefined;
+  const { requestId, pgCode } = recordUnexpectedError(error, context);
   if (pgCode === PG_UNIQUE_VIOLATION) {
     return jsonResponse(409, { error: CONFLICT_ERROR_MESSAGE, requestId });
   }

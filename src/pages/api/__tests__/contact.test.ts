@@ -48,16 +48,19 @@ const validBody = {
 
 describe('POST /api/contact', () => {
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+  let consoleLogSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     enforceLimitMock.mockReturnValue(null);
     createContactMessageMock.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     consoleErrorSpy.mockRestore();
+    consoleLogSpy.mockRestore();
   });
 
   it('rejects missing Origin headers', async () => {
@@ -145,15 +148,25 @@ describe('POST /api/contact', () => {
     expect(res.status).toBe(303);
     expect(res.headers.get('Location')).toBe('/kontakt/?fehler=server');
 
-    const logs = consoleErrorSpy.mock.calls.map(([line]) => JSON.parse(line as string));
-    expect(logs).toHaveLength(1);
-    expect(logs[0]).toMatchObject({
+    const errorLogs = consoleErrorSpy.mock.calls.map(([line]) => JSON.parse(line as string));
+    const completionLogs = consoleLogSpy.mock.calls.map(([line]) => JSON.parse(line as string));
+    expect(errorLogs).toHaveLength(1);
+    expect(completionLogs).toHaveLength(1);
+    expect(errorLogs[0]).toMatchObject({
       level: 'error',
       route: '/api/contact',
       method: 'POST',
       message: 'connection reset',
     });
-    const allLogOutput = consoleErrorSpy.mock.calls.map(([line]) => String(line)).join('\n');
+    expect(completionLogs[0]).toMatchObject({
+      route: '/api/contact',
+      method: 'POST',
+      status: 303,
+      requestId: errorLogs[0].requestId,
+    });
+    const allLogOutput = [...consoleErrorSpy.mock.calls, ...consoleLogSpy.mock.calls]
+      .map(([line]) => String(line))
+      .join('\n');
     expect(allLogOutput).not.toContain(validBody.name);
     expect(allLogOutput).not.toContain(validBody.email);
     expect(allLogOutput).not.toContain(validBody.message);
